@@ -1,0 +1,22 @@
+[package]
+name = "flight-sim"
+description = "The simulator behind Octant's demo flight: it flies the flight computers in flight/computer."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+# The demo mission; `--bin petrel` flies the uncrewed aircraft and `--bin kestrel` the small rocket.
+default-run = "flight-sim"
+
+[lints]
+workspace = true
+
+[dependencies]
+# The boards, when they fly instead of the PC programs.
+serialport.workspace = true
+
+[build-dependencies]
+# Finds the C compiler that builds the two flight computers as PC programs.
+cc = "=1.10.0"

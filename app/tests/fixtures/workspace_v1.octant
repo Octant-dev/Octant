@@ -1,0 +1,82 @@
+{
+  "format_version": 1,
+  "sources": [
+    {
+      "name": "bench_run",
+      "path": "/work/data/bench_run.csv",
+      "relative_path": "data/bench_run.csv"
+    },
+    {
+      "name": "hop_test",
+      "path": "octant:sample/hop_test.csv"
+    }
+  ],
+  "channels": [
+    {
+      "id": "bench_run/pressure",
+      "trace": 0
+    },
+    {
+      "id": "bench_run/valve",
+      "trace": 1
+    },
+    {
+      "id": "hop_test/p1",
+      "trace": 2
+    },
+    {
+      "id": "hop_test/p2",
+      "trace": 3
+    }
+  ],
+  "views": [
+    {
+      "id": 1,
+      "title": "Plot 1",
+      "kind": "plot",
+      "channels": [
+        "bench_run/pressure",
+        "bench_run/valve"
+      ],
+      "stacking": "overlay"
+    },
+    {
+      "id": 2,
+      "title": "Plot 2",
+      "kind": "plot",
+      "channels": [
+        "hop_test/p1",
+        "hop_test/p2"
+      ],
+      "stacking": "overlay"
+    }
+  ],
+  "layout": {
+    "main": {
+      "split": "column",
+      "children": [
+        {
+          "tabs": [
+            1
+          ],
+          "active": 1
+        },
+        {
+          "tabs": [
+            2
+          ],
+          "active": 2
+        }
+      ],
+      "fractions": [
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "active_view": 2,
+  "visible": {
+    "start": 2000000000,
+    "end": 8000000000
+  }
+}

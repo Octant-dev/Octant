@@ -1,0 +1,22 @@
+[DOCUMENT]
+TITLE: Low-level requirements: ui notices
+UID: OCTANT-LLR-UI-NOTICES
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-166
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/dock/mod.rs
+TITLE: Notices over the workspace
+STATEMENT: >>>
+The workbench shall draw the notices over the workspace's top-right corner, at most 440 pt wide, each with a button that dismisses it; an Error and a Warning shall use the warning color and its icon, an Info notice the accent color and a dot.
+<<<
+VERIFIED_BY: app/src/tests/opening.rs: a_dropped_file_of_another_type_says_why_and_can_be_dismissed.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-056

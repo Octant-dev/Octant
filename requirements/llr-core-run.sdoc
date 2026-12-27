@@ -1,0 +1,38 @@
+[DOCUMENT]
+TITLE: Low-level requirements: core run
+UID: OCTANT-LLR-CORE-RUN
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-797
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/run.rs
+TITLE: A run id is a lowercase UUID version 4
+STATEMENT: >>>
+The core shall make a run id of 128 bits from the operating system seeded hashers, the wall time and a process counter, with the version 4 and RFC 4122 variant bits set, and read and write it as 8-4-4-4-12 lowercase hexadecimal digits.
+<<<
+VERIFIED_BY: >>>
+origin/src/run.rs: ten_thousand_new_ids_are_distinct_version_4_and_rfc_variant, an_id_round_trips_through_its_text_and_bytes, a_text_that_is_not_a_version_4_uuid_is_refused.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-108
+
+[REQUIREMENT]
+UID: LLR-798
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/run.rs
+TITLE: An event has a label, a note and a span that obey limits
+STATEMENT: >>>
+If an event has an end before its time, a label that is blank or longer than 128 characters, or a note longer than 4 096 characters, then Event::validate shall return the reason.
+<<<
+VERIFIED_BY: origin/src/run.rs: an_event_keeps_the_rules_of_its_fields.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-108

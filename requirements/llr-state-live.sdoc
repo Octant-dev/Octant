@@ -1,0 +1,1423 @@
+[DOCUMENT]
+TITLE: Low-level requirements: state live
+UID: OCTANT-LLR-STATE-LIVE
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-417
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: Reserve the name
+STATEMENT: >>>
+When a live connection starts, the app state shall reserve the first free source name that begins with the name asked for.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/tests.rs: two_connections_get_distinct_names_reserved_at_the_start.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-418
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: A source from the first samples
+STATEMENT: >>>
+When the first samples of a live connection that continues no source arrive, the app state shall make one source with a channel named name/column for each learned column, a number unless its device file says otherwise, and add it as it adds an opened file.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/samples/tests.rs: the_first_samples_make_one_source_with_colors_and_one_plot, a_channel_with_no_sample_yet_is_allowed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-419
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: Append in place
+STATEMENT: >>>
+The app state shall append each live batch to the channel inside its own source, cloning no channel, source or numeric view.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/samples/tests.rs: later_batches_append_in_place_and_keep_the_numeric_view_built, a_live_channel_is_never_cloned_across_many_batches.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-420
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: Refuse an earlier batch
+STATEMENT: >>>
+If a live batch starts before its channel's last time, then the app state shall refuse it, change nothing and count its samples as out of order.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/samples/tests.rs: a_batch_before_the_channels_last_time_is_refused_and_counted.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-421
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: The window
+STATEMENT: >>>
+Each poll's trim shall drop the oldest whole chunks of a live channel that can go and leave at least its window, so that fewer than its window and a chunk remain.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/memory/tests.rs: after_more_than_the_window_the_channel_stays_under_the_window_and_a_chunk.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-086
+
+[REQUIREMENT]
+UID: LLR-422
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: The extent follows
+STATEMENT: >>>
+After a live append, the app state shall grow the shared time extent to the newest sample and leave the visible range unchanged.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/follow/tests.rs: the_extent_follows_the_newest_sample_and_the_visible_range_stays.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-423
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: The extent after a trim
+STATEMENT: After the trim drops samples, the app state shall recompute the time extent from every source.
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/memory/tests.rs: after_more_than_the_window_the_channel_stays_under_the_window_and_a_chunk.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-086
+
+[REQUIREMENT]
+UID: LLR-424
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: The end keeps the data
+STATEMENT: When a live connection ends, the app state shall keep its source and data and mark it disconnected.
+VERIFIED_BY: app/src/state/app_state/live_door/tests.rs: ending_keeps_the_data_and_marks_it_disconnected.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-425
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: The end frees the name
+STATEMENT: When a live connection ends before it made a source, the app state shall release its reserved name.
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/tests.rs: a_name_is_released_when_a_connection_ends_without_a_source.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-426
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: A failure is told
+STATEMENT: >>>
+If a live connection fails, then the app state shall show a notice that says why and names the transport or the source.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/tests.rs: a_udp_failure_says_it_could_not_listen, a_failure_after_data_names_the_source, a_name_is_released_when_a_connection_ends_without_a_source.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-427
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: A start that did not happen
+STATEMENT: If a connection could not be started, then the app state shall show a notice that says why.
+VERIFIED_BY: app/src/state/app_state/live_door/tests.rs: a_refused_start_says_why.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-428
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: Too many channels
+STATEMENT: >>>
+If a layout has more than 256 channels or would bring the channels over the workspace limit, then the app state shall refuse the connection with a notice and ask the runtime to stop it.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/tests.rs: hostile_events_are_ignored_or_capped; app/src/state/app_state/live_door/layout/tests.rs: a_layout_at_the_channel_limit_is_taken_and_one_past_it_is_refused, a_layout_of_300_channels_is_refused_with_the_reason_and_256_is_taken.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-087
+
+[REQUIREMENT]
+UID: LLR-429
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: Events it cannot place
+STATEMENT: >>>
+The app state shall ignore a live event for a connection it does not know and samples that arrive before the connection's layout.
+<<<
+VERIFIED_BY: app/src/state/app_state/live_door/tests.rs: hostile_events_are_ignored_or_capped.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-087
+
+[REQUIREMENT]
+UID: LLR-430
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: One layout
+STATEMENT: The app state shall take only the first layout of a connection.
+VERIFIED_BY: app/src/state/app_state/live_door/layout/tests.rs: a_second_layout_changes_nothing.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-087
+
+[REQUIREMENT]
+UID: LLR-431
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: Counters on the source
+STATEMENT: >>>
+When counters arrive, the app state shall keep them on the connection's source and count its bad lines as the source's problems.
+<<<
+VERIFIED_BY: app/src/state/app_state/live_door/tests.rs: health_keeps_the_counters_and_bad_lines_become_problems.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-432
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: A workspace forgets connections
+STATEMENT: >>>
+When a workspace opens, the app state shall forget every live connection and the notices about them (LLR-962); the notices about files and workspaces stay.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/tests.rs: opening_a_workspace_forgets_the_connections, opening_a_workspace_clears_the_notices_about_connections_and_keeps_the_rest.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-433
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/source.rs
+TITLE: A source knows its origin
+STATEMENT: >>>
+A source shall hold either a file's path and size or a live connection's state, so that a live source has neither a path nor a size.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/samples/tests.rs: the_first_samples_make_one_source_with_colors_and_one_plot.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-460
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: Choose a follow length
+STATEMENT: >>>
+When the user chooses a follow length, the app state shall make the shared visible range the newest data of that length and keep it there after each live append.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/follow/tests.rs: following_keeps_the_visible_range_on_the_newest_data, a_window_longer_than_the_data_shows_it_all_and_a_zero_length_is_off.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-091
+
+[REQUIREMENT]
+UID: LLR-461
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: A pan pauses
+STATEMENT: >>>
+When the user pans a plot linked to the shared window while it follows, the app state shall pause following and keep the chosen length, unless the pan ends at the newest data.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/follow/tests.rs: a_pan_on_a_linked_plot_pauses_following_and_keeps_the_range.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-091
+
+[REQUIREMENT]
+UID: LLR-462
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: An own range does not pause
+STATEMENT: >>>
+A pan, zoom or show-all in a plot with its own time range shall leave the follow setting and its pause as they are.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/follow/tests.rs: the_same_gestures_on_an_unlinked_plot_do_not_pause, an_unlinked_plots_zoom_leaves_the_shared_follow_alone.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-091
+
+[REQUIREMENT]
+UID: LLR-463
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: Resume
+STATEMENT: >>>
+When the user resumes, or chooses a length while following is paused, the app state shall make the visible range the newest data again.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/follow/tests.rs: resuming_or_choosing_a_length_jumps_back_to_the_newest_data.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-091
+
+[REQUIREMENT]
+UID: LLR-464
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: On by default
+STATEMENT: >>>
+The app state shall start with following the newest 10 s, which a session with files only does not feel because following needs a live source.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/follow/tests.rs: following_with_no_live_source_changes_nothing_and_a_file_session_is_untouched.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-091
+
+[REQUIREMENT]
+UID: LLR-465
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: No live source
+STATEMENT: >>>
+While no source is live, the app state shall leave the visible range as it is when the user chooses or resumes following.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/follow/tests.rs: following_with_no_live_source_changes_nothing_and_a_file_session_is_untouched.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-091
+
+[REQUIREMENT]
+UID: LLR-466
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: The link is kept
+STATEMENT: >>>
+The app state shall keep the link's state and rate on the source of an open connection, reading a rate that is not a positive number as zero.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/tests.rs: the_link_is_kept_on_the_source_until_the_end_and_a_bad_rate_reads_zero.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-092
+
+[REQUIREMENT]
+UID: LLR-467
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: The end sets the link
+STATEMENT: >>>
+When a live connection ends, the app state shall set its link to Ended, or to Failed with the reason for a failure, and ignore later measurements.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/tests.rs: the_link_is_kept_on_the_source_until_the_end_and_a_bad_rate_reads_zero.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-092
+
+[REQUIREMENT]
+UID: LLR-490
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: A new live source is followed
+STATEMENT: >>>
+While following is at its default, the app state shall show the newest 10 s of a live source's data as it arrives, without an intent.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/follow/tests.rs: a_new_live_source_follows_the_newest_ten_seconds_without_an_intent.
+app/src/tests/snapshots/live.rs: a_live_source_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-091
+
+[REQUIREMENT]
+UID: LLR-491
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: A workspace keeps the follow setting
+STATEMENT: When a workspace opens, the app state shall leave the follow setting as it is.
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/follow/tests.rs: opening_a_workspace_keeps_the_follow_setting_and_off_stays_off.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-091
+
+[REQUIREMENT]
+UID: LLR-492
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: Pending connections
+STATEMENT: >>>
+The app state shall list the connections that have started and have no source yet, with their id, reserved name, description and whether their layout is known.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/tests.rs: a_connection_is_pending_from_its_start_until_its_first_samples_or_its_end.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-499
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: Show all follows all
+STATEMENT: >>>
+Show all on the shared window while following shall make the window follow all the data, whether following was paused or not.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/follow/tests.rs: show_all_follows_all_while_following_and_while_paused, following_all_is_chosen_by_an_intent_and_a_pan_of_the_whole_data_does_not_pause.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-091
+
+[REQUIREMENT]
+UID: LLR-500
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: A zoom keeps following
+STATEMENT: >>>
+A zoom of the shared window while following is running shall make the zoomed span the follow length and put the window's right edge at the newest data.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/follow/tests.rs: a_zoom_out_keeps_following_with_the_zoomed_length_and_the_newest_end, a_zoom_in_with_the_anchor_in_the_middle_keeps_the_right_edge_at_the_newest_sample.
+app/src/tests/snapshots/live.rs: a_followed_plot_after_a_zoom_out_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-091
+
+[REQUIREMENT]
+UID: LLR-501
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: A zoom out to everything
+STATEMENT: >>>
+A zoom out of the shared window while following that reaches the whole extent shall make the window follow all the data.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/follow/tests.rs: zooming_out_past_the_extent_follows_all_and_grows_with_the_data.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-091
+
+[REQUIREMENT]
+UID: LLR-502
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: The shortest length
+STATEMENT: A zoom while following shall not make the follow length shorter than 100 ms.
+VERIFIED_BY: app/src/state/app_state/live_door/follow/tests.rs: a_zoom_in_below_100_ms_keeps_a_length_of_100_ms.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-091
+
+[REQUIREMENT]
+UID: LLR-503
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: A zoom while paused
+STATEMENT: >>>
+A zoom of the shared window while following is paused shall leave it paused and zoom the window as it zooms for a file.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/follow/tests.rs: a_zoom_while_paused_stays_paused_and_zooms_as_for_a_file.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-091
+
+[REQUIREMENT]
+UID: LLR-504
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: Pan back to the newest data
+STATEMENT: >>>
+When a pan of the shared window puts its end at or past the newest data while following is on, the app state shall have following running with the length it had.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/follow/tests.rs: a_pan_back_to_the_newest_data_resumes_following_with_the_same_length.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-091
+
+[REQUIREMENT]
+UID: LLR-505
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: Gestures on files
+STATEMENT: A gesture on the shared window with no live source open shall leave the follow setting as it is.
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/follow/tests.rs: following_with_no_live_source_changes_nothing_and_a_file_session_is_untouched, with_following_off_zoom_show_all_and_pan_are_a_files.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-091
+
+[REQUIREMENT]
+UID: LLR-520
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: The channel cap holds at the first samples
+STATEMENT: >>>
+If the first samples of a live connection would make the app state hold more than 1 000 000 channels, then the app state shall refuse the connection with a notice, add no source and stop it.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/samples/tests.rs: a_source_that_would_pass_the_channel_cap_after_its_layout_is_refused_at_its_first_samples.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-086
+
+[REQUIREMENT]
+UID: LLR-521
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: A reconnect continues the source
+STATEMENT: >>>
+When a live connection starts with the name of a disconnected live source of the same kind, the app state shall attach the connection to that source, set it connected again with a connecting link, and reserve no other name.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/layout/tests.rs: a_reconnect_with_the_same_layout_continues_the_same_source, a_source_that_is_connected_is_never_continued, a_connection_of_another_kind_under_the_same_name_does_not_continue_the_source.
+app/src/tests/live/udp.rs: reconnecting_the_same_port_continues_the_same_source_and_adds_up_the_counters.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-522
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: The layout must match to continue
+STATEMENT: >>>
+When a continuing connection's layout is the source's channels in the same order, the app state shall append its samples to those channels, keeping their ids, colors and plots.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/layout/tests.rs: a_reconnect_with_the_same_layout_continues_the_same_source.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-523
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: Another layout opens another source
+STATEMENT: >>>
+If a continuing connection's layout is not the source's channels in the same order, then the app state shall leave the source disconnected as it was, give the connection a name of its own and warn: <name> sent different channels, so it opened as <new name>.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/layout/tests.rs: a_reconnect_with_another_layout_opens_a_source_of_its_own_with_a_notice.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-524
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: Counters add up across connections
+STATEMENT: >>>
+The app state shall show for a live source the counters of its earlier connections added to those of the current one.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/layout/tests.rs: a_reconnect_with_the_same_layout_continues_the_same_source.
+app/src/tests/live/udp.rs: reconnecting_the_same_port_continues_the_same_source_and_adds_up_the_counters.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-525
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: Older samples after a reconnect
+STATEMENT: >>>
+When a continuing connection sends a batch that starts before its channel's last time, the app state shall leave the batch out and count it as out of order.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/samples/tests.rs: samples_older_than_the_sources_last_are_left_out_and_counted_after_a_reconnect.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-531
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: Refusal names the channel count
+STATEMENT: >>>
+If a layout has more than 256 channels, then the app state shall refuse the connection with a notice that says how many channels it sends and that a live source holds at most 256.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/layout/tests.rs: a_layout_of_300_channels_is_refused_with_the_reason_and_256_is_taken.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-087
+
+[REQUIREMENT]
+UID: LLR-546
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: A port that cannot be opened says so
+STATEMENT: >>>
+If a serial port cannot be opened, then the app state shall show a notice that says it could not open the port, with its settings and the reason, and add no source.
+<<<
+VERIFIED_BY: app/src/tests/live/form.rs: connecting_a_serial_port_that_is_not_there_says_so_and_adds_no_source.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-086
+
+[REQUIREMENT]
+UID: LLR-558
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: Live channels have their units
+STATEMENT: >>>
+When a live source is made, the app state shall give each channel the unit of its layout, so that the channels open in one plot per unit as the channels of a file do.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/samples/tests.rs: a_live_source_with_units_opens_one_plot_per_unit, a_source_without_units_still_opens_one_plot.
+app/src/tests/live/udp.rs: a_udp_header_with_units_opens_one_plot_per_unit_through_real_threads.
+app/src/tests/snapshots/live.rs: a_live_source_with_units_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-559
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: A relabel keeps ids and plots
+STATEMENT: >>>
+When a Relabel arrives for the channels of a live source that are named from data, the app state shall give them the new labels and units and leave their ids, colors and plots as they are (LLR-961 resolves the channels a view holds by the new names).
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/layout/tests.rs: a_late_header_relabels_the_channels_and_keeps_their_ids_and_plots.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-560
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: A reconnect names generic channels
+STATEMENT: >>>
+When a connection continues a source whose channels are named from data and sends the same number of channels with real names, the app state shall give the source those names and units.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/layout/tests.rs: a_reconnect_with_real_names_names_a_source_that_has_only_generic_ones.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-561
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: A reconnect without a header continues the source
+STATEMENT: >>>
+When a connection continues a source and sends the same number of channels named from data, the app state shall keep the source's names.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/layout/tests.rs: a_reconnect_that_sees_data_first_continues_a_source_that_has_real_names, real_names_that_differ_still_open_a_source_of_their_own.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-562
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: One memory budget for live history
+STATEMENT: >>>
+The app state shall keep for each live channel the samples that one budget (1 GiB by default, LLR-1017), shared by all live channels of connected and disconnected sources, leaves for it at the cost of a sample of each (LLR-1030), less two chunks, and at least 4 096. What the budget bounds is the memory the live channels have allocated (LLR-580), within the process's own few tens of MiB; the number of live sources is not bounded, and a disconnected source keeps its data until the source is removed (LLR-750) or a workspace is opened.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/memory/tests.rs: the_window_is_the_budget_over_every_live_channel_and_shrinks_as_sources_come, many_sources_never_take_a_channel_below_the_floor, adding_a_source_shrinks_what_the_first_keeps_in_the_next_pass.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-086
+
+[REQUIREMENT]
+UID: LLR-563
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: The cost of a sample is measured
+STATEMENT: >>>
+The cost of a sample of a live number channel shall be the bytes of a channel of one million samples, counted from the lengths of its columns and built caches, rounded up.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/memory/tests.rs: a_sample_of_a_live_channel_costs_what_the_budget_constant_says.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-086
+
+[REQUIREMENT]
+UID: LLR-564
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: Live channels trim in one pass, not on append
+STATEMENT: >>>
+An append to a live channel shall not trim it; each poll shall trim every live channel, of a connected or a disconnected source, to its window.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/memory/tests.rs: one_pass_trims_every_live_channel_of_every_source, after_more_than_the_window_the_channel_stays_under_the_window_and_a_chunk; app/src/tests/timing/live.rs: a_live_trim_at_the_full_budget_probe (ignored).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-086
+
+[REQUIREMENT]
+UID: LLR-575
+STATUS: Obsolete
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: A poll trims a bounded amount of work, in turns
+STATEMENT: >>>
+A poll shall trim live channels over their limit, and set the reserved memory of those whose reserve is not the window's (LLR-580), until at least 1 000 000 samples that stay in them have been moved, or 16 for each sample appended to live channels since the previous poll when that is more, finishing the channel it started even when that alone is more, and shall start the next poll with the source after the one it stopped at, so that no source waits behind another's channels.
+<<<
+VERIFIED_BY: >>>
+Obsolete: a trim moves no sample, so every live channel is trimmed on every poll with no work budget or turns; see LLR-564.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-086
+
+[REQUIREMENT]
+UID: LLR-594
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/replay.rs
+TITLE: The shared window ends at the playhead
+STATEMENT: >>>
+While a replay drives the window (Follow::Playhead), the shared visible range shall end at the playhead and be the follow length long, the cursor shall be at the playhead so that cards read the value there, and live data arriving shall not move the window. The playhead shall start at the beginning of the open recordings, and the playhead and the speed shall not be saved in a workspace; opening a workspace shall clear the playhead and a follow of it.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/replay.rs: at_4x_for_2_5_seconds_of_frames_the_playhead_moves_10_seconds_and_stops_at_the_end. app/src/tests/snapshots/replay.rs: a_replay_draws_the_plot_the_live_session_drew.
+app/src/state/app_state/workspace_door/tests.rs: opening_a_workspace_clears_the_playhead_and_the_follow_of_a_replay.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-095
+
+[REQUIREMENT]
+UID: LLR-595
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/replay.rs
+TITLE: The playhead advances by frame time and stops at the end
+STATEMENT: >>>
+While playing, each frame shall advance the playhead by the time since the previous frame (at most one second) times the speed (0.25x, 0.5x, 1x, 2x, 4x, 8x or 16x); the playhead shall stop at the end of the recordings' extent and playing it again from there shall start from the beginning; pausing shall hold it.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/replay.rs: at_4x_for_2_5_seconds_of_frames_the_playhead_moves_10_seconds_and_stops_at_the_end.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-095
+
+[REQUIREMENT]
+UID: LLR-596
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/replay.rs
+TITLE: Scrubbing, steps and gestures
+STATEMENT: >>>
+A drag or click on the scrub bar shall move the playhead (within the extent) and pause play while the drag lasts, and play shall go on at its end if it was playing; Space shall play or pause and Left and Right step by a tenth of the window and pause; a pan or zoom of the window shall pause play and leave the window where the gesture put it, the playhead at its end.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/replay.rs: a_scrub_pauses_play_and_the_end_of_it_resumes_what_was_playing, a_pan_or_zoom_pauses_play_and_keeps_the_window_where_it_was_put. app/src/tests/replay.rs: the_bar_plays_pauses_sets_the_speed_and_steps_with_the_keys.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-095
+
+[REQUIREMENT]
+UID: LLR-597
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/replay.rs
+TITLE: Replay and live follow are one state
+STATEMENT: >>>
+The window shall be driven by exactly one of: nothing, live follow (a length or all) and the playhead, as one enum; playing a replay shall take live follow off while live data keeps arriving, and Resume shall return to live follow at the newest data with the replay's length and pause the replay; choosing a live length, all, or show all shall leave the replay.
+<<<
+VERIFIED_BY: app/src/tests/replay.rs: playing_a_replay_takes_live_follow_off_and_resume_gives_it_back.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-095
+
+[REQUIREMENT]
+UID: LLR-598
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/app.rs
+TITLE: A frame is asked for only while a replay plays
+STATEMENT: >>>
+The app shall ask for a next frame because of a replay only while the playhead is playing; a paused replay, one that reached its end and an open recording that is not played shall ask for none.
+<<<
+VERIFIED_BY: app/src/tests/replay.rs: a_paused_replay_asks_for_no_frames_and_a_playing_one_asks_for_each.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-095
+
+[REQUIREMENT]
+UID: LLR-606
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/terminal.rs
+TITLE: The terminal keeps the last 10 000 lines
+STATEMENT: >>>
+The terminal shall show a line as text with each byte that is not text as \\xNN and its arrival time; it shall keep exactly the last 10 000 lines; pausing shall stop the view scrolling while the buffer fills, Follow shall scroll the view to the newest line and keep it there, and a scroll by the user that leaves the newest line while following shall pause the view; it shall count the lines the feed dropped and keep the last 20 sends.
+<<<
+VERIFIED_BY: >>>
+app/src/state/terminal.rs: the_terminal_keeps_exactly_the_last_10_000_lines, bytes_that_are_not_text_show_as_hex_escapes, the_history_keeps_the_last_20_and_not_a_repeat, the_file_text_has_the_time_a_mark_for_a_refused_line_and_the_text. app/src/tests/terminal.rs: follow_scrolls_to_the_newest_line_and_keeps_following, scrolling_up_while_following_pauses_the_view.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-607
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/terminal.rs
+TITLE: Send takes text with a line ending, or hex, on a serial port only
+STATEMENT: >>>
+A text send shall end with none, LF, CR or CR LF as chosen; a hex send shall read 0A 1b ff with spaces optional between bytes, refusing a character that is not a hex digit, an odd number of digits and an empty text, with the reason shown and Send disabled; any bytes formatted as hex shall parse back to the same bytes; the app shall send only to a serial connection and say so otherwise.
+<<<
+VERIFIED_BY: >>>
+app/src/state/terminal.rs: hex_is_read_with_or_without_spaces_and_in_any_case, any_bytes_formatted_as_hex_parse_back_to_the_same_bytes, the_line_ending_is_added_to_a_text_send. app/src/live/terminal/tests.rs: a_send_goes_to_a_serial_connection_only_and_its_result_is_kept. app/src/tests/terminal.rs: a_serial_terminal_has_a_send_row_that_refuses_bad_hex.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-608
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live/terminal.rs
+TITLE: The raw feed is open only while the terminal is open
+STATEMENT: >>>
+The app shall ask a reader for a raw feed only when the user opens a terminal for its source, shall ask for a new one on a reconnect of that source, and shall close it when the terminal closes, so that a closed terminal costs nothing; Save shall write the lines to the chosen file on a worker thread and say where.
+<<<
+VERIFIED_BY: >>>
+app/src/live/terminal/tests.rs: a_closed_terminal_asks_for_no_raw_feed_and_an_open_one_asks_once_and_closes_it. app/src/tests/terminal.rs: the_name_menu_opens_a_terminal_that_shows_the_raw_lines_and_closes, save_writes_the_lines_to_the_chosen_file.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-618
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: A differing header warns once
+STATEMENT: >>>
+A connection that reads a device file with channels shall have those channels' ids, labels and units from its first sample, and a header that differs from them shall show exactly one Warning for the connection, naming the device and saying that the file's names are kept.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/devices.rs: a_connection_with_a_device_file_has_its_ids_before_any_header_and_one_warning_for_a_differing_one.
+The test sends the first line until the source shows, on a fresh port when another test took the first, under the 60 s watchdog.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-099
+
+[REQUIREMENT]
+UID: LLR-637
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: A clock more than 0.1 % off flags the link once
+STATEMENT: >>>
+When the drift of a connection's device clock is beyond 1 000 ppm the state shall show one Warning for the connection saying that the device clock is that many percent off and to check its time unit or its crystal, however many times the counters repeat it, and the source's link marker shall be amber while it receives; the same one Warning ("The device time of <source> runs far ahead of the arrivals: check its time unit.") and the amber marker shall come when at least 3 restarts by a forward jump of the device time (a time unit that is wrong) fall within 10 s of arrival, a board's own restart backward not counting.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/hover.rs: the_hover_tells_the_drift_the_offset_and_the_jitter_and_a_clock_far_off_warns_once, a_time_unit_that_is_wrong_warns_once_and_the_hover_says_so. origin/src/ingest/live/tests/channels.rs: a_time_unit_read_a_thousand_times_too_fast_counts_forward_restarts_and_a_board_restart_does_not.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-103
+
+[REQUIREMENT]
+UID: LLR-670
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live/recording.rs
+TITLE: A reconnect with other channels leaves the old source whole
+STATEMENT: >>>
+If a continuing connection's layout is not the source's channels, then the app state shall give the source back its latest connection, transport, device file, link and counters, and the app shall leave the source's recording and terminal with the source: a recording and a terminal move to a connection only once its layout is the source's, so that the two sources have distinct connection ids and the old recording holds no frame of the new channels; what the new connection's reader held for the recording is dropped (LLR-693).
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/layout/tests.rs: a_reconnect_with_another_layout_gives_the_source_back_its_id_transport_and_device.
+app/src/live/recording/tests.rs: a_reconnect_with_other_channels_leaves_the_old_sources_recording_and_terminal_alone.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-671
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: A reconnect that ends before its layout gives the source back
+STATEMENT: >>>
+If a continuing connection ends before it sends its layout, then the app state shall give the source back as it was, not mark its link failed and not count the connection, and shall say, for a failure, that the connection could not start.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/layout/tests.rs: a_reconnect_that_fails_before_its_layout_gives_the_source_back_and_says_it_could_not_start.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-700
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/views/mod.rs
+TITLE: The terminal is a kind of view
+STATEMENT: >>>
+The app shall have a terminal kind of view in the dock, holding no state of its own (what it shows is the open terminal), with no channels, no cursors and no time axis, titled `Terminal: <source>`, and shown in the Selection panel by its header only.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/terminal_door.rs: opening_the_terminal_adds_one_view_split_below_the_active_one.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-701
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/terminal_door.rs
+TITLE: Opening the terminal adds its view below the active one
+STATEMENT: >>>
+When a terminal is opened, the app shall add the terminal view split below the active view and make it active; when a terminal view exists, it shall show the opened source in that view and make it active, so that there is at most one terminal view.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/terminal_door.rs: opening_the_terminal_adds_one_view_split_below_the_active_one, a_second_open_shows_the_same_view_for_the_other_source.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-702
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/terminal_door.rs
+TITLE: The terminal and its view close together
+STATEMENT: >>>
+The app shall close the terminal when its view is removed and remove the view when the terminal closes, whether the user closed it, its source went or a workspace was opened, and shall not remove the last view that is not a terminal while a terminal is open.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/terminal_door.rs: removing_the_tab_closes_the_terminal, closing_the_terminal_removes_its_view, the_last_plot_stays_while_a_terminal_is_open.
+app/src/tests/terminal.rs: the_name_menu_opens_a_terminal_that_shows_the_raw_lines_and_closes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-703
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/terminal_door.rs
+TITLE: The terminal view moves like any other
+STATEMENT: >>>
+The app shall let the terminal tab be dragged into another panel, split or tab group as any view is, leaving the terminal open and the layout valid.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/terminal_door.rs: the_terminal_tab_moves_into_another_panel.
+app/src/tests/dock.rs: the_terminal_tab_can_be_dragged_onto_another_panel_and_is_drawn_there.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-720
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/terminal_door.rs
+TITLE: Pop out moves the terminal to a window and Dock brings it back
+STATEMENT: >>>
+When Pop out is pressed the app shall remove the terminal's view from the dock, keeping the terminal, its lines, its capture and its pause, and mark it popped out; when Dock is pressed it shall put the view back, split below the active view, and clear the mark; popping out a popped terminal or docking a docked one shall change nothing.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/terminal_door.rs: popping_out_removes_the_view_and_marks_the_terminal_popped, docking_puts_the_view_back_below_the_active_one.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-723
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/terminal_door.rs
+TITLE: A popped-out terminal follows the one-terminal rules and is never saved
+STATEMENT: >>>
+A popped-out terminal shall be the one terminal there is: opening another source's terminal shall show it in the same window, closing it shall close the window, and a workspace shall never save it nor open with one.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/terminal_door.rs: closing_the_terminal_while_popped_clears_it_and_a_reopen_stays_popped, a_workspace_opened_while_popped_has_no_terminal.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-740
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/terminal_window.rs
+TITLE: A popped-out terminal lives in one shared cell with one drain
+STATEMENT: >>>
+While the terminal is popped out, its model, the receiver of its raw lines and its capture shall be in one cell shared by the main window and the terminal's window, and one function shall take the waiting lines, offer each to the capture and push it to the model, in order; the window's frame and the main window's logic shall both call it, whoever comes first taking the lines, so that no line is lost, repeated or reordered, and the lock shall be held only to drain and to draw.
+<<<
+VERIFIED_BY: >>>
+app/src/live/capture/tests.rs: the_window_alone_takes_every_line_in_order_into_the_model_and_the_capture.
+The test waits until the window has taken 150 lines, then checks the capture against the model; it asserts no time.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-743
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/terminal_window.rs
+TITLE: Docking hands the model, the feed and the capture back whole
+STATEMENT: >>>
+When the terminal is docked again, the app shall put the cell's model, the receiver of the raw lines and the capture back where they were before it was popped out, with every line the window took once and in order, and the capture shall go on without a gap or a repeat.
+<<<
+VERIFIED_BY: >>>
+app/src/live/capture/tests.rs: docking_after_the_window_took_lines_gives_the_state_every_line_once_in_order.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-750
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/source_door.rs
+TITLE: A source that is not connected can be removed
+STATEMENT: >>>
+When the user removes a source that is not a connected live source and is not being exported, the app shall take the source out of the sources, so that it is a file, a recording or a disconnected live source that goes; the intent for a connected live source, for a source being exported or for an unknown name shall change nothing, and an Info notice `Removed <name>` shall say that it went.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/source_door/tests.rs: a_connected_source_and_one_being_exported_are_not_removed, removing_a_disconnected_source_forgets_everything_kept_for_its_channels.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-039
+
+[REQUIREMENT]
+UID: LLR-751
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/source_door.rs
+TITLE: Removing a source forgets what is kept for its channels
+STATEMENT: >>>
+When a source is removed, every channel of it shall leave every plot and readouts view (a plot also dropping the ranges, hidden flags, highlights and state colors kept for them), its colors and styles shall go, the channel index shall be rebuilt, and the live connections' positions shall move up, so that nothing refers to the source; a view left with no channel shall stay, empty; the time extent shall be recomputed from the sources that remain, and when none is left the app shall have no time window; when no recording is left the replay shall end as if none had been opened (not playing, no playhead, a playhead follow back to the default), and when a recording remains the replay shall go on over it with the playhead kept inside what it covers.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/source_door/tests.rs: removing_a_disconnected_source_forgets_everything_kept_for_its_channels, the_remaining_live_source_gets_the_memory_that_was_freed, removing_the_last_source_leaves_no_time_window_and_closes_a_terminal_on_it, removing_the_playing_recording_beside_a_csv_ends_the_replay, removing_one_of_two_recordings_leaves_the_replay_over_the_other.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-039
+
+[REQUIREMENT]
+UID: LLR-752
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/source_door.rs
+TITLE: A removed source frees its memory for the live sources that remain
+STATEMENT: >>>
+When a source is removed, its live channels shall no longer count in the shared budget (LLR-562), so that each live channel that remains keeps the samples the budget leaves for the remaining channels from the next trim pass on.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/source_door/tests.rs: the_remaining_live_source_gets_the_memory_that_was_freed (six live channels: 8 505 376 samples each; after one source of three channels goes: 17 027 137).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-086
+
+[REQUIREMENT]
+UID: LLR-753
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/source_door.rs
+TITLE: A removed source closes its terminal
+STATEMENT: >>>
+When a source is removed, the terminal open on it shall close, docked or popped out, and its capture shall end as on Close terminal, the file flushed and closed.
+<<<
+VERIFIED_BY: >>>
+app/src/live/capture/tests.rs: removing_a_disconnected_source_closes_its_popped_out_terminal_and_ends_its_capture.
+app/src/state/app_state/source_door/tests.rs: removing_the_last_source_leaves_no_time_window_and_closes_a_terminal_on_it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-039
+
+[REQUIREMENT]
+UID: LLR-754
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/source_door.rs
+TITLE: A removed source leaves its name free and nothing behind
+STATEMENT: >>>
+When a source has been removed, a source opened or connected later under its name shall get nothing of the old one: it is placed as a new source, with no view membership, no color and no style carried over, and the trace colors are never given again.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/source_door/tests.rs: a_removed_name_is_free_and_the_new_source_inherits_nothing.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-039
+
+[REQUIREMENT]
+UID: LLR-755
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/source_door.rs
+TITLE: Remove all disconnected sources removes each and nothing else
+STATEMENT: >>>
+When the user removes all disconnected sources, the app shall remove every live source that is not connected and not being exported, in one step, and shall leave every connected source, file and recording; one Info notice shall say `Removed <name>`, or `Removed <n> sources`.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/source_door/tests.rs: remove_all_disconnected_leaves_the_connected_source_and_the_file.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-039
+
+[REQUIREMENT]
+UID: LLR-783
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: Channels of the kind the device file gives
+STATEMENT: >>>
+When the first samples of a live connection arrive with descriptions, the app state shall make each channel on or off, a state with its labels, or a number, with its limits and range.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/samples/tests.rs: a_device_files_kinds_make_state_on_off_and_number_channels_with_their_limits, a_source_with_no_device_file_stays_all_floats.
+app/src/tests/live/devices.rs: a_udp_device_with_kinds_gives_a_state_an_on_off_and_a_number_channel.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-106
+
+[REQUIREMENT]
+UID: LLR-784
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: Appending converts and counts
+STATEMENT: >>>
+When a batch arrives for an on/off or state channel, the app state shall append what the one conversion rule keeps, grow the state labels first when needed, and count each value left out.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/samples/tests.rs: a_state_whose_labels_grew_takes_later_batches_with_the_grown_labels, typed_live_channels_group_into_the_discrete_plot_and_export_with_their_labels; app/src/state/app_state/live_door/memory/tests.rs: a_trimmed_state_and_on_off_channel_keep_their_newest_samples_and_their_labels.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-106
+
+[REQUIREMENT]
+UID: LLR-785
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: Other kinds are another layout
+STATEMENT: >>>
+If a continuing connection describes other kinds, limits or ranges than its source has, then the app state shall open a source of its own with the usual notice.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/layout/tests.rs: a_reconnect_of_the_same_device_continues_the_source_and_other_kinds_open_a_new_one.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-106
+
+[REQUIREMENT]
+UID: LLR-960
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: A header-less board says why its channels are missing
+STATEMENT: >>>
+While a live source's channels are named from its data (no header yet, no device file), a channel of that source's name that a view holds and that is not loaded shall show as `missing: <source> sent no header` wherever a view says it is missing, and the app state shall tell the user once for the connection, at info level, that the source sent no header, so its channels are named ch1 to chN and the workspace's channels of that name are missing, and that it connects with its device file or when the device sends its header. No notice shall be shown while no view holds such a channel, and no byte shall be sent to the device.
+<<<
+RATIONALE: >>>
+The reference firmware sends its header at boot and when asked; a link opened while it runs sees data first, so the workspace's `serial_COM5/mode` does not exist and a bare `missing` reads as a fault in Octant.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/samples/tests.rs: a_board_that_sent_no_header_is_said_once_when_a_view_holds_its_channels, no_notice_is_shown_when_no_view_holds_a_channel_of_a_board_that_sent_no_header.
+app/src/ui/views/readouts/tests.rs: the_card_of_a_missing_channel_is_marked_missing.
+app/src/tests/snapshots/live.rs: a_board_that_sent_no_header_says_why_its_channels_are_missing_and_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-961
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: A late header resolves the channels a view holds
+STATEMENT: >>>
+When a late header names the channels of a live source that were named from data, the app state shall find each channel by its new name beside its own id, so that a channel a view holds as `<source>/<name>` resolves without the user doing anything and its missing text goes, while the channels' ids stay as they are; the names shall be kept on the source and indexed by every build of the channel index, so they resolve for as long as the source exists, whatever other sources come and go.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/layout/tests.rs: a_late_header_resolves_the_channels_a_workspace_holds_for_a_board_that_sent_data_first, a_late_headers_names_survive_other_sources_coming_and_going_and_a_rebuild, a_late_header_of_another_length_adds_no_alias_and_the_views_stay_missing.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+- TYPE: Parent
+  VALUE: LLR-559
+  ROLE: Refines
+
+[REQUIREMENT]
+UID: LLR-962
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/notices.rs
+TITLE: A connection's notices last no longer than its source
+STATEMENT: >>>
+A notice about a live connection (it opened as another source, sent a header that differs from its device file, sent no header, has a clock far off, failed or was refused, or a recording or terminal of it) shall name the live source it is about, and shall go when that source is removed or a workspace is opened; closing the link alone shall keep it, so a failure's reason stays readable. Notices about files and workspaces, and the look, the levels and the time of an Info notice, shall not change.
+<<<
+RATIONALE: >>>
+A notice that says "serial_COM5 sent different channels" outlived its connection and read, on the new and correct one, as if it had the problem.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/tests.rs: opening_a_workspace_clears_the_notices_about_connections_and_keeps_the_rest, removing_a_live_source_removes_its_connections_notices_and_not_another_connections, disconnecting_keeps_the_notices_about_the_connection, the_seen_notices_hold_no_id_of_a_notice_that_went_with_its_source_or_a_workspace.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-1016
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/live.rs
+TITLE: The live window takes its budget as a parameter
+STATEMENT: >>>
+live_window_of_cost shall take the memory budget in bytes and the bytes one sample of every live channel costs in all, and return the budget over that cost less two chunks, at least 4 096.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/memory/tests.rs: the_window_is_the_budget_over_every_live_channel_and_shrinks_as_sources_come, many_sources_never_take_a_channel_below_the_floor, a_budget_of_256_mib_limits_the_channels_of_a_live_source.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-086
+
+[REQUIREMENT]
+UID: LLR-1017
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: A chosen budget applies once the next connection delivers samples
+STATEMENT: >>>
+When a live connection delivers its first samples, and at no other time after the app has started, the app state shall make the budget the user has chosen the shared budget of the live channels.
+<<<
+RATIONALE: A connection that fails to open, or says nothing, must not cost the open sources their history.
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/memory/tests.rs: a_budget_chosen_while_connected_changes_nothing_until_a_new_connection, a_connection_that_never_delivers_leaves_the_open_sources_and_the_budget_alone, a_reconnect_puts_the_chosen_budget_in_force_with_its_first_samples.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-086
+
+[REQUIREMENT]
+UID: LLR-1018
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: The chosen budget stays between the floor and the ceiling
+STATEMENT: >>>
+The app state shall keep the chosen live budget between 256 MiB and the ceiling it was started with, and shall start with 1 GiB and a ceiling of 4 GiB when none is given.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/memory/tests.rs: the_budget_chosen_stays_between_the_floor_and_the_ceiling.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-086
+
+[REQUIREMENT]
+UID: LLR-1030
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/live.rs
+TITLE: A sample costs what its kind can cost at most
+STATEMENT: >>>
+bytes_per_live_sample shall return 21 bytes for a number channel, 38 for an on/off channel and 41 for a state channel: the bytes of a sample with every cache built and a value that changes at every sample, rounded up.
+<<<
+RATIONALE: >>>
+The most is taken, not the present cost, so that no history is lost when a channel is drawn or starts to change often.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/memory/tests.rs: a_sample_of_an_on_off_or_state_channel_costs_what_its_constant_says_when_every_one_changes, a_sample_of_a_live_channel_costs_what_the_budget_constant_says, channels_of_every_kind_stay_within_the_budget_when_every_sample_changes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-086
+
+[REQUIREMENT]
+UID: LLR-1094
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: Live source called by its device
+STATEMENT: >>>
+When a live source is made from a connection with a device file and no other source is shown by that name, the app state shall show the source by the device's name.
+<<<
+VERIFIED_BY: app/src/tests/live/devices.rs: a_udp_device_with_kinds_gives_a_state_an_on_off_and_a_number_channel.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-1147
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/live_door.rs
+TITLE: A live source knows how long it was listened to
+STATEMENT: >>>
+A live source shall keep by when no sample had come since its last one, and where a connection ended when the samples of the next one come, so that it is silent when its recording is.
+<<<
+VERIFIED_BY: app/src/state/app_state/alerts_door/tests.rs: a_live_source_is_silent_when_its_recording_is.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-138

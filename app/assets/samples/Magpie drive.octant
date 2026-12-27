@@ -1,0 +1,228 @@
+{
+  "format_version": 1,
+  "sources": [
+    {
+      "name": "magpie_drive",
+      "path": "Magpie drive.octrec",
+      "relative_path": "Magpie drive.octrec"
+    }
+  ],
+  "channels": [
+    {
+      "id": "magpie_drive/mode",
+      "trace": 0
+    },
+    {
+      "id": "magpie_drive/speed",
+      "trace": 1
+    },
+    {
+      "id": "magpie_drive/steering",
+      "trace": 2
+    },
+    {
+      "id": "magpie_drive/motor_current",
+      "trace": 3
+    },
+    {
+      "id": "magpie_drive/x",
+      "trace": 4
+    },
+    {
+      "id": "magpie_drive/y",
+      "trace": 5
+    },
+    {
+      "id": "magpie_drive/z",
+      "trace": 6
+    },
+    {
+      "id": "magpie_drive/roll",
+      "trace": 7
+    },
+    {
+      "id": "magpie_drive/pitch",
+      "trace": 8
+    },
+    {
+      "id": "magpie_drive/yaw",
+      "trace": 9
+    },
+    {
+      "id": "magpie_drive/wheel_left",
+      "trace": 10
+    },
+    {
+      "id": "magpie_drive/wheel_right",
+      "trace": 11
+    },
+    {
+      "id": "magpie_drive/battery",
+      "trace": 12
+    },
+    {
+      "id": "magpie_drive/camera_pan",
+      "trace": 13
+    },
+    {
+      "id": "magpie_drive/camera_tilt",
+      "trace": 14
+    },
+    {
+      "id": "magpie_drive/scanner",
+      "trace": 15
+    }
+  ],
+  "views": [
+    {
+      "id": 1,
+      "title": "3D",
+      "kind": "scene",
+      "file": "magpie.scene.toml",
+      "relative_file": "magpie.scene.toml",
+      "camera": {
+        "heading": 20,
+        "height": 22,
+        "distance": 7,
+        "follow": null
+      },
+      "path": true
+    },
+    {
+      "id": 2,
+      "title": "Drive",
+      "kind": "plot",
+      "channels": [
+        "magpie_drive/mode",
+        "magpie_drive/speed",
+        "magpie_drive/steering",
+        "magpie_drive/motor_current"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 3,
+      "title": "Way in the yard",
+      "kind": "xy",
+      "channels": [
+        "magpie_drive/x",
+        "magpie_drive/y"
+      ],
+      "style": "lines",
+      "equal_aspect": true,
+      "time": {
+        "own": [
+          1798300800000000000,
+          1798300875000000000
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "title": "Body",
+      "kind": "plot",
+      "channels": [
+        "magpie_drive/z",
+        "magpie_drive/roll",
+        "magpie_drive/pitch",
+        "magpie_drive/yaw"
+      ],
+      "stacking": "channels"
+    },
+    {
+      "id": 5,
+      "title": "Wheels and power",
+      "kind": "plot",
+      "channels": [
+        "magpie_drive/wheel_left",
+        "magpie_drive/wheel_right",
+        "magpie_drive/motor_current",
+        "magpie_drive/battery"
+      ],
+      "stacking": "channels"
+    },
+    {
+      "id": 6,
+      "title": "Camera and scanner",
+      "kind": "plot",
+      "channels": [
+        "magpie_drive/camera_pan",
+        "magpie_drive/camera_tilt",
+        "magpie_drive/scanner"
+      ],
+      "stacking": "channels"
+    }
+  ],
+  "layout": {
+    "main": {
+      "split": "row",
+      "children": [
+        {
+          "tabs": [
+            1
+          ],
+          "active": 1
+        },
+        {
+          "tabs": [
+            2
+          ],
+          "active": 2
+        }
+      ],
+      "fractions": [
+        0.55,
+        0.45
+      ]
+    },
+    "pages": [
+      {
+        "split": "row",
+        "children": [
+          {
+            "tabs": [
+              3
+            ],
+            "active": 3
+          },
+          {
+            "tabs": [
+              4
+            ],
+            "active": 4
+          }
+        ],
+        "fractions": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "split": "row",
+        "children": [
+          {
+            "tabs": [
+              5
+            ],
+            "active": 5
+          },
+          {
+            "tabs": [
+              6
+            ],
+            "active": 6
+          }
+        ],
+        "fractions": [
+          0.5,
+          0.5
+        ]
+      }
+    ]
+  },
+  "active_view": 1,
+  "visible": {
+    "start": 1798300800000000000,
+    "end": 1798300820000000000
+  }
+}

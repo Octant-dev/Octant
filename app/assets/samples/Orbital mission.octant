@@ -1,0 +1,1640 @@
+{
+  "format_version": 1,
+  "sources": [
+    {
+      "name": "mission_rocket",
+      "path": "Mission rocket.octrec",
+      "relative_path": "Mission rocket.octrec"
+    },
+    {
+      "name": "mission_spaceplane",
+      "path": "Mission spaceplane.octrec",
+      "relative_path": "Mission spaceplane.octrec"
+    },
+    {
+      "name": "mission_truth",
+      "path": "Mission truth.octrec",
+      "relative_path": "Mission truth.octrec"
+    }
+  ],
+  "channels": [
+    {
+      "id": "mission_rocket/phase",
+      "trace": 0
+    },
+    {
+      "id": "mission_rocket/altitude",
+      "trace": 1
+    },
+    {
+      "id": "mission_rocket/speed_inertial",
+      "trace": 2
+    },
+    {
+      "id": "mission_spaceplane/phase",
+      "trace": 3
+    },
+    {
+      "id": "mission_spaceplane/altitude",
+      "trace": 4
+    },
+    {
+      "id": "mission_spaceplane/speed_inertial",
+      "trace": 5
+    },
+    {
+      "id": "mission_rocket/downrange",
+      "trace": 6
+    },
+    {
+      "id": "mission_rocket/speed_ground",
+      "trace": 7
+    },
+    {
+      "id": "mission_rocket/climb",
+      "trace": 8
+    },
+    {
+      "id": "mission_rocket/load",
+      "trace": 9
+    },
+    {
+      "id": "mission_rocket/q",
+      "trace": 10
+    },
+    {
+      "id": "mission_rocket/srb_ignite",
+      "trace": 11
+    },
+    {
+      "id": "mission_rocket/release",
+      "trace": 12
+    },
+    {
+      "id": "mission_rocket/srb_separate",
+      "trace": 13
+    },
+    {
+      "id": "mission_rocket/fairing_separate",
+      "trace": 14
+    },
+    {
+      "id": "mission_rocket/stage_separate",
+      "trace": 15
+    },
+    {
+      "id": "mission_rocket/craft_separate",
+      "trace": 16
+    },
+    {
+      "id": "mission_spaceplane/cmd_module_separate",
+      "trace": 17
+    },
+    {
+      "id": "mission_truth/module_separate",
+      "trace": 18
+    },
+    {
+      "id": "mission_truth/module_burn",
+      "trace": 19
+    },
+    {
+      "id": "mission_rocket/main1_throttle",
+      "trace": 20
+    },
+    {
+      "id": "mission_rocket/main1_pc",
+      "trace": 21
+    },
+    {
+      "id": "mission_rocket/main1_temp",
+      "trace": 22
+    },
+    {
+      "id": "mission_rocket/main1_flow",
+      "trace": 23
+    },
+    {
+      "id": "mission_rocket/main1_mix",
+      "trace": 0
+    },
+    {
+      "id": "mission_rocket/main1_thrust",
+      "trace": 1
+    },
+    {
+      "id": "mission_rocket/main2_throttle",
+      "trace": 2
+    },
+    {
+      "id": "mission_rocket/main2_pc",
+      "trace": 3
+    },
+    {
+      "id": "mission_rocket/main2_temp",
+      "trace": 4
+    },
+    {
+      "id": "mission_rocket/main2_flow",
+      "trace": 5
+    },
+    {
+      "id": "mission_rocket/main2_mix",
+      "trace": 6
+    },
+    {
+      "id": "mission_rocket/main2_thrust",
+      "trace": 7
+    },
+    {
+      "id": "mission_rocket/srb1_pc",
+      "trace": 8
+    },
+    {
+      "id": "mission_rocket/srb2_pc",
+      "trace": 9
+    },
+    {
+      "id": "mission_rocket/srb3_pc",
+      "trace": 10
+    },
+    {
+      "id": "mission_rocket/srb4_pc",
+      "trace": 11
+    },
+    {
+      "id": "mission_rocket/srb1_temp",
+      "trace": 12
+    },
+    {
+      "id": "mission_rocket/srb2_temp",
+      "trace": 13
+    },
+    {
+      "id": "mission_rocket/srb3_temp",
+      "trace": 14
+    },
+    {
+      "id": "mission_rocket/srb4_temp",
+      "trace": 15
+    },
+    {
+      "id": "mission_rocket/srb1_thrust",
+      "trace": 16
+    },
+    {
+      "id": "mission_rocket/srb2_thrust",
+      "trace": 17
+    },
+    {
+      "id": "mission_rocket/srb3_thrust",
+      "trace": 18
+    },
+    {
+      "id": "mission_rocket/srb4_thrust",
+      "trace": 19
+    },
+    {
+      "id": "mission_rocket/core_fuel",
+      "trace": 20
+    },
+    {
+      "id": "mission_rocket/upper_fuel",
+      "trace": 21
+    },
+    {
+      "id": "mission_truth/mass",
+      "trace": 22
+    },
+    {
+      "id": "mission_truth/thrust",
+      "trace": 23
+    },
+    {
+      "id": "mission_rocket/upper1_throttle",
+      "trace": 0
+    },
+    {
+      "id": "mission_rocket/upper1_pc",
+      "trace": 1
+    },
+    {
+      "id": "mission_rocket/upper1_temp",
+      "trace": 2
+    },
+    {
+      "id": "mission_rocket/upper1_flow",
+      "trace": 3
+    },
+    {
+      "id": "mission_rocket/upper1_mix",
+      "trace": 4
+    },
+    {
+      "id": "mission_rocket/upper1_thrust",
+      "trace": 5
+    },
+    {
+      "id": "mission_rocket/upper2_throttle",
+      "trace": 6
+    },
+    {
+      "id": "mission_rocket/upper2_pc",
+      "trace": 7
+    },
+    {
+      "id": "mission_rocket/upper2_temp",
+      "trace": 8
+    },
+    {
+      "id": "mission_rocket/upper2_flow",
+      "trace": 9
+    },
+    {
+      "id": "mission_rocket/upper2_mix",
+      "trace": 10
+    },
+    {
+      "id": "mission_rocket/upper2_thrust",
+      "trace": 11
+    },
+    {
+      "id": "mission_rocket/main1_pitch",
+      "trace": 12
+    },
+    {
+      "id": "mission_rocket/main1_yaw",
+      "trace": 13
+    },
+    {
+      "id": "mission_rocket/main2_pitch",
+      "trace": 14
+    },
+    {
+      "id": "mission_rocket/main2_yaw",
+      "trace": 15
+    },
+    {
+      "id": "mission_rocket/upper1_pitch",
+      "trace": 16
+    },
+    {
+      "id": "mission_rocket/upper1_yaw",
+      "trace": 17
+    },
+    {
+      "id": "mission_rocket/upper2_pitch",
+      "trace": 18
+    },
+    {
+      "id": "mission_rocket/upper2_yaw",
+      "trace": 19
+    },
+    {
+      "id": "mission_rocket/roll",
+      "trace": 20
+    },
+    {
+      "id": "mission_rocket/pitch",
+      "trace": 21
+    },
+    {
+      "id": "mission_rocket/heading",
+      "trace": 22
+    },
+    {
+      "id": "mission_rocket/jet_roll_p",
+      "trace": 23
+    },
+    {
+      "id": "mission_rocket/jet_roll_n",
+      "trace": 0
+    },
+    {
+      "id": "mission_rocket/jet_pitch_p",
+      "trace": 1
+    },
+    {
+      "id": "mission_rocket/jet_pitch_n",
+      "trace": 2
+    },
+    {
+      "id": "mission_rocket/jet_yaw_p",
+      "trace": 3
+    },
+    {
+      "id": "mission_rocket/jet_yaw_n",
+      "trace": 4
+    },
+    {
+      "id": "mission_spaceplane/cmd_burn",
+      "trace": 5
+    },
+    {
+      "id": "mission_spaceplane/rcs_01",
+      "trace": 6
+    },
+    {
+      "id": "mission_spaceplane/rcs_02",
+      "trace": 7
+    },
+    {
+      "id": "mission_spaceplane/rcs_03",
+      "trace": 8
+    },
+    {
+      "id": "mission_spaceplane/rcs_04",
+      "trace": 9
+    },
+    {
+      "id": "mission_spaceplane/rcs_05",
+      "trace": 10
+    },
+    {
+      "id": "mission_spaceplane/rcs_06",
+      "trace": 11
+    },
+    {
+      "id": "mission_spaceplane/rcs_07",
+      "trace": 12
+    },
+    {
+      "id": "mission_spaceplane/rcs_08",
+      "trace": 13
+    },
+    {
+      "id": "mission_spaceplane/rcs_09",
+      "trace": 14
+    },
+    {
+      "id": "mission_spaceplane/rcs_10",
+      "trace": 15
+    },
+    {
+      "id": "mission_spaceplane/rcs_11",
+      "trace": 16
+    },
+    {
+      "id": "mission_spaceplane/rcs_12",
+      "trace": 17
+    },
+    {
+      "id": "mission_spaceplane/rcs_13",
+      "trace": 18
+    },
+    {
+      "id": "mission_spaceplane/rcs_14",
+      "trace": 19
+    },
+    {
+      "id": "mission_spaceplane/rcs_15",
+      "trace": 20
+    },
+    {
+      "id": "mission_spaceplane/rcs_16",
+      "trace": 21
+    },
+    {
+      "id": "mission_spaceplane/rcs_17",
+      "trace": 22
+    },
+    {
+      "id": "mission_spaceplane/rcs_18",
+      "trace": 23
+    },
+    {
+      "id": "mission_spaceplane/rcs_19",
+      "trace": 0
+    },
+    {
+      "id": "mission_spaceplane/rcs_20",
+      "trace": 1
+    },
+    {
+      "id": "mission_spaceplane/rcs_21",
+      "trace": 2
+    },
+    {
+      "id": "mission_spaceplane/rcs_22",
+      "trace": 3
+    },
+    {
+      "id": "mission_spaceplane/rcs_23",
+      "trace": 4
+    },
+    {
+      "id": "mission_spaceplane/rcs_24",
+      "trace": 5
+    },
+    {
+      "id": "mission_spaceplane/rcs_25",
+      "trace": 6
+    },
+    {
+      "id": "mission_spaceplane/rcs_26",
+      "trace": 7
+    },
+    {
+      "id": "mission_rocket/apogee",
+      "trace": 8
+    },
+    {
+      "id": "mission_rocket/perigee",
+      "trace": 9
+    },
+    {
+      "id": "mission_rocket/inclination",
+      "trace": 10
+    },
+    {
+      "id": "mission_spaceplane/apogee",
+      "trace": 11
+    },
+    {
+      "id": "mission_spaceplane/perigee",
+      "trace": 12
+    },
+    {
+      "id": "mission_spaceplane/inclination",
+      "trace": 13
+    },
+    {
+      "id": "mission_spaceplane/wing_cmd",
+      "trace": 14
+    },
+    {
+      "id": "mission_spaceplane/wing_l",
+      "trace": 15
+    },
+    {
+      "id": "mission_spaceplane/wing_r",
+      "trace": 16
+    },
+    {
+      "id": "mission_spaceplane/array_cmd",
+      "trace": 17
+    },
+    {
+      "id": "mission_spaceplane/array_l",
+      "trace": 18
+    },
+    {
+      "id": "mission_spaceplane/array_r",
+      "trace": 19
+    },
+    {
+      "id": "mission_spaceplane/downrange",
+      "trace": 20
+    },
+    {
+      "id": "mission_spaceplane/mach",
+      "trace": 21
+    },
+    {
+      "id": "mission_spaceplane/load",
+      "trace": 22
+    },
+    {
+      "id": "mission_spaceplane/q",
+      "trace": 23
+    },
+    {
+      "id": "mission_spaceplane/attack_cmd",
+      "trace": 0
+    },
+    {
+      "id": "mission_spaceplane/attack",
+      "trace": 1
+    },
+    {
+      "id": "mission_spaceplane/bank_cmd",
+      "trace": 2
+    },
+    {
+      "id": "mission_spaceplane/bank",
+      "trace": 3
+    },
+    {
+      "id": "mission_spaceplane/nose_temp",
+      "trace": 4
+    },
+    {
+      "id": "mission_spaceplane/wing_temp",
+      "trace": 5
+    },
+    {
+      "id": "mission_spaceplane/belly_temp",
+      "trace": 6
+    },
+    {
+      "id": "mission_spaceplane/elevon_l_cmd",
+      "trace": 7
+    },
+    {
+      "id": "mission_spaceplane/elevon_l_meas",
+      "trace": 8
+    },
+    {
+      "id": "mission_spaceplane/elevon_r_cmd",
+      "trace": 9
+    },
+    {
+      "id": "mission_spaceplane/elevon_r_meas",
+      "trace": 10
+    },
+    {
+      "id": "mission_spaceplane/rudder_cmd",
+      "trace": 11
+    },
+    {
+      "id": "mission_spaceplane/rudder_meas",
+      "trace": 12
+    },
+    {
+      "id": "mission_spaceplane/flap_upper_l_cmd",
+      "trace": 13
+    },
+    {
+      "id": "mission_spaceplane/flap_upper_l_meas",
+      "trace": 14
+    },
+    {
+      "id": "mission_spaceplane/flap_upper_r_cmd",
+      "trace": 15
+    },
+    {
+      "id": "mission_spaceplane/flap_upper_r_meas",
+      "trace": 16
+    },
+    {
+      "id": "mission_spaceplane/flap_lower_l_cmd",
+      "trace": 17
+    },
+    {
+      "id": "mission_spaceplane/flap_lower_l_meas",
+      "trace": 18
+    },
+    {
+      "id": "mission_spaceplane/flap_lower_r_cmd",
+      "trace": 19
+    },
+    {
+      "id": "mission_spaceplane/flap_lower_r_meas",
+      "trace": 20
+    },
+    {
+      "id": "mission_spaceplane/roll",
+      "trace": 21
+    },
+    {
+      "id": "mission_spaceplane/pitch",
+      "trace": 22
+    },
+    {
+      "id": "mission_spaceplane/heading",
+      "trace": 23
+    },
+    {
+      "id": "mission_spaceplane/runway_distance",
+      "trace": 0
+    },
+    {
+      "id": "mission_spaceplane/runway_aside",
+      "trace": 1
+    },
+    {
+      "id": "mission_spaceplane/radar_height",
+      "trace": 2
+    },
+    {
+      "id": "mission_spaceplane/speed_ground",
+      "trace": 3
+    },
+    {
+      "id": "mission_spaceplane/climb",
+      "trace": 4
+    },
+    {
+      "id": "mission_spaceplane/gear_cmd",
+      "trace": 5
+    },
+    {
+      "id": "mission_spaceplane/gear",
+      "trace": 6
+    },
+    {
+      "id": "mission_spaceplane/speed_brake",
+      "trace": 7
+    },
+    {
+      "id": "mission_spaceplane/cmd_wheel_brake",
+      "trace": 8
+    },
+    {
+      "id": "mission_spaceplane/air_pressure",
+      "trace": 9
+    },
+    {
+      "id": "mission_truth/altitude",
+      "trace": 10
+    },
+    {
+      "id": "mission_truth/speed_inertial",
+      "trace": 11
+    },
+    {
+      "id": "mission_truth/mach",
+      "trace": 12
+    },
+    {
+      "id": "mission_truth/attack",
+      "trace": 13
+    },
+    {
+      "id": "mission_truth/q",
+      "trace": 14
+    },
+    {
+      "id": "mission_rocket/time_to_go",
+      "trace": 15
+    },
+    {
+      "id": "mission_rocket/missed",
+      "trace": 16
+    },
+    {
+      "id": "mission_rocket/bad_frames",
+      "trace": 17
+    },
+    {
+      "id": "mission_rocket/step_us",
+      "trace": 18
+    },
+    {
+      "id": "mission_spaceplane/time_to_go",
+      "trace": 19
+    },
+    {
+      "id": "mission_spaceplane/missed",
+      "trace": 20
+    },
+    {
+      "id": "mission_spaceplane/bad_frames",
+      "trace": 21
+    },
+    {
+      "id": "mission_spaceplane/step_us",
+      "trace": 22
+    },
+    {
+      "id": "mission_rocket/fault_main_engine",
+      "trace": 23
+    },
+    {
+      "id": "mission_rocket/fault_upper_engine",
+      "trace": 0
+    },
+    {
+      "id": "mission_rocket/fault_gnss",
+      "trace": 1
+    },
+    {
+      "id": "mission_rocket/fault_attitude",
+      "trace": 2
+    },
+    {
+      "id": "mission_spaceplane/fault_surface",
+      "trace": 3
+    },
+    {
+      "id": "mission_spaceplane/fault_gnss",
+      "trace": 4
+    },
+    {
+      "id": "mission_spaceplane/fault_deploy",
+      "trace": 5
+    }
+  ],
+  "views": [
+    {
+      "id": 1,
+      "title": "3D",
+      "kind": "scene",
+      "file": "launch.scene.toml",
+      "relative_file": "launch.scene.toml",
+      "camera": {
+        "heading": 320,
+        "height": 12,
+        "distance": null,
+        "follow": null
+      },
+      "path": true
+    },
+    {
+      "id": 2,
+      "title": "Rocket",
+      "kind": "plot",
+      "channels": [
+        "mission_rocket/phase",
+        "mission_rocket/altitude",
+        "mission_rocket/speed_inertial"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 3,
+      "title": "Spaceplane",
+      "kind": "plot",
+      "channels": [
+        "mission_spaceplane/phase",
+        "mission_spaceplane/altitude",
+        "mission_spaceplane/speed_inertial"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 4,
+      "title": "Ascent",
+      "kind": "plot",
+      "channels": [
+        "mission_rocket/phase",
+        "mission_rocket/altitude",
+        "mission_rocket/downrange",
+        "mission_rocket/speed_ground",
+        "mission_rocket/climb",
+        "mission_rocket/load",
+        "mission_rocket/q"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 5,
+      "title": "Map",
+      "kind": "map",
+      "hidden": [
+        "mission_rocket/latitude",
+        "mission_spaceplane/latitude"
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Events",
+      "kind": "plot",
+      "channels": [
+        "mission_rocket/srb_ignite",
+        "mission_rocket/release",
+        "mission_rocket/srb_separate",
+        "mission_rocket/fairing_separate",
+        "mission_rocket/stage_separate",
+        "mission_rocket/craft_separate",
+        "mission_spaceplane/cmd_module_separate",
+        "mission_truth/module_separate",
+        "mission_truth/module_burn"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 7,
+      "title": "Main engine 1",
+      "kind": "plot",
+      "channels": [
+        "mission_rocket/main1_throttle",
+        "mission_rocket/main1_pc",
+        "mission_rocket/main1_temp",
+        "mission_rocket/main1_flow",
+        "mission_rocket/main1_mix",
+        "mission_rocket/main1_thrust"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 8,
+      "title": "Main engine 2",
+      "kind": "plot",
+      "channels": [
+        "mission_rocket/main2_throttle",
+        "mission_rocket/main2_pc",
+        "mission_rocket/main2_temp",
+        "mission_rocket/main2_flow",
+        "mission_rocket/main2_mix",
+        "mission_rocket/main2_thrust"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 9,
+      "title": "Boosters",
+      "kind": "plot",
+      "channels": [
+        "mission_rocket/srb1_pc",
+        "mission_rocket/srb2_pc",
+        "mission_rocket/srb3_pc",
+        "mission_rocket/srb4_pc",
+        "mission_rocket/srb1_temp",
+        "mission_rocket/srb2_temp",
+        "mission_rocket/srb3_temp",
+        "mission_rocket/srb4_temp",
+        "mission_rocket/srb1_thrust",
+        "mission_rocket/srb2_thrust",
+        "mission_rocket/srb3_thrust",
+        "mission_rocket/srb4_thrust"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 10,
+      "title": "Propellant and mass",
+      "kind": "plot",
+      "channels": [
+        "mission_rocket/core_fuel",
+        "mission_rocket/upper_fuel",
+        "mission_truth/mass",
+        "mission_truth/thrust"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 11,
+      "title": "Upper engine 1",
+      "kind": "plot",
+      "channels": [
+        "mission_rocket/upper1_throttle",
+        "mission_rocket/upper1_pc",
+        "mission_rocket/upper1_temp",
+        "mission_rocket/upper1_flow",
+        "mission_rocket/upper1_mix",
+        "mission_rocket/upper1_thrust"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 12,
+      "title": "Upper engine 2",
+      "kind": "plot",
+      "channels": [
+        "mission_rocket/upper2_throttle",
+        "mission_rocket/upper2_pc",
+        "mission_rocket/upper2_temp",
+        "mission_rocket/upper2_flow",
+        "mission_rocket/upper2_mix",
+        "mission_rocket/upper2_thrust"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 13,
+      "title": "Main engine tilt",
+      "kind": "plot",
+      "channels": [
+        "mission_rocket/main1_pitch",
+        "mission_rocket/main1_yaw",
+        "mission_rocket/main2_pitch",
+        "mission_rocket/main2_yaw"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 14,
+      "title": "Upper engine tilt",
+      "kind": "plot",
+      "channels": [
+        "mission_rocket/upper1_pitch",
+        "mission_rocket/upper1_yaw",
+        "mission_rocket/upper2_pitch",
+        "mission_rocket/upper2_yaw"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 15,
+      "title": "Rocket attitude",
+      "kind": "plot",
+      "channels": [
+        "mission_rocket/roll",
+        "mission_rocket/pitch",
+        "mission_rocket/heading"
+      ],
+      "stacking": "channels"
+    },
+    {
+      "id": 16,
+      "title": "Rocket jets",
+      "kind": "plot",
+      "channels": [
+        "mission_rocket/jet_roll_p",
+        "mission_rocket/jet_roll_n",
+        "mission_rocket/jet_pitch_p",
+        "mission_rocket/jet_pitch_n",
+        "mission_rocket/jet_yaw_p",
+        "mission_rocket/jet_yaw_n"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 17,
+      "title": "Thrusters 1 to 13",
+      "kind": "plot",
+      "channels": [
+        "mission_spaceplane/cmd_burn",
+        "mission_spaceplane/rcs_01",
+        "mission_spaceplane/rcs_02",
+        "mission_spaceplane/rcs_03",
+        "mission_spaceplane/rcs_04",
+        "mission_spaceplane/rcs_05",
+        "mission_spaceplane/rcs_06",
+        "mission_spaceplane/rcs_07",
+        "mission_spaceplane/rcs_08",
+        "mission_spaceplane/rcs_09",
+        "mission_spaceplane/rcs_10",
+        "mission_spaceplane/rcs_11",
+        "mission_spaceplane/rcs_12",
+        "mission_spaceplane/rcs_13"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 18,
+      "title": "Thrusters 14 to 26",
+      "kind": "plot",
+      "channels": [
+        "mission_spaceplane/rcs_14",
+        "mission_spaceplane/rcs_15",
+        "mission_spaceplane/rcs_16",
+        "mission_spaceplane/rcs_17",
+        "mission_spaceplane/rcs_18",
+        "mission_spaceplane/rcs_19",
+        "mission_spaceplane/rcs_20",
+        "mission_spaceplane/rcs_21",
+        "mission_spaceplane/rcs_22",
+        "mission_spaceplane/rcs_23",
+        "mission_spaceplane/rcs_24",
+        "mission_spaceplane/rcs_25",
+        "mission_spaceplane/rcs_26"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 19,
+      "title": "Rocket orbit",
+      "kind": "plot",
+      "channels": [
+        "mission_rocket/speed_inertial",
+        "mission_rocket/apogee",
+        "mission_rocket/perigee",
+        "mission_rocket/inclination"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 20,
+      "title": "Spaceplane orbit",
+      "kind": "plot",
+      "channels": [
+        "mission_spaceplane/apogee",
+        "mission_spaceplane/perigee",
+        "mission_spaceplane/inclination"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 21,
+      "title": "Wings",
+      "kind": "plot",
+      "channels": [
+        "mission_spaceplane/wing_cmd",
+        "mission_spaceplane/wing_l",
+        "mission_spaceplane/wing_r"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 22,
+      "title": "Solar arrays",
+      "kind": "plot",
+      "channels": [
+        "mission_spaceplane/array_cmd",
+        "mission_spaceplane/array_l",
+        "mission_spaceplane/array_r"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 23,
+      "title": "Entry",
+      "kind": "plot",
+      "channels": [
+        "mission_spaceplane/phase",
+        "mission_spaceplane/altitude",
+        "mission_spaceplane/downrange",
+        "mission_spaceplane/mach",
+        "mission_spaceplane/load",
+        "mission_spaceplane/q"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 24,
+      "title": "Attack and bank",
+      "kind": "plot",
+      "channels": [
+        "mission_spaceplane/attack_cmd",
+        "mission_spaceplane/attack",
+        "mission_spaceplane/bank_cmd",
+        "mission_spaceplane/bank"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 25,
+      "title": "Heat",
+      "kind": "plot",
+      "channels": [
+        "mission_spaceplane/nose_temp",
+        "mission_spaceplane/wing_temp",
+        "mission_spaceplane/belly_temp"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 26,
+      "title": "Elevon, left",
+      "kind": "plot",
+      "channels": [
+        "mission_spaceplane/elevon_l_cmd",
+        "mission_spaceplane/elevon_l_meas"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 27,
+      "title": "Elevon, right",
+      "kind": "plot",
+      "channels": [
+        "mission_spaceplane/elevon_r_cmd",
+        "mission_spaceplane/elevon_r_meas"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 28,
+      "title": "Rudder",
+      "kind": "plot",
+      "channels": [
+        "mission_spaceplane/rudder_cmd",
+        "mission_spaceplane/rudder_meas"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 29,
+      "title": "Upper flaps",
+      "kind": "plot",
+      "channels": [
+        "mission_spaceplane/flap_upper_l_cmd",
+        "mission_spaceplane/flap_upper_l_meas",
+        "mission_spaceplane/flap_upper_r_cmd",
+        "mission_spaceplane/flap_upper_r_meas"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 30,
+      "title": "Lower flaps",
+      "kind": "plot",
+      "channels": [
+        "mission_spaceplane/flap_lower_l_cmd",
+        "mission_spaceplane/flap_lower_l_meas",
+        "mission_spaceplane/flap_lower_r_cmd",
+        "mission_spaceplane/flap_lower_r_meas"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 31,
+      "title": "Spaceplane attitude",
+      "kind": "plot",
+      "channels": [
+        "mission_spaceplane/roll",
+        "mission_spaceplane/pitch",
+        "mission_spaceplane/heading"
+      ],
+      "stacking": "channels"
+    },
+    {
+      "id": 32,
+      "title": "Landing",
+      "kind": "plot",
+      "channels": [
+        "mission_spaceplane/phase",
+        "mission_spaceplane/runway_distance",
+        "mission_spaceplane/runway_aside",
+        "mission_spaceplane/radar_height",
+        "mission_spaceplane/speed_ground",
+        "mission_spaceplane/climb"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 33,
+      "title": "Gear and brakes",
+      "kind": "plot",
+      "channels": [
+        "mission_spaceplane/gear_cmd",
+        "mission_spaceplane/gear",
+        "mission_spaceplane/speed_brake",
+        "mission_spaceplane/cmd_wheel_brake",
+        "mission_spaceplane/air_pressure"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 34,
+      "title": "Altitude and speed, computed and true",
+      "kind": "plot",
+      "channels": [
+        "mission_spaceplane/altitude",
+        "mission_truth/altitude",
+        "mission_spaceplane/speed_inertial",
+        "mission_truth/speed_inertial"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 35,
+      "title": "Air, computed and true",
+      "kind": "plot",
+      "channels": [
+        "mission_spaceplane/mach",
+        "mission_truth/mach",
+        "mission_spaceplane/attack",
+        "mission_truth/attack",
+        "mission_spaceplane/q",
+        "mission_truth/q"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 36,
+      "title": "Computers",
+      "kind": "plot",
+      "channels": [
+        "mission_rocket/time_to_go",
+        "mission_rocket/missed",
+        "mission_rocket/bad_frames",
+        "mission_rocket/step_us",
+        "mission_spaceplane/time_to_go",
+        "mission_spaceplane/missed",
+        "mission_spaceplane/bad_frames",
+        "mission_spaceplane/step_us"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 37,
+      "title": "Faults",
+      "kind": "plot",
+      "channels": [
+        "mission_rocket/fault_main_engine",
+        "mission_rocket/fault_upper_engine",
+        "mission_rocket/fault_gnss",
+        "mission_rocket/fault_attitude",
+        "mission_spaceplane/fault_surface",
+        "mission_spaceplane/fault_gnss",
+        "mission_spaceplane/fault_deploy"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 38,
+      "title": "Alerts",
+      "kind": "alerts"
+    }
+  ],
+  "layout": {
+    "main": {
+      "split": "row",
+      "children": [
+        {
+          "tabs": [
+            1
+          ],
+          "active": 1
+        },
+        {
+          "split": "column",
+          "children": [
+            {
+              "tabs": [
+                2
+              ],
+              "active": 2
+            },
+            {
+              "tabs": [
+                3
+              ],
+              "active": 3
+            }
+          ],
+          "fractions": [
+            0.5,
+            0.5
+          ]
+        }
+      ],
+      "fractions": [
+        0.55,
+        0.45
+      ]
+    },
+    "pages": [
+      {
+        "split": "row",
+        "children": [
+          {
+            "tabs": [
+              4
+            ],
+            "active": 4
+          },
+          {
+            "split": "column",
+            "children": [
+              {
+                "tabs": [
+                  5
+                ],
+                "active": 5
+              },
+              {
+                "tabs": [
+                  6
+                ],
+                "active": 6
+              }
+            ],
+            "fractions": [
+              0.55,
+              0.45
+            ]
+          }
+        ],
+        "fractions": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "split": "row",
+        "children": [
+          {
+            "tabs": [
+              7
+            ],
+            "active": 7
+          },
+          {
+            "tabs": [
+              8
+            ],
+            "active": 8
+          }
+        ],
+        "fractions": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "split": "row",
+        "children": [
+          {
+            "tabs": [
+              9
+            ],
+            "active": 9
+          },
+          {
+            "tabs": [
+              10
+            ],
+            "active": 10
+          }
+        ],
+        "fractions": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "split": "row",
+        "children": [
+          {
+            "tabs": [
+              11
+            ],
+            "active": 11
+          },
+          {
+            "tabs": [
+              12
+            ],
+            "active": 12
+          }
+        ],
+        "fractions": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "split": "row",
+        "children": [
+          {
+            "split": "column",
+            "children": [
+              {
+                "tabs": [
+                  13
+                ],
+                "active": 13
+              },
+              {
+                "tabs": [
+                  14
+                ],
+                "active": 14
+              }
+            ],
+            "fractions": [
+              0.5,
+              0.5
+            ]
+          },
+          {
+            "split": "column",
+            "children": [
+              {
+                "tabs": [
+                  15
+                ],
+                "active": 15
+              },
+              {
+                "tabs": [
+                  16
+                ],
+                "active": 16
+              }
+            ],
+            "fractions": [
+              0.6,
+              0.4
+            ]
+          }
+        ],
+        "fractions": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "split": "row",
+        "children": [
+          {
+            "tabs": [
+              17
+            ],
+            "active": 17
+          },
+          {
+            "tabs": [
+              18
+            ],
+            "active": 18
+          }
+        ],
+        "fractions": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "split": "row",
+        "children": [
+          {
+            "split": "column",
+            "children": [
+              {
+                "tabs": [
+                  19
+                ],
+                "active": 19
+              },
+              {
+                "tabs": [
+                  20
+                ],
+                "active": 20
+              }
+            ],
+            "fractions": [
+              0.5,
+              0.5
+            ]
+          },
+          {
+            "split": "column",
+            "children": [
+              {
+                "tabs": [
+                  21
+                ],
+                "active": 21
+              },
+              {
+                "tabs": [
+                  22
+                ],
+                "active": 22
+              }
+            ],
+            "fractions": [
+              0.5,
+              0.5
+            ]
+          }
+        ],
+        "fractions": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "split": "row",
+        "children": [
+          {
+            "tabs": [
+              23
+            ],
+            "active": 23
+          },
+          {
+            "split": "column",
+            "children": [
+              {
+                "tabs": [
+                  24
+                ],
+                "active": 24
+              },
+              {
+                "tabs": [
+                  25
+                ],
+                "active": 25
+              }
+            ],
+            "fractions": [
+              0.55,
+              0.45
+            ]
+          }
+        ],
+        "fractions": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "split": "row",
+        "children": [
+          {
+            "split": "column",
+            "children": [
+              {
+                "tabs": [
+                  26
+                ],
+                "active": 26
+              },
+              {
+                "tabs": [
+                  27
+                ],
+                "active": 27
+              },
+              {
+                "tabs": [
+                  28
+                ],
+                "active": 28
+              }
+            ],
+            "fractions": [
+              0.3333333333333333,
+              0.3333333333333333,
+              0.3333333333333333
+            ]
+          },
+          {
+            "split": "column",
+            "children": [
+              {
+                "tabs": [
+                  29
+                ],
+                "active": 29
+              },
+              {
+                "tabs": [
+                  30
+                ],
+                "active": 30
+              },
+              {
+                "tabs": [
+                  31
+                ],
+                "active": 31
+              }
+            ],
+            "fractions": [
+              0.3333333333333333,
+              0.3333333333333333,
+              0.3333333333333333
+            ]
+          }
+        ],
+        "fractions": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "split": "row",
+        "children": [
+          {
+            "tabs": [
+              32
+            ],
+            "active": 32
+          },
+          {
+            "tabs": [
+              33
+            ],
+            "active": 33
+          }
+        ],
+        "fractions": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "split": "row",
+        "children": [
+          {
+            "split": "column",
+            "children": [
+              {
+                "tabs": [
+                  34
+                ],
+                "active": 34
+              },
+              {
+                "tabs": [
+                  35
+                ],
+                "active": 35
+              }
+            ],
+            "fractions": [
+              0.5,
+              0.5
+            ]
+          },
+          {
+            "tabs": [
+              36,
+              37,
+              38
+            ],
+            "active": 36
+          }
+        ],
+        "fractions": [
+          0.5,
+          0.5
+        ]
+      }
+    ]
+  },
+  "active_view": 1,
+  "visible": {
+    "start": 1798297200000000000,
+    "end": 1798297260000000000
+  }
+}

@@ -1,0 +1,198 @@
+[DOCUMENT]
+TITLE: Low-level requirements: app cli
+UID: OCTANT-LLR-APP-CLI
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-266
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/cli.rs
+TITLE: No arguments run the workbench
+STATEMENT: cli::parse shall return Run with frame_time off and no files when it is given no argument.
+VERIFIED_BY: app/src/cli.rs: no_arguments_open_the_workbench.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-071
+
+[REQUIREMENT]
+UID: LLR-267
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/cli.rs
+TITLE: Help in either spelling
+STATEMENT: cli::parse shall return Help when every argument is known and one of them is -h or --help.
+VERIFIED_BY: app/src/cli.rs: help_wins_in_either_spelling.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-071
+
+[REQUIREMENT]
+UID: LLR-268
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/cli.rs
+TITLE: Unknown argument named
+STATEMENT: >>>
+If an argument before -- starts with - and is none of -h, --help and --frame-time, then cli::parse shall return an error that reads unknown argument '<argument>' for the first such argument, whether or not it is Unicode.
+<<<
+VERIFIED_BY: app/src/cli.rs: unknown_arguments_are_rejected_by_name.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-071
+
+[REQUIREMENT]
+UID: LLR-269
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: app/src/main.rs
+TITLE: Usage printed on help
+STATEMENT: >>>
+When cli::parse returns Help, main shall print the usage, which lists -h and --help, to standard output and exit with code 0.
+<<<
+VERIFIED_BY: >>>
+app/src/cli.rs: usage_documents_every_option (the usage text); the printing and exit code by inspection of main.rs.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-071
+
+[REQUIREMENT]
+UID: LLR-270
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: app/src/main.rs
+TITLE: Usage error exit
+STATEMENT: >>>
+When cli::parse returns an error, main shall print octant: followed by the error, then the usage, to standard error and exit with code 2.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-071
+
+[REQUIREMENT]
+UID: LLR-271
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: app/src/main.rs
+TITLE: Run failure exit
+STATEMENT: >>>
+If the workbench cannot start, then main shall print octant: followed by the error to standard error and exit with code 1.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-021
+
+[REQUIREMENT]
+UID: LLR-322
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/cli.rs
+TITLE: Frame-time option
+STATEMENT: >>>
+cli::parse shall return Run with frame_time on when --frame-time is among its arguments, every argument is known and none is -h or --help.
+<<<
+VERIFIED_BY: app/src/cli.rs: the_frame_time_flag_is_an_option_of_a_run.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-071
+
+[REQUIREMENT]
+UID: LLR-1021
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/cli.rs
+TITLE: Files in the order given
+STATEMENT: >>>
+cli::parse shall return, in RunOptions::files, every argument that does not start with - (and every argument after --), in the order given, wherever --frame-time and -h appear among them.
+<<<
+VERIFIED_BY: >>>
+app/src/cli.rs: files_are_taken_in_the_order_given_with_the_options_among_them, help_among_files_is_help_unless_something_is_unknown.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-071
+
+[REQUIREMENT]
+UID: LLR-1022
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/cli.rs
+TITLE: Two dashes end the options
+STATEMENT: >>>
+When an argument is --, cli::parse shall take every argument after it as a file, including one that starts with - and a second --.
+<<<
+VERIFIED_BY: app/src/cli.rs: after_two_dashes_everything_is_a_file.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-071
+
+[REQUIREMENT]
+UID: LLR-1023
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/cli.rs
+TITLE: A path that is not Unicode is kept as given
+STATEMENT: >>>
+cli::parse shall take its arguments as OS strings, keep a file's path exactly as given, and return an unknown-argument error for an argument that starts with - and is not Unicode.
+<<<
+VERIFIED_BY: app/src/cli.rs: a_path_that_is_not_unicode_is_a_file_and_an_option_that_is_not_is_unknown.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-071
+
+[REQUIREMENT]
+UID: LLR-1024
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: app/src/main.rs
+TITLE: The arguments are read as OS strings
+STATEMENT: main shall read the command line with std::env::args_os.
+VERIFIED_BY: app/src/main.rs: main.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-071
+
+[REQUIREMENT]
+UID: LLR-1025
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/cli.rs
+TITLE: Usage lists the files
+STATEMENT: The usage text shall list FILE and --.
+VERIFIED_BY: app/src/cli.rs: usage_documents_every_option.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-071
+
+[REQUIREMENT]
+UID: LLR-1061
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: app/src/main.rs
+TITLE: No console window
+STATEMENT: The release build of octant.exe shall be a Windows program that opens no console window.
+VERIFIED_BY: app/src/main.rs: windows_subsystem.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-127
+
+[REQUIREMENT]
+UID: LLR-1216
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/app/reader.rs
+TITLE: How often a screen reader is told
+STATEMENT: >>>
+While a program reads the window through the system's accessibility interface, the app shall describe the window in the frame that takes a key, a click or that program's request, else once every 100 ms while it draws, and always in the last frame before it comes to rest.
+<<<
+VERIFIED_BY: >>>
+app/src/app/reader.rs: a_window_that_draws_all_the_time_is_described_ten_times_a_second, a_key_is_answered_at_once_and_the_last_frame_is_described.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-143

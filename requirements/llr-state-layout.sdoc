@@ -1,0 +1,184 @@
+[DOCUMENT]
+TITLE: Low-level requirements: state layout
+UID: OCTANT-LLR-STATE-LAYOUT
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-090
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/layout.rs
+TITLE: Layout invariants
+STATEMENT: >>>
+Layout::check shall accept a tree only when every view is in it exactly once, every tab group holds a view and shows one of its own, and every split has 2 to 20 children with shares of at least 0.05 adding up to 1.
+<<<
+VERIFIED_BY: app/src/state/layout/tests.rs: the_check_names_what_is_wrong, random_sequences_keep_every_invariant.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-015
+
+[REQUIREMENT]
+UID: LLR-091
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/layout.rs
+TITLE: Operations keep the invariants
+STATEMENT: >>>
+Layout::add_tab, add_split, move_view, remove, select and resize shall each leave a tree that Layout::check accepts.
+<<<
+VERIFIED_BY: >>>
+app/src/state/layout/tests.rs: random_sequences_keep_every_invariant (1 000 seeds of 40 operations).
+app/src/state/app_state/views_door/tests.rs: views_are_placed_in_the_layout_and_stay_in_step_with_it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-015
+
+[REQUIREMENT]
+UID: LLR-092
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/layout.rs
+TITLE: Split beside a group
+STATEMENT: >>>
+Layout::add_split shall place the new view in a group after the group holding its neighbour, taking half of that group's share.
+<<<
+VERIFIED_BY: >>>
+app/src/state/layout/tests.rs: a_split_along_the_parents_axis_joins_it_and_halves_the_share, a_split_across_the_parents_axis_wraps_the_group.
+app/src/state/layout/tests.rs: splitting_the_only_group_makes_a_split.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-015
+
+[REQUIREMENT]
+UID: LLR-093
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/layout.rs
+TITLE: Removal collapses
+STATEMENT: >>>
+Layout::remove shall drop a group left without views and replace a split left with one child by that child.
+<<<
+VERIFIED_BY: >>>
+app/src/state/layout/tests.rs: removing_down_to_one_view_collapses_to_a_group, removing_a_tab_picks_a_neighbour_and_keeps_the_group.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-015
+
+[REQUIREMENT]
+UID: LLR-094
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/layout.rs
+TITLE: Move to an edge or into tabs
+STATEMENT: >>>
+Layout::move_view shall put the view into the target group's tabs for Dock::Center, and into a new group before (Left, Top) or after (Right, Bottom) the target group otherwise.
+<<<
+VERIFIED_BY: >>>
+app/src/state/layout/tests.rs: a_view_moves_to_each_edge_of_another_panel_and_into_its_tabs.
+app/src/state/layout/tests.rs: a_tab_joins_the_group_and_is_shown.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-015
+
+[REQUIREMENT]
+UID: LLR-095
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/layout.rs
+TITLE: Refused moves change nothing
+STATEMENT: >>>
+If a move would change nothing, empty the tree or give a split more than 20 children, then Layout::move_view shall leave the tree unchanged.
+<<<
+VERIFIED_BY: app/src/state/layout/tests.rs: a_move_that_changes_nothing_or_breaks_the_tree_is_refused.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-015
+
+[REQUIREMENT]
+UID: LLR-096
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/layout.rs
+TITLE: Resize clamped
+STATEMENT: >>>
+Layout::resize shall raise each share to at least 0.05 and renormalise the shares to add up to 1, changing nothing for a wrong path or a wrong number of shares.
+<<<
+VERIFIED_BY: app/src/state/layout/tests.rs: resizing_clamps_renormalizes_and_ignores_a_bad_path.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-015
+
+[REQUIREMENT]
+UID: LLR-097
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/layout.rs
+TITLE: Default arrangement
+STATEMENT: >>>
+Layout::arranged shall return a tree that Layout::check accepts for any count of views from 1 to 256.
+<<<
+VERIFIED_BY: >>>
+app/src/state/layout/tests.rs: the_default_arrangement_holds_its_invariants_for_every_count.
+app/src/state/layout/tests.rs: the_default_is_one_group_or_a_stack_of_groups; app/src/ui/dock/mod.rs: the_default_stack_is_one_panel_per_view_in_order.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-015
+
+[REQUIREMENT]
+UID: LLR-1118
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/layout.rs
+TITLE: Pages of a layout
+STATEMENT: >>>
+A layout shall have one page at least and show one of them, and each view shall be on one page, once. A page added shall come after the one shown; a page left with no view shall go. A view alone on its page shall not get another page of its own.
+<<<
+VERIFIED_BY: >>>
+app/src/state/layout/tests.rs: random_sequences_keep_every_invariant.
+app/src/state/app_state/page_door.rs: a_page_goes_with_its_last_view_and_the_active_view_stays_on_the_page_shown, a_view_moves_to_the_next_page_or_to_a_new_one.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-132
+
+[REQUIREMENT]
+UID: LLR-1119
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/page_door.rs
+TITLE: The active view is on the page shown
+STATEMENT: >>>
+The active view shall be on the page shown: turning to a page shall make the view last chosen on it active, and making a view active shall show its page. Channels shall go to a view of the page shown that takes them, where there is one.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/page_door.rs: turning_back_to_a_page_makes_the_view_chosen_there_active_again, channels_go_to_a_plot_of_the_page_shown.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-132
+
+[REQUIREMENT]
+UID: LLR-1202
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/reuse_door.rs
+TITLE: The layout of a workspace, used for the open data
+STATEMENT: >>>
+The user shall be able to choose a workspace file whose views, pages, colors, widths, limits and levels of states are then used for the open data, without opening it or its recordings. Each source of the workspace shall be matched with the open one that has the most of its channels by name, of those with as many the one of the same name, an open one with one at most. A channel that is not open shall be left out, with a view that keeps none, and the notice shall say how many. Plots shall follow the shared time range. When no view would have a channel, nothing shall change and a notice shall say so.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/reuse_door/tests.rs: a_layout_shows_the_open_data_as_the_workspace_showed_its_own, of_two_that_have_as_many_channels_the_one_of_the_same_name_stands, a_channel_that_is_not_open_is_left_out_and_said, a_layout_of_none_of_the_open_channels_changes_nothing.
+app/src/files/workspaces/tests.rs: the_layout_of_a_workspace_is_used_without_opening_it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-030

@@ -1,0 +1,305 @@
+{
+  "format_version": 1,
+  "sources": [
+    {
+      "name": "kestrel_flight",
+      "path": "Kestrel flight.octrec",
+      "relative_path": "Kestrel flight.octrec"
+    }
+  ],
+  "channels": [
+    {
+      "id": "kestrel_flight/phase",
+      "trace": 0
+    },
+    {
+      "id": "kestrel_flight/altitude",
+      "trace": 1
+    },
+    {
+      "id": "kestrel_flight/speed",
+      "trace": 2
+    },
+    {
+      "id": "kestrel_flight/climb",
+      "trace": 3
+    },
+    {
+      "id": "kestrel_flight/throttle",
+      "trace": 4
+    },
+    {
+      "id": "kestrel_flight/thrust",
+      "trace": 5
+    },
+    {
+      "id": "kestrel_flight/chamber_pressure",
+      "trace": 6
+    },
+    {
+      "id": "kestrel_flight/propellant",
+      "trace": 7
+    },
+    {
+      "id": "kestrel_flight/mach",
+      "trace": 8
+    },
+    {
+      "id": "kestrel_flight/q",
+      "trace": 9
+    },
+    {
+      "id": "kestrel_flight/load",
+      "trace": 10
+    },
+    {
+      "id": "kestrel_flight/nozzle_right",
+      "trace": 11
+    },
+    {
+      "id": "kestrel_flight/nozzle_belly",
+      "trace": 12
+    },
+    {
+      "id": "kestrel_flight/fin_right",
+      "trace": 13
+    },
+    {
+      "id": "kestrel_flight/fin_belly",
+      "trace": 14
+    },
+    {
+      "id": "kestrel_flight/fin_left",
+      "trace": 15
+    },
+    {
+      "id": "kestrel_flight/fin_back",
+      "trace": 16
+    },
+    {
+      "id": "kestrel_flight/away",
+      "trace": 17
+    },
+    {
+      "id": "kestrel_flight/lean",
+      "trace": 18
+    },
+    {
+      "id": "kestrel_flight/legs",
+      "trace": 19
+    }
+  ],
+  "views": [
+    {
+      "id": 1,
+      "title": "3D",
+      "kind": "scene",
+      "file": "kestrel.scene.toml",
+      "relative_file": "kestrel.scene.toml",
+      "camera": {
+        "heading": 320,
+        "height": 12,
+        "distance": null,
+        "follow": null
+      },
+      "path": true
+    },
+    {
+      "id": 2,
+      "title": "Flight",
+      "kind": "plot",
+      "channels": [
+        "kestrel_flight/phase",
+        "kestrel_flight/altitude",
+        "kestrel_flight/speed",
+        "kestrel_flight/climb"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 3,
+      "title": "Engine",
+      "kind": "plot",
+      "channels": [
+        "kestrel_flight/phase",
+        "kestrel_flight/throttle",
+        "kestrel_flight/thrust",
+        "kestrel_flight/chamber_pressure",
+        "kestrel_flight/propellant"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 4,
+      "title": "Air",
+      "kind": "plot",
+      "channels": [
+        "kestrel_flight/phase",
+        "kestrel_flight/mach",
+        "kestrel_flight/q",
+        "kestrel_flight/load"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 5,
+      "title": "Nozzle",
+      "kind": "plot",
+      "channels": [
+        "kestrel_flight/phase",
+        "kestrel_flight/nozzle_right",
+        "kestrel_flight/nozzle_belly"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 6,
+      "title": "Fins",
+      "kind": "plot",
+      "channels": [
+        "kestrel_flight/phase",
+        "kestrel_flight/fin_right",
+        "kestrel_flight/fin_belly",
+        "kestrel_flight/fin_left",
+        "kestrel_flight/fin_back"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 7,
+      "title": "Landing",
+      "kind": "plot",
+      "channels": [
+        "kestrel_flight/phase",
+        "kestrel_flight/away",
+        "kestrel_flight/lean",
+        "kestrel_flight/legs"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 8,
+      "title": "Map",
+      "kind": "map"
+    },
+    {
+      "id": 9,
+      "title": "Now",
+      "kind": "readouts",
+      "channels": [
+        "kestrel_flight/altitude",
+        "kestrel_flight/speed",
+        "kestrel_flight/climb",
+        "kestrel_flight/propellant"
+      ]
+    }
+  ],
+  "layout": {
+    "main": {
+      "split": "row",
+      "children": [
+        {
+          "tabs": [
+            1
+          ],
+          "active": 1
+        },
+        {
+          "tabs": [
+            2
+          ],
+          "active": 2
+        }
+      ],
+      "fractions": [
+        0.55,
+        0.45
+      ]
+    },
+    "pages": [
+      {
+        "split": "row",
+        "children": [
+          {
+            "tabs": [
+              3
+            ],
+            "active": 3
+          },
+          {
+            "tabs": [
+              4
+            ],
+            "active": 4
+          }
+        ],
+        "fractions": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "split": "row",
+        "children": [
+          {
+            "tabs": [
+              5
+            ],
+            "active": 5
+          },
+          {
+            "tabs": [
+              6
+            ],
+            "active": 6
+          }
+        ],
+        "fractions": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "split": "row",
+        "children": [
+          {
+            "tabs": [
+              7
+            ],
+            "active": 7
+          },
+          {
+            "split": "column",
+            "children": [
+              {
+                "tabs": [
+                  8
+                ],
+                "active": 8
+              },
+              {
+                "tabs": [
+                  9
+                ],
+                "active": 9
+              }
+            ],
+            "fractions": [
+              0.65,
+              0.35
+            ]
+          }
+        ],
+        "fractions": [
+          0.5,
+          0.5
+        ]
+      }
+    ]
+  },
+  "active_view": 1,
+  "visible": {
+    "start": 1798297200000000000,
+    "end": 1798297240000000000
+  }
+}

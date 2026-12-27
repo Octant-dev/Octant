@@ -1,0 +1,2231 @@
+[DOCUMENT]
+TITLE: Low-level requirements: core ingest
+UID: OCTANT-LLR-CORE-INGEST
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-357
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/framer/delimited.rs
+TITLE: Delimited frames
+STATEMENT: >>>
+Framer::push shall hand out as one frame the bytes before each delimiter, in stream order, without the delimiter.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/framer/tests/delimited.rs: lines_end_at_a_newline_and_a_carriage_return_is_not_part_of_them, a_delimiter_of_several_bytes_may_be_split_across_chunks.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-077
+
+[REQUIREMENT]
+UID: LLR-358
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/framer/delimited.rs
+TITLE: Carriage return before a newline
+STATEMENT: >>>
+When the delimiter is a lone newline, Framer::push shall leave one carriage return just before it out of the frame.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/framer/tests/delimited.rs: lines_end_at_a_newline_and_a_carriage_return_is_not_part_of_them.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-077
+
+[REQUIREMENT]
+UID: LLR-359
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/framer/marked.rs
+TITLE: Fixed-length frames
+STATEMENT: With a fixed length, Framer::push shall hand out each run of that many bytes as one frame.
+VERIFIED_BY: origin/src/ingest/framer/tests/marked.rs: fixed_length_frames_are_cut_across_chunks.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-077
+
+[REQUIREMENT]
+UID: LLR-360
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/framer/marked.rs
+TITLE: Marked frames
+STATEMENT: >>>
+With a start marker and a length, Framer::push shall hand out as one frame the marker and the bytes after it up to that length in all.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/framer/tests/marked.rs: a_marker_resynchronizes_and_garbage_costs_only_its_own_bytes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-077
+
+[REQUIREMENT]
+UID: LLR-361
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/framer/marked.rs
+TITLE: Resynchronizing on a marker
+STATEMENT: >>>
+With a start marker, Framer::push shall skip the bytes that are outside a frame and count each one in the skipped statistic.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/framer/tests/marked.rs: a_marker_resynchronizes_and_garbage_costs_only_its_own_bytes, a_marker_that_overlaps_a_false_one_is_found.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-077
+
+[REQUIREMENT]
+UID: LLR-362
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/framer.rs
+TITLE: Chunking does not matter
+STATEMENT: >>>
+Framer::push shall give the same frames and statistics for a stream however it is split into chunks, one byte at a time included.
+<<<
+VERIFIED_BY: origin/src/ingest/framer/tests/chunking.rs: chunking_does_not_change_the_frames.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-077
+
+[REQUIREMENT]
+UID: LLR-363
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/framer/delimited.rs
+TITLE: Oversize stretch dropped
+STATEMENT: >>>
+If a stretch of bytes is longer than the longest frame without a delimiter, then Framer::push shall drop it, count one oversize drop and resume at the next delimiter.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/framer/tests/delimited.rs: a_stretch_longer_than_the_longest_frame_is_dropped_and_counted_once.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-080
+
+[REQUIREMENT]
+UID: LLR-364
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/framer.rs
+TITLE: Bounded frame buffer
+STATEMENT: Framer shall hold at most the longest frame plus the delimiter's length in its buffer.
+VERIFIED_BY: >>>
+origin/src/ingest/framer/tests/delimited.rs: a_stream_with_no_delimiter_never_holds_more_than_the_longest_frame, a_long_delimiter_with_a_short_frame_stays_within_the_bound; origin/src/ingest/framer/tests/marked.rs: a_fixed_length_partial_frame_stays_within_the_bound.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-080
+
+[REQUIREMENT]
+UID: LLR-365
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/framer.rs
+TITLE: Framer statistics
+STATEMENT: >>>
+Framer::stats shall count the bytes pushed, the frames handed out, the oversize drops and the bytes skipped.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/framer/tests/delimited.rs: a_stream_with_no_delimiter_never_holds_more_than_the_longest_frame, a_stretch_longer_than_the_longest_frame_is_dropped_and_counted_once.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-077
+
+[REQUIREMENT]
+UID: LLR-366
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/framer/config.rs
+TITLE: Framer configuration refused
+STATEMENT: >>>
+Framer::new shall refuse an empty delimiter or marker, a frame length of zero or shorter than its marker or above the longest frame, and a longest frame of zero.
+<<<
+VERIFIED_BY: origin/src/ingest/framer/tests/config.rs: a_configuration_that_cannot_frame_is_refused.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-077
+
+[REQUIREMENT]
+UID: LLR-367
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/line_decoder.rs
+TITLE: Layout from the first usable line
+STATEMENT: >>>
+When no header has been seen, LineDecoder::decode_line shall take the number of channels from the first two consecutive lines that are not blank and have the same number of fields (the first of them is held, counted once in the lines seen, and decoded when they agree; a held line followed by one of another width is a bad line), and refuse a later line with another number of fields. A stream that sends one data line and then nothing therefore yields no samples: a known limit.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/line_decoder/tests/values.rs: missing_values_and_bad_cells_and_bad_lines_are_counted_apart; origin/src/ingest/line_decoder/tests/layout.rs: a_glued_first_line_is_one_bad_line_and_the_layout_comes_from_two_agreeing_lines, two_agreeing_first_lines_keep_both_and_count_each_once, a_stream_of_one_line_yields_no_samples.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-078
+
+[REQUIREMENT]
+UID: LLR-368
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/line_decoder.rs
+TITLE: Header line
+STATEMENT: >>>
+When the first usable line has only non-empty fields that are not numbers, LineDecoder::decode_line shall take it as the channel names and their units, and produce no sample from it.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/line_decoder/tests/headers.rs: a_text_line_is_a_header_and_gives_no_samples, nan_and_inf_read_as_numbers_so_such_a_line_is_not_a_header.
+origin/src/ingest/line_decoder/tests/headers.rs: a_live_header_gives_names_and_units_as_a_csv_header_does.
+origin/src/ingest/line_decoder/tests/layout.rs: a_header_sets_the_layout_at_once_and_a_held_line_is_read_against_it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-078
+
+[REQUIREMENT]
+UID: LLR-369
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/line_decoder.rs
+TITLE: Default channel names
+STATEMENT: >>>
+When the layout is learned from data, not a header, LineDecoder shall name the channels ch1, ch2 and so on.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/line_decoder/tests/layout.rs: numbers_only_line_names_channels_ch1_ch2_and_is_data.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-078
+
+[REQUIREMENT]
+UID: LLR-370
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/line_decoder.rs
+TITLE: Header names made valid
+STATEMENT: >>>
+LineDecoder shall turn each header name into a channel-id segment and a label by the rule of LLR-581, the one the CSV importer uses, and give the layout and a late header the labels next to the names.
+<<<
+VERIFIED_BY: origin/src/ingest/line_decoder/tests/headers.rs: header_names_become_valid_unique_channel_segments.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-078
+
+[REQUIREMENT]
+UID: LLR-371
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/line_decoder.rs
+TITLE: Header names unique
+STATEMENT: >>>
+LineDecoder shall give a header name whose segment is already taken the suffix _2, _3 and so on, the first that is free (LLR-581).
+<<<
+VERIFIED_BY: origin/src/ingest/line_decoder/tests/headers.rs: header_names_become_valid_unique_channel_segments.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-078
+
+[REQUIREMENT]
+UID: LLR-372
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/line_decoder.rs
+TITLE: Missing value
+STATEMENT: LineDecoder::decode_line shall produce no sample for an empty field.
+VERIFIED_BY: >>>
+origin/src/ingest/line_decoder/tests/values.rs: missing_values_and_bad_cells_and_bad_lines_are_counted_apart.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-078
+
+[REQUIREMENT]
+UID: LLR-373
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/line_decoder.rs
+TITLE: Bad cell
+STATEMENT: >>>
+LineDecoder::decode_line shall treat a field that is not a finite number as a bad cell: no sample is produced and the cell is counted.
+<<<
+VERIFIED_BY: origin/src/ingest/line_decoder/tests/values.rs: hostile_cells_have_defined_results.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-078
+
+[REQUIREMENT]
+UID: LLR-374
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/line_decoder.rs
+TITLE: Bad line
+STATEMENT: >>>
+LineDecoder::decode_line shall treat a line that has another number of fields than the layout, or more than 4 096, as a bad line: no sample is produced and the line is counted.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/line_decoder/tests/values.rs: missing_values_and_bad_cells_and_bad_lines_are_counted_apart, a_line_of_100_000_fields_is_one_bad_line.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-078
+
+[REQUIREMENT]
+UID: LLR-375
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/line_decoder.rs
+TITLE: Blank line
+STATEMENT: >>>
+LineDecoder::decode_line shall treat a line whose fields are all empty as blank: no sample is produced, the line is counted and no layout is learned from it.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/line_decoder/tests/values.rs: a_lone_delimiter_is_a_blank_line_and_teaches_nothing.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-078
+
+[REQUIREMENT]
+UID: LLR-376
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/line_decoder.rs
+TITLE: Field delimiter
+STATEMENT: LineDecoder shall split fields at the configured delimiter: a comma, a semicolon, a tab or a space.
+VERIFIED_BY: origin/src/ingest/line_decoder/tests/values.rs: other_delimiters_are_configurable.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-078
+
+[REQUIREMENT]
+UID: LLR-377
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/line_decoder.rs
+TITLE: Host time
+STATEMENT: >>>
+With the host clock as the time source, LineDecoder::decode_line shall stamp each sample with the arrival time it is given.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/line_decoder/tests/layout.rs: numbers_only_line_names_channels_ch1_ch2_and_is_data.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-078
+
+[REQUIREMENT]
+UID: LLR-378
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/line_decoder.rs
+TITLE: Device time
+STATEMENT: >>>
+With a device time column, LineDecoder::decode_line shall map the first sample's device time to its arrival time and keep that offset for every later sample.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/line_decoder/tests/time.rs: device_time_is_mapped_onto_the_host_clock_at_the_first_sample, fractional_seconds_and_bad_device_times_are_handled.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-078
+
+[REQUIREMENT]
+UID: LLR-379
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/clock/device_time.rs
+TITLE: Time that goes backwards
+STATEMENT: >>>
+If a line's time is before the previous line's by no more than 1 s, then LineDecoder::decode_line shall pass it on unchanged and count a time reversal.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/line_decoder/tests/time.rs: a_device_time_that_goes_backwards_is_passed_through_and_counted.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-078
+
+[REQUIREMENT]
+UID: LLR-380
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/line_decoder.rs
+TITLE: Decoder survives any line
+STATEMENT: >>>
+LineDecoder::decode_line shall return, without a panic and with only finite samples of known channels, for any bytes of a line.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/line_decoder/tests/values.rs: arbitrary_lines_never_panic, hostile_cells_have_defined_results.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-080
+
+[REQUIREMENT]
+UID: LLR-381
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/clock.rs
+TITLE: Host clock stamp
+STATEMENT: >>>
+HostClock::stamp shall return the anchor's wall time plus the time elapsed on the monotonic clock since the anchor, and the anchor's wall time for an earlier instant.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/clock/tests/host.rs: a_stamp_is_the_anchor_plus_the_time_elapsed, an_instant_before_the_anchor_gives_the_anchor, a_wall_time_before_the_epoch_is_negative.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-079
+
+[REQUIREMENT]
+UID: LLR-382
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/clock.rs
+TITLE: Host clock never decreases
+STATEMENT: HostClock::stamp shall not return a smaller timestamp for a later instant.
+VERIFIED_BY: origin/src/ingest/clock/tests/host.rs: stamps_never_decrease.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-079
+
+[REQUIREMENT]
+UID: LLR-383
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/mod.rs
+TITLE: Stream survives any bytes
+STATEMENT: A Framer feeding a LineDecoder shall survive any bytes in any chunks.
+VERIFIED_BY: origin/src/ingest/mod.rs: hostile_bytes_are_survived, a_stream_in_pieces_becomes_samples.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-080
+
+[REQUIREMENT]
+UID: LLR-399
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/handle.rs
+TITLE: Spawn returns at once
+STATEMENT: LiveSource::spawn shall return a handle at once, without opening the source.
+VERIFIED_BY: origin/src/ingest/live/tests/thread.rs: spawn_returns_at_once.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-082
+
+[REQUIREMENT]
+UID: LLR-400
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/reader.rs
+TITLE: Open on the reader thread
+STATEMENT: >>>
+A failure to open the source or to accept its settings shall end the reader thread with LiveEnd::Failed and a readable message, without a panic.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/udp.rs: binding_an_address_in_use_fails_with_a_message_and_spares_the_first; origin/src/ingest/live/tests/thread.rs: settings_that_cannot_run_fail_on_the_thread_with_a_message.
+origin/src/ingest/udp.rs: an_address_in_use_is_an_error.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-082
+
+[REQUIREMENT]
+UID: LLR-401
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/reader.rs
+TITLE: Message order
+STATEMENT: >>>
+The reader thread shall send Opened first and Layout once, before any Samples, while the queue is empty.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/queue.rs: the_layout_comes_before_the_first_samples_and_only_once; origin/src/ingest/live/tests/thread.rs: a_simulator_reaches_the_consumer_exactly.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-082
+
+[REQUIREMENT]
+UID: LLR-402
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/outbox.rs
+TITLE: Batching
+STATEMENT: >>>
+While the queue has room, the reader thread shall send the samples decoded from each read at once after it, grouped per channel, at most 4 096 samples to a message and none empty.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/queue.rs: no_message_is_empty_and_none_holds_more_than_the_batch_size; origin/src/ingest/live/tests/thread.rs: a_simulator_reaches_the_consumer_exactly.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-082
+
+[REQUIREMENT]
+UID: LLR-403
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/outbox.rs
+TITLE: Bounded queue
+STATEMENT: The reader thread shall hold at most 256 messages in the queue, and never block on a full one.
+VERIFIED_BY: origin/src/ingest/live/tests/thread.rs: a_stalled_consumer_never_blocks_the_reader.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-082
+
+[REQUIREMENT]
+UID: LLR-404
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/outbox.rs
+TITLE: Drops are counted
+STATEMENT: >>>
+If more than 262 144 samples are held, then the reader thread shall drop the oldest held batch, count it and its samples, and put the counters on the next message that fits and in the final report.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/queue.rs: past_the_pending_cap_the_oldest_are_dropped_and_counted_and_the_newest_kept, counters_that_were_dropped_ride_on_the_next_message_that_fits; origin/src/ingest/live/tests/thread.rs: a_stalled_consumer_never_blocks_the_reader.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-082
+
+[REQUIREMENT]
+UID: LLR-405
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/reader.rs
+TITLE: The end is the return value
+STATEMENT: >>>
+The reader thread shall report how it ended, as Stopped, Failed or Finished, and its final counters, or no counters when the thread panicked, in its return value and not in a message.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/thread.rs: a_simulator_reaches_the_consumer_exactly, a_read_error_ends_the_thread_with_a_message, stop_returns_at_once_and_the_thread_ends_for_every_transport, a_reader_that_panics_reports_no_counters.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-082
+
+[REQUIREMENT]
+UID: LLR-406
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/reader.rs
+TITLE: Stop
+STATEMENT: >>>
+After LiveHandle::stop, which sets a flag and returns at once, the reader thread shall end with Stopped within 150 ms, with or without traffic.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/thread.rs: stop_returns_at_once_and_the_thread_ends_for_every_transport (the thread ends with `Stopped` after the stop, under the 60 s watchdog), the_thread_ends_within_150_ms_of_the_stop_for_every_transport (ignored; timing, release).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-082
+
+[REQUIREMENT]
+UID: LLR-407
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/handle.rs
+TITLE: Drop joins
+STATEMENT: Dropping a LiveHandle shall stop the reader thread and wait for it to end.
+VERIFIED_BY: origin/src/ingest/live/tests/thread.rs: dropping_a_handle_stops_and_joins.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-082
+
+[REQUIREMENT]
+UID: LLR-408
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/reader.rs
+TITLE: Ascending times
+STATEMENT: >>>
+The reader thread shall leave out, and count as out of order, a sample whose time is before the previous sample's of its channel.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/channels.rs: samples_before_a_channels_previous_time_are_left_out_and_counted.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-082
+
+[REQUIREMENT]
+UID: LLR-409
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/simulator/numbers.rs
+TITLE: Simulator determinism
+STATEMENT: >>>
+The simulator shall make the value of channel c at line i a pure function of its seed, c and i, so that the same seed gives the same lines.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/simulator/tests/numbers.rs: the_same_seed_gives_the_same_lines_and_another_seed_does_not, every_line_holds_the_pure_value_of_each_channel.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-410
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/simulator.rs
+TITLE: Simulator pacing and end
+STATEMENT: >>>
+The simulator shall make lines at its rate on the wall clock, in clumps of about 10 ms of lines, and report the end after its line limit.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/simulator/tests/pace.rs: lines_come_at_the_rate_on_the_wall_clock.
+origin/src/ingest/live/tests/thread.rs: a_simulator_reaches_the_consumer_exactly.
+The floor of 30 ms for 50 lines at 1 000 a second is the time bound this test keeps: this requirement states the wall-clock rate.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-411
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/simulator.rs
+TITLE: Simulator settings
+STATEMENT: >>>
+The simulator shall refuse a rate outside 1 to 20 000 lines a second or a channel count outside 1 to 64, with a readable message.
+<<<
+VERIFIED_BY: origin/src/ingest/simulator/tests/pace.rs: settings_out_of_range_are_refused_with_a_message.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-412
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/udp.rs
+TITLE: UDP datagram is whole lines or frames
+STATEMENT: >>>
+The reader thread shall treat each UDP datagram as a whole number of lines, adding the delimiter to one that lacks it, or, for a framing by length or marker, as a whole number of frames, dropping a frame the datagram cuts short and counting its bytes as skipped; it shall ignore an empty datagram.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/udp.rs: a_datagram_is_one_read_and_silence_is_a_timeout.
+origin/src/ingest/live/tests/udp.rs: udp_datagrams_become_the_values_sent, a_udp_datagram_carries_whole_binary_frames_and_a_cut_one_is_dropped.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-413
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/udp.rs
+TITLE: UDP framing mode
+STATEMENT: A UDP source shall accept every framing mode a serial source accepts.
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/udp.rs: a_udp_datagram_carries_whole_binary_frames_and_a_cut_one_is_dropped.
+app/src/devices/read/tests.rs: the_demo_missions_device_files_are_valid (binary devices matched by a UDP port).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-414
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/udp.rs
+TITLE: UDP survives any datagram
+STATEMENT: >>>
+A UDP source shall survive oversize, binary and blank datagrams and keep decoding the lines that follow.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/udp.rs: hostile_datagrams_are_survived_and_the_next_good_line_still_decodes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-415
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/source.rs
+TITLE: Reads are time-limited
+STATEMENT: A read of the simulator or of a UDP socket shall not block longer than 100 ms.
+VERIFIED_BY: >>>
+origin/src/ingest/simulator/tests/pace.rs: a_read_with_nothing_due_is_a_timeout (a read with nothing due returns `Read::Timeout`), a_read_with_nothing_due_returns_within_the_timeout (ignored; timing, release).
+origin/src/ingest/udp.rs: a_datagram_is_one_read_and_silence_is_a_timeout.
+The 100 ms is checked by the ignored test, in release mode: a slow machine can overshoot it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-082
+
+[REQUIREMENT]
+UID: LLR-507
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/outbox.rs
+TITLE: A full queue holds the samples
+STATEMENT: >>>
+While the queue is full, the reader thread shall hold the samples it cannot send, merging later reads into the newest held batch up to 4 096 samples, and send the held batches, oldest first, before any newer sample.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/queue.rs: a_burst_of_one_line_datagrams_is_held_while_the_queue_is_full_and_arrives_in_order, counters_that_were_dropped_ride_on_the_next_message_that_fits.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-082
+
+[REQUIREMENT]
+UID: LLR-508
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/outbox.rs
+TITLE: What is held at the end is counted
+STATEMENT: >>>
+When the reader thread ends, it shall count as dropped every held sample that the queue still has no room for after a last try.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/queue.rs: a_full_queue_drops_and_counts_and_the_next_message_carries_the_counters; origin/src/ingest/live/tests/thread.rs: a_stalled_consumer_never_blocks_the_reader.
+origin/src/ingest/live/tests/queue.rs: what_is_held_when_room_appears_at_the_end_is_sent_in_the_last_round.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-082
+
+[REQUIREMENT]
+UID: LLR-511
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/udp.rs
+TITLE: UDP listens on all interfaces by default
+STATEMENT: The default UDP configuration shall listen on all interfaces at port 5000.
+VERIFIED_BY: origin/src/ingest/udp.rs: the_default_listens_on_all_interfaces_at_5000.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-512
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/simulator/numbers.rs
+TITLE: Simulator channel names
+STATEMENT: The simulator shall name its channels temperature, pressure, flow and vibration, then ch5 to ch64.
+VERIFIED_BY: origin/src/ingest/simulator/tests/numbers.rs: names_are_the_four_then_numbered.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-513
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/simulator.rs
+TITLE: Simulator without a header
+STATEMENT: While its header setting is off, the simulator shall send data lines only, starting with line 0.
+VERIFIED_BY: origin/src/ingest/simulator/tests/numbers.rs: the_header_can_be_left_out.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-514
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/simulator/numbers.rs
+TITLE: Simulator values are finite
+STATEMENT: The simulator shall make every value a finite number.
+VERIFIED_BY: origin/src/ingest/simulator/tests/numbers.rs: channels_differ_and_values_are_finite.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-515
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/simulator/numbers.rs
+TITLE: Simulator channels differ
+STATEMENT: The simulator shall give neighbouring channels different values at the same line.
+VERIFIED_BY: origin/src/ingest/simulator/tests/numbers.rs: channels_differ_and_values_are_finite.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-528
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/reader.rs
+TITLE: Lock to the first sender
+STATEMENT: >>>
+The reader thread shall lock a UDP source to the IP address of the first datagram that gives a sample and, for lines, is valid text (a header, a held line or a refused line gives none), and leave out every later datagram from another IP address before the framer.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/udp.rs: only_the_first_sender_is_accepted_and_the_others_are_counted, a_datagram_that_decodes_nothing_does_not_lock, a_header_and_a_refused_line_do_not_lock, the_lock_is_the_ip_address_not_the_port.
+app/src/tests/live/udp.rs: a_second_host_cannot_add_to_a_udp_source_over_loopback.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-529
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/reader.rs
+TITLE: Foreign datagrams are counted
+STATEMENT: >>>
+The reader thread shall count the datagrams left out for coming from another IP address, and put that count and the locked sender's address in its counters.
+<<<
+VERIFIED_BY: origin/src/ingest/live/tests/udp.rs: only_the_first_sender_is_accepted_and_the_others_are_counted.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-530
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/reader.rs
+TITLE: A connection starts unlocked
+STATEMENT: Each reader thread shall start with no locked sender.
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/udp.rs: only_the_first_sender_is_accepted_and_the_others_are_counted.
+app/src/state/app_state/live_door/layout/tests.rs: a_reconnect_starts_unlocked_and_adds_up_the_foreign_datagrams.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-535
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/serial.rs
+TITLE: A serial source reads a port
+STATEMENT: >>>
+The serial source shall open the named port with its baud rate, data bits, parity and stop bits and no flow control, read it with a timeout of 50 ms, and report each read as bytes or as a timeout.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/serial.rs: the_defaults_are_115200_8n1, data_bits_outside_5_to_8_are_refused_before_the_port_is_touched.
+origin/src/ingest/live/tests/channels.rs: a_serial_stream_that_starts_mid_line_names_its_channels_from_the_first_whole_line.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-536
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/serial.rs
+TITLE: A serial source that cannot open fails
+STATEMENT: >>>
+If the serial port cannot be opened, or its settings are not accepted, then the reader thread shall end with LiveEnd::Failed and the operating system's message alone (the port is named by whoever shows it), and the spawn shall return at once.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/serial.rs: a_port_that_does_not_exist_is_an_error_with_a_message.
+origin/src/ingest/live/tests/thread.rs: a_serial_port_that_cannot_be_opened_ends_the_thread_failed_and_spawn_returns_at_once.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-537
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/serial.rs
+TITLE: A pulled cable ends the thread failed
+STATEMENT: >>>
+If a read of the serial port fails for a reason other than a timeout, then the reader thread shall end with LiveEnd::Failed and the error's message.
+<<<
+VERIFIED_BY: origin/src/ingest/live/tests/thread.rs: a_read_error_ends_the_thread_with_a_message.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-538
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/framer/delimited.rs
+TITLE: Skip the partial first line
+STATEMENT: >>>
+While skip_first_partial is on, a delimiter framer shall throw away the bytes up to and including its first delimiter, whatever the chunking, and count them in the skipped counter.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/framer/tests/delimited.rs: the_partial_first_line_is_skipped_at_every_chunking, the_partial_first_line_is_skipped_for_a_delimiter_of_several_bytes_too.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-539
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/config.rs
+TITLE: Serial settings skip the partial line
+STATEMENT: >>>
+LiveConfig::new shall give a serial port a delimiter framer that skips the partial first line, so that the layout is learned from the first whole line.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/channels.rs: a_serial_stream_that_starts_mid_line_names_its_channels_from_the_first_whole_line.
+app/src/live/request/tests.rs: a_serial_request_skips_the_partial_first_line_and_the_others_do_not.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-540
+STATUS: Active
+VERIFICATION: Demonstration
+COMPONENT: origin/src/ingest/serial.rs
+TITLE: A serial source against a board
+STATEMENT: >>>
+The serial source shall deliver the lines of the board on the port named by OCTANT_SERIAL_PORT with no bad lines.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/thread.rs: the_board_streams_lines (ignored; run by hand with the board connected: OCTANT_SERIAL_PORT=COM5).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-541
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/serial.rs
+TITLE: The ports are listed
+STATEMENT: >>>
+list_ports shall return the serial ports the system lists, sorted by name, each with the USB product name when the system gives one, or the reason it could not.
+<<<
+VERIFIED_BY: origin/src/ingest/serial.rs: listing_ports_gives_a_list_or_a_reason_and_never_panics.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-547
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/clock/device_time.rs
+TITLE: A device restart
+STATEMENT: >>>
+When a line's device time is earlier than the last line taken by more than 1 s, the line decoder shall count a device restart, map that line to its arrival time but not before the previous sample, and keep the new offset for the lines after it.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/line_decoder/tests/time.rs: a_device_restart_maps_to_its_arrival_and_never_before_the_previous_sample.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-548
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/clock/device_time.rs
+TITLE: A small step back is a reversal
+STATEMENT: >>>
+When a line's device time is earlier than the previous line's by no more than 1 s, the line decoder shall pass the time through and count a time reversal, not a restart.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/line_decoder/tests/time.rs: a_step_back_of_200_ms_is_a_reversal_not_a_restart, a_device_time_that_goes_backwards_is_passed_through_and_counted.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-549
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/clock/device_time.rs
+TITLE: Device time maps onto the first arrival
+STATEMENT: >>>
+With device time from the first column, the line decoder shall give the first sample the time of its arrival and every later sample that time plus the difference of the device times, shall not make the first column a channel, and shall refuse as a bad line a device time outside the range of a timestamp (about 292 years either side of zero).
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/line_decoder/tests/time.rs: device_time_maps_onto_the_first_arrival_and_the_first_column_is_not_a_channel, device_time_is_mapped_onto_the_host_clock_at_the_first_sample, a_device_time_beyond_the_range_of_a_timestamp_is_refused_and_never_overflows.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-550
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/line_decoder.rs
+TITLE: Host time has no restarts
+STATEMENT: With host time, the line decoder shall count no device restart.
+VERIFIED_BY: origin/src/ingest/line_decoder/tests/time.rs: host_time_has_no_restarts.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-554
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/line_decoder.rs
+TITLE: Units from a live header
+STATEMENT: >>>
+When a header field ends in [unit] or (unit), the line decoder shall give that channel the unit and take the text before it as the name. A byte of the header that is not UTF-8 shall be read as the Windows-1252 character it is, as in a CSV file.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/line_decoder/tests/headers.rs: a_live_header_gives_names_and_units_as_a_csv_header_does, a_header_in_windows_1252_keeps_its_units.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-555
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/line_decoder.rs
+TITLE: A late header names generic channels
+STATEMENT: >>>
+When the channels are named ch1, ch2 and so on from data and a later line of the same width reads as a header, the line decoder shall give the channels the names and units of that line once and count it as a header, not a bad line.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/line_decoder/tests/headers.rs: a_late_header_with_the_same_width_names_channels_learned_from_data.
+origin/src/ingest/live/tests/channels.rs: a_late_header_reaches_the_consumer_as_one_relabel_after_the_layout.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-556
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/line_decoder.rs
+TITLE: A repeated header is ignored
+STATEMENT: >>>
+When the channels have names from a header and a later line of the same width repeats those names, the line decoder shall count it as a header and produce no sample and no bad cell.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/line_decoder/tests/headers.rs: a_repeated_header_is_ignored_and_another_one_is_read_as_before.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-557
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/reader.rs
+TITLE: Layout carries units; relabel follows
+STATEMENT: >>>
+The reader thread shall send the units with the layout, and a late header's names and units in one Relabel message after it.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/channels.rs: a_late_header_reaches_the_consumer_as_one_relabel_after_the_layout; origin/src/ingest/live/tests/thread.rs: a_simulator_reaches_the_consumer_exactly.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-082
+
+[REQUIREMENT]
+UID: LLR-567
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: origin/src/ingest/serial.rs
+TITLE: A serial open drops the bytes buffered before it
+STATEMENT: >>>
+When SerialSource::open has opened the port, it shall discard the bytes already buffered on its input before the first read, so that old lines do not come first and glue to the live stream; if discarding fails, the open fails with the operating system's message.
+<<<
+VERIFIED_BY: >>>
+Inspection of SerialSource::open (the clear needs a port to be tried; a reference board is the test: origin/src/ingest/live/tests/thread.rs: the_board_streams_lines; origin/src/ingest/live.rs: ignored, asserts one stable layout).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-568
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/clock/spread.rs
+TITLE: Learned interval between lines
+STATEMENT: >>>
+ArrivalSpread shall estimate the interval between lines as the time since the previous read that completed lines divided by the number of lines it completed, keep the median of the last 32 estimates, ignore a read whose estimate is more than 10 intervals (a pause) unless it is the third pause in a row, when the estimates start again from it, and until one estimate exists give every line of a read the arrival.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/clock/tests/spread.rs: five_lines_every_50_ms_are_spread_10_ms_apart_ending_at_each_arrival, a_two_second_pause_does_not_stretch_the_estimate, long_reads_are_learned_from_whatever_the_first_two_reads_said, reads_of_one_and_thirty_lines_at_a_steady_rate_give_one_interval, a_lasting_slowdown_is_learned_after_a_few_pauses, one_pause_is_not_a_change_of_rate_but_three_in_a_row_are.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-569
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/clock/spread.rs
+TITLE: Lines of one read are spread, causal and ordered
+STATEMENT: >>>
+ArrivalSpread shall give line i of n of a read arriving at A the time A minus (n-1-i) intervals, spacing the lines evenly between the previous line's time and A when that would not be after it, so that the last line has A, no time is after A and times never decrease.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/clock/tests/spread.rs: one_line_every_10_ms_keeps_its_spacing, reads_that_arrive_faster_than_the_interval_stay_ordered_and_causal, spread_times_are_ordered_and_causal, a_read_with_no_line_gives_none_and_does_not_count.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-570
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/frames.rs
+TITLE: Only host time is spread
+STATEMENT: >>>
+The live reader shall give the lines of one read their times from an ArrivalSpread when the decoder's time is the host's, collecting the lines of a read (a datagram, with its added line end, or the bytes of one stream read) before decoding them, and shall never change a device time.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/udp.rs: host_time_lines_of_one_datagram_are_spread_and_leave_no_gaps, device_time_is_never_spread.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-577
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/clock/device_time.rs
+TITLE: A device time that jumps ahead of its arrival is refused
+STATEMENT: >>>
+When a line's device time has advanced, since the last line taken, by more than that line's arrival advanced plus 1 s, the line decoder shall count a time jump, give no samples for the line, and leave its offset and its last device time, arrival and sample time as they were. The step is judged and not the offset from the host clock, so that a device clock that drifts against the host's never refuses a line.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/line_decoder/tests/time.rs: one_corrupted_device_time_is_refused_and_moves_nothing_after_it, a_steady_100_ppm_drift_over_a_day_refuses_nothing, lines_that_arrive_in_bursts_are_not_jumps.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-578
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/clock/device_time.rs
+TITLE: Three forward jumps in a row are a clock set forward
+STATEMENT: >>>
+When three lines in a row are forward jumps (LLR-577) with no line taken between them, the line decoder shall take the third as a device restart: count it as one, map it to its arrival time but not before the previous sample, and keep the new offset for the lines after it. The first two stay counted as time jumps. A line taken between jumps starts the count again.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/line_decoder/tests/time.rs: a_clock_set_forward_for_good_is_followed_after_three_lines, a_good_line_between_jumps_starts_the_count_again, a_device_time_corrupted_backwards_costs_two_good_lines_and_then_is_exact.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083
+
+[REQUIREMENT]
+UID: LLR-582
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/recording/writer.rs
+TITLE: A recording is a header and checksummed frames
+STATEMENT: >>>
+RecordingWriter shall write the magic OCTREC and a zero, a version byte, then frames of a kind byte, a little-endian u32 payload length, the payload and a CRC-32 over the kind, the length and the payload; the Source frame first and once, the Layout once and before any Samples, and Samples as times as i64 nanoseconds then values as f64 bits, at most 1 048 576 samples a frame; and it shall refuse, without writing, a call that would break these. docs/RECORDING-FORMAT.md shall describe the format completely.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/recording/tests/samples.rs: a_recording_reads_back_what_was_written, the_writer_refuses_what_would_make_the_file_unreadable, a_long_batch_is_split_into_frames_of_the_limit; origin/src/ingest/recording/tests/round_trip.rs: any_session_written_in_any_batching_reads_back_equal; origin/src/ingest/crc32.rs: crc32_of_the_standard_test_vector, a_checksum_taken_in_pieces_is_that_of_the_whole.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-094
+
+[REQUIREMENT]
+UID: LLR-583
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/recording/reader.rs
+TITLE: A cut or damaged recording is read as far as it goes
+STATEMENT: >>>
+read_recording shall keep every good frame and stop at the first frame that is cut short, fails its checksum, or passes it and does not make sense, and report that frame's offset and reason and the number of bytes it did not use; it shall allocate nothing from a frame's length before the bytes are present; it shall stop, as at any malformed frame, at a Samples frame that says more than 1 048 576 samples; it shall skip and count a frame of an unknown kind, and refuse a file of a newer major version or with another magic.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/recording/tests/damage.rs: a_recording_cut_at_every_byte_reads_every_whole_frame_before_the_cut, one_flipped_bit_anywhere_in_a_frame_stops_the_reading_at_that_frame, a_good_checksum_does_not_make_a_nonsense_frame_good, a_length_past_the_limit_is_not_read, a_samples_frame_over_the_limit_is_malformed_and_one_at_the_limit_is_read_whole, a_frame_of_an_unknown_kind_is_skipped_and_counted, not_a_recording_and_a_newer_version_are_errors. fuzz/fuzz_targets/recording_read.rs.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-094
+
+[REQUIREMENT]
+UID: LLR-584
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/recording/reader.rs
+TITLE: A reading gives the recording whole
+STATEMENT: >>>
+read_recording shall return the source facts, the wall time of each connection, the channels in layout order with their segment, label and unit (those of the last Relabel) and every sample in file order, the last counters, the losses, the number of good frames, whether the End frame was read, the unused tail and the problem that stopped the reading, if any; a recording that ends between frames with no End shall read with no problem and not ended cleanly.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/recording/tests/samples.rs: a_recording_reads_back_what_was_written; origin/src/ingest/recording/tests/damage.rs: a_recording_cut_at_every_byte_reads_every_whole_frame_before_the_cut; origin/src/ingest/recording/tests/round_trip.rs: any_session_written_in_any_batching_reads_back_equal.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-094
+
+[REQUIREMENT]
+UID: LLR-585
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/tap.rs
+TITLE: The recorder is fed before the interface queue drops anything
+STATEMENT: >>>
+While a recorder tap is attached, the reader shall hand every sample that passes the per-channel order check to the tap in the round it was decoded, before the pending samples are sent to the interface queue or any of them is dropped, so that a recording holds every decoded sample whatever the interface queue did. A reader that holds for a tap (LLR-690) shall give a tap that takes it what it held, in order, first. The reader shall send the connection, then the layout (at once when the decoder knows it, else when it learns it) and any relabel, to a newly attached tap, and the counters about once a second and at the end.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/recording.rs: a_recording_holds_every_decoded_sample_while_the_interface_counted_drops, a_spawned_reader_records_what_the_interface_receives_when_nothing_is_dropped, a_stop_request_sends_the_last_counters_and_detaches.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-094
+
+[REQUIREMENT]
+UID: LLR-586
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/tap.rs
+TITLE: A recorder that is slow never holds up the reader and says what it lost
+STATEMENT: >>>
+The reader shall never wait for room in a recorder tap: a message that does not fit shall be counted, its samples in the counter record_lost and in a counter shared with the recorder, which the recorder shall write as a Loss frame at its next look and before it ends, so that every decoded sample is in the file or counted lost and no loss is noted by a message that a full queue could refuse. A tap whose recorder is gone shall be dropped by the reader.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/recording.rs: a_writer_that_sleeps_gives_loss_frames_and_never_holds_up_a_read. origin/src/ingest/recorder/tests/endings.rs: what_goes_through_the_tap_is_in_the_file_and_a_stop_ends_it_cleanly.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-094
+
+[REQUIREMENT]
+UID: LLR-587
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/recorder.rs
+TITLE: A recorder flushes every second and ends its file with End
+STATEMENT: >>>
+The recorder shall hold the samples of each channel and write them as one Samples frame when the channel holds 4 096, at each flush and at stop, and shall write what it holds before any other frame (connection, layout, relabel, loss, counters and end), so that the order of frames means what it meant unbatched; it shall flush its file at least once a second; on stop it shall write what the reader hands over until it lets go of its tap (what the tap holds then, when it has not within a second), the loss it was told of and the End frame, and make the file durable (sync_all for a file); a write that fails, a file that cannot be created or a layout that is not the recording\'s shall end it with an error that its report holds, leaving a file that reads as far as it goes.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/recorder/tests/endings.rs: what_goes_through_the_tap_is_in_the_file_and_a_stop_ends_it_cleanly, a_sink_that_fails_mid_frame_leaves_a_file_that_reads_to_the_last_whole_frame, a_recorder_that_cannot_open_its_file_ends_with_the_error, a_file_is_created_flushed_and_ended_on_stop, what_the_reader_hands_over_after_the_stop_is_in_the_file, a_tap_that_is_kept_delays_the_end_and_does_not_prevent_it; origin/src/ingest/recorder/tests/frames.rs: a_second_layout_of_the_same_channels_is_a_relabel_and_other_channels_end_the_recorder; origin/src/ingest/recorder/tests/batches.rs: a_board_of_one_line_messages_costs_at_most_17_bytes_a_sample_and_reads_back_equal, a_connection_a_relabel_and_a_loss_come_after_every_sample_before_them_and_before_every_one_after, a_stop_writes_every_sample_that_was_held.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-094
+
+[REQUIREMENT]
+UID: LLR-592
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/recording/channels.rs
+TITLE: Channels recorded together share one time column
+STATEMENT: >>>
+Recording::to_channels shall give channels whose times are equal one shared time column, so that a recording of channels sampled together holds one column of times, and shall keep every sample at the same time as the one before it, in file order, and leave out and count only a sample earlier than the one before it in its channel.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/recording/tests/channels.rs: a_recording_makes_channels_with_ids_labels_units_and_shared_times, a_sample_earlier_than_the_one_before_it_is_left_out_and_counted, samples_at_the_same_time_all_survive_and_only_an_earlier_one_is_left_out.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-094
+
+[REQUIREMENT]
+UID: LLR-604
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/raw.rs
+TITLE: The raw feed gives the lines the framer cuts, best effort
+STATEMENT: >>>
+While a raw feed is open (Control::Raw), the reader shall hand each line the framer cuts, with its arrival and whether the decoder refused it as a bad line, to a bounded queue of 4 096 lines without waiting; a line that does not fit shall be counted and dropped; nothing shall be sent while the feed is closed.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/terminal.rs: the_raw_feed_gives_the_lines_the_framer_cuts_and_marks_the_refused_one, a_full_raw_feed_drops_and_counts_and_never_holds_up_the_reader, a_feed_can_be_opened_and_closed_by_control_and_a_closed_feed_costs_nothing.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-605
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/sends.rs
+TITLE: A send is written between reads and its result comes back
+STATEMENT: >>>
+ByteSource::write shall be unsupported unless a source implements it (a serial port does, bounded by its timeout); Control::Send shall queue its bytes, and the reader shall write the queued sends, in order and continuing a short write, from the top of each round, at most 4 096 bytes in all in a round, so that it reads and stops between the rounds of a long send; each send shall come back as one LiveMessage::Sent with its length and the error if any, and a write error shall not end the reader.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/terminal.rs: a_send_reaches_the_source_in_order_within_one_round_and_comes_back_as_sent, a_long_send_goes_a_few_thousand_bytes_a_round_and_reads_go_on_between, a_write_that_fails_comes_back_as_an_error_and_the_source_keeps_reading, a_source_that_cannot_send_says_so.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-611
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/device/valid.rs
+TITLE: A device spec is refused with the rule it breaks
+STATEMENT: >>>
+DeviceSpec::validate shall return a ValidDevice only when the name is 1 to 128 characters; a USB serial number, a port name and a UDP port of a match are not empty or 0, and a UDP match is cut by a delimiter; the baud rate is 1 to 4 000 000 and the data bits 5 to 8; the framer accepts the framing; the field delimiter is not part of the frame delimiter; and the channels, at most 4 096 counting a time column, have names, labels and units that are given non-empty and at most 64 characters, and ids (their names by the naming rule) that are all different; otherwise it shall return the DeviceError of the first rule broken, with a sentence.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/device/tests.rs: every_rule_a_spec_can_break_has_its_variant_and_sentence, a_valid_device_resolves_ids_labels_and_units, a_default_spec_with_each_match_is_valid.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-098
+
+[REQUIREMENT]
+UID: LLR-612
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/line_decoder.rs
+TITLE: A device with channels names them before the first line
+STATEMENT: >>>
+A LineDecoder made with the channels of a device shall have their names, labels and units from the start, so that the layout message is sent before any samples and the first sample carries the device's ids, and LiveConfig::from_device shall give the reader the device's framing, field delimiter and time source; a device without channels shall read as a serial port without a device does.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/channels.rs: a_device_with_channels_names_them_before_any_line_and_compares_a_header, a_lines_device_without_channels_reads_as_the_serial_settings_do.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-098
+
+[REQUIREMENT]
+UID: LLR-613
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/line_decoder.rs
+TITLE: A header is compared with a device's channels and never adopted
+STATEMENT: >>>
+With the channels fixed by a device, a header-looking line shall not be read as values and shall not change the channels: one whose names, by the naming rule, are the device's shall be counted in headers, any other in header_mismatches, and the first of those shall be sent once per connection as LiveMessage::HeaderMismatch with its text.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/channels.rs: a_device_with_channels_names_them_before_any_line_and_compares_a_header.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-098
+
+[REQUIREMENT]
+UID: LLR-619
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/device.rs
+TITLE: A device match fits a port by identity
+STATEMENT: >>>
+DeviceMatch::matches shall be true for a USB match when the port's USB vendor and product are equal and, when the match names a serial number, the port's serial number is equal, for a port match when the name is equal, and never for a UDP match; PortInfo shall carry the USB vendor, product, serial number and manufacturer the system gives.
+<<<
+VERIFIED_BY: origin/src/ingest/device/tests.rs: a_match_needs_the_ids_and_the_serial_number_when_it_names_one.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-100
+
+[REQUIREMENT]
+UID: LLR-623
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/binary_decoder.rs
+TITLE: Binary fields are read as typed numbers with a scale
+STATEMENT: >>>
+BinaryDecoder shall read each field of u8, i8, u16, i16, u32, i32, u64, i64, f32 or f64 at its offset (after the field before when none is given, padding by skip) in the byte order of the message, give raw * scale + add as the value of its channel (integers exactly up to 2^53, floats by their bits), leave a value that is not finite out and count it as a bad cell, and have the channels' names, labels and units from the spec before any frame.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/binary_decoder/tests.rs: encoded_values_decode_to_themselves, bits_scale_padding_offsets_and_time_are_read_as_laid_out, a_float_that_is_not_finite_is_a_bad_cell_and_the_others_are_kept.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-101
+
+[REQUIREMENT]
+UID: LLR-624
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/binary_decoder/plan.rs
+TITLE: Named bits of an integer are 0/1 channels
+STATEMENT: >>>
+A bits field of an integer shall give one channel for each named bit, 1 when the bit (0 the least significant) is set and 0 otherwise, in the order of the bits, and shall not be a channel itself; a bit past the width of the integer, bits on a float and a bits field with no bit shall be refused by validation.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/binary_decoder/tests.rs: bits_scale_padding_offsets_and_time_are_read_as_laid_out, every_binary_rule_has_its_error.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-101
+
+[REQUIREMENT]
+UID: LLR-625
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/binary_decoder.rs
+TITLE: A checksum is checked before a frame is decoded
+STATEMENT: >>>
+A frame whose message has a checksum (sum8, xor8, crc16-ccitt, crc16-modbus or crc32, over the bytes before it or a given range, stored at the end or at a given byte in the byte order of the message) shall be decoded only when the stored value equals the computed one, otherwise counted in bad_checksums with no samples, and a frame of another length than the message's shall be counted in short_frames with no samples; the algorithms shall give their standard check values for 123456789, and a single flipped byte shall always be refused.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/binary_decoder/tests.rs: the_checksums_give_their_standard_check_values_of_123456789, a_flipped_byte_fails_its_checksum_and_is_counted, a_frame_of_the_wrong_length_is_short_and_not_decoded.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-101
+
+[REQUIREMENT]
+UID: LLR-626
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/device.rs
+TITLE: A binary message is checked and decoded in any chunking
+STATEMENT: >>>
+A device with a binary decoder shall be valid only with at least one message, a framing by fixed length or start marker whose length is the message's (one message) or by marker and id (LLR-629), fields that do not overlap or end past the length, no two fields of one name in a message, a time field that is an integer field of the message with a scale of 1 and an added value of 0, a checksum inside the frame that shares no bytes with a field, finite scales, and channels with different ids; the time of a field shall follow the device-time rules of a line decoder, so that a device time outside the range of a timestamp makes the frame a bad line (LLR-549); and a stream of marker-framed frames shall give the same samples and counters in any chunking.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/device/tests.rs: every_rule_a_spec_can_break_has_its_variant_and_sentence. origin/src/ingest/binary_decoder/tests.rs: a_device_time_beyond_the_range_of_a_timestamp_is_a_bad_line, every_binary_rule_has_its_error. origin/src/ingest/decoder.rs: any_chunking_of_a_marker_framed_stream_gives_the_same_samples, a_binary_device_knows_its_channels_before_any_frame_and_counts_what_it_refuses. origin/src/ingest/live/tests/channels.rs: a_binary_device_reaches_the_consumer_with_its_names_and_its_refusals_counted.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-101
+
+[REQUIREMENT]
+UID: LLR-628
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/framer/marked.rs
+TITLE: A marker and an id byte give the frame's length
+STATEMENT: >>>
+A framer of FrameMode::MarkerById shall find the marker, read the id byte at id_offset (counted from the first byte of the frame, the marker included), cut the frame at the length the id table gives for that id, count a frame whose id the table lacks in unknown_ids and start again from the byte after the marker's first, give the same frames and statistics in any chunking, hold no more than the longest frame, and refuse an empty marker, an empty or duplicated id table, an id byte inside the marker and a length of at most id_offset or above the longest frame.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/framer/tests/marked.rs: an_id_says_how_long_the_frame_is, an_unknown_id_is_counted_and_the_search_goes_on_from_the_next_byte; origin/src/ingest/framer/tests/config.rs: an_id_table_that_cannot_work_is_refused; origin/src/ingest/framer/tests/chunking.rs: chunking_does_not_change_id_framed_frames.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-101
+
+[REQUIREMENT]
+UID: LLR-629
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/binary_decoder.rs
+TITLE: Several messages are told apart by id and keep their own times
+STATEMENT: >>>
+A binary device with several messages shall have a distinct id for each, be cut by FrameMode::MarkerById whose id table is the messages' ids with their frame lengths, have channels that are every message's fields in file order with ids that differ across messages, and decode each frame as the message its id byte names with that message's own device clock, so that the frames of one message never change the times of another's channels.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/device/tests.rs: every_rule_a_spec_can_break_has_its_variant_and_sentence. origin/src/ingest/simulator/tests/binary.rs: a_slow_frame_never_shifts_the_times_of_the_fast_channels, the_binary_simulator_makes_frames_its_device_decodes_whole.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-101
+
+[REQUIREMENT]
+UID: LLR-630
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/simulator/binary.rs
+TITLE: The simulator can be a binary device
+STATEMENT: >>>
+A simulator of Profile::Binary shall make the frames of binary_device (a fast message at its rate and a slow one at a tenth of it, each with an id, a time field in milliseconds and a CRC-16/CCITT-FALSE, after the marker AA 55), the app shall offer it as Simulator (binary) in the Sources menu, a recording of it shall read back as the samples the reader decoded, and docs/examples/simulator-binary.toml shall be the device's file.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/simulator/tests/binary.rs: the_binary_simulator_makes_frames_its_device_decodes_whole. origin/src/ingest/live/tests/recording.rs: a_recorded_binary_session_reads_back_as_the_samples_the_reader_decoded. app/src/tests/live/devices.rs: the_binary_simulator_draws_both_messages_channels_and_is_in_the_menu; app/src/tests/live/recording.rs: a_recorded_binary_simulator_session_opens_as_the_same_samples. app/src/devices/write/tests.rs: the_example_file_is_the_binary_simulators_device_and_reads_back_as_it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-101
+
+[REQUIREMENT]
+UID: LLR-632
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/clock/timeline.rs
+TITLE: A line's smoothed time follows the lower envelope of the arrivals
+STATEMENT: >>>
+HostTimeline::smooth shall give a line that starts a run (the first, the first after more than 10 intervals between lines, the first after the spread learned its interval again) its arrival, and any other line the time predicted one interval after the line before when the line arrived no later, else that prediction moved a 512th of the way to the arrival, where the interval is the average step of the last 128 spread arrivals (the spread's interval until there are 8), so that on a stream of lines every 10 ms with 3 ms of exponential jitter read every 16 ms the intervals' standard deviation is under 2 % of the interval.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/clock/tests/timeline.rs: a_100_hz_stream_with_jitter_gets_steady_times_never_after_their_arrival, a_pause_starts_the_line_after_it_at_its_arrival_and_a_new_rate_is_followed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-102
+
+[REQUIREMENT]
+UID: LLR-633
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/clock/timeline.rs
+TITLE: A smoothed time is bounded by its arrival
+STATEMENT: >>>
+A smoothed time shall never be after the arrival it was made from, never more than 100 ms before it (a time raised to that bound is counted in smoothing_clamps), and never before the time of the line before it.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/clock/tests/timeline.rs: a_line_is_never_more_than_the_lag_before_its_arrival_and_the_clamp_is_counted, a_100_hz_stream_with_jitter_gets_steady_times_never_after_their_arrival.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-102
+
+[REQUIREMENT]
+UID: LLR-634
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/frames.rs
+TITLE: Host-time smoothing is a setting of the source
+STATEMENT: >>>
+A live source whose time is the arrival shall smooth it unless HostTime::Arrival is asked for (a device file's host_time key, or the Connect form's Host time choice), a source with device time shall never be smoothed, and the counters (and a recording's Counters frame) shall carry smoothing_clamps.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/channels.rs: host_time_is_smoothed_by_default_and_not_when_it_arrives_or_is_device_time. origin/src/ingest/recorder/tests/endings.rs: what_goes_through_the_tap_is_in_the_file_and_a_stop_ends_it_cleanly.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-102
+
+[REQUIREMENT]
+UID: LLR-635
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/clock/diagnostics.rs
+TITLE: Windows of the smallest offset and the jitter above it
+STATEMENT: >>>
+ClockDiagnostics shall cut arrival time into windows of 10 s, keep for each window its smallest arrival minus clock time and a histogram (4 096 bins of 100 microseconds above that smallest) of the others, report as the jitter the median over the newest 60 windows of each window's 99th percentile above its smallest, and use no memory that grows with the number of lines.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/clock/tests/diagnostics.rs: a_device_clock_50_ppm_fast_is_found_despite_jitter_and_stalls, nothing_is_reported_before_a_minute_and_a_restart_forgets_everything.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-103
+
+[REQUIREMENT]
+UID: LLR-636
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/clock/diagnostics.rs
+TITLE: The drift is the slope of the smallest offsets
+STATEMENT: >>>
+From 6 windows, ClockDiagnostics shall report the drift as minus the least-squares slope of the windows' smallest offsets against their times, in parts per billion (positive when the device clock runs fast), and the offset as how far the clock moved ahead since the estimate began (the first window's smallest minus the newest's, the first kept when it rolls out of the 60, so that a board counting from its boot against arrivals in 2026 reports what its clock gained and not the difference of their epochs), so that a clock 50 ppm fast read for 10 minutes under jitter of 3 ms mean and stalls of 200 ms is reported at 50 plus or minus 2 ppm and its jitter within 20 % of the distribution's 99th percentile; a restart of the device clock shall forget every window.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/clock/tests/diagnostics.rs: a_device_clock_50_ppm_fast_is_found_despite_jitter_and_stalls, a_clock_two_tenths_of_a_percent_off_is_beyond_the_warning. origin/src/ingest/line_decoder/tests/time.rs: a_board_restart_starts_a_new_clock_estimate_and_never_mixes_two_clocks.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-103
+
+[REQUIREMENT]
+UID: LLR-660
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/binary_decoder/place.rs
+TITLE: A checksum position never wraps into a short frame
+STATEMENT: >>>
+A binary message spec whose checksum position, or whose frame length with an appended checksum, is more than a machine address can hold shall be refused with ChecksumOutsideFrame, and never be wrapped into a short frame.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/binary_decoder/tests.rs: a_checksum_at_the_end_of_the_address_space_is_refused_and_never_wraps.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-101
+
+[REQUIREMENT]
+UID: LLR-661
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/recorder.rs
+TITLE: A Counters frame names every counter the reader keeps
+STATEMENT: >>>
+Each Counters frame the recorder writes shall hold the 23 counters listed in docs/RECORDING-FORMAT.md, among them the framer's unknown ids and the decoder's header mismatches, bad checksums and short frames, by name; a reader shall keep the name of a counter it does not know.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/recorder/tests/frames.rs: the_counters_frame_carries_the_refusals_of_the_binary_decoder_and_the_framer; origin/src/ingest/recorder/tests/endings.rs: what_goes_through_the_tap_is_in_the_file_and_a_stop_ends_it_cleanly.
+origin/src/ingest/recording/tests/samples.rs: a_recording_reads_back_what_was_written.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-094
+
+[REQUIREMENT]
+UID: LLR-662
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/outbox.rs
+TITLE: A layout the queue refuses is kept until it is sent
+STATEMENT: >>>
+When the queue to the consumer has no room for a message that is not samples (the layout, a relabel, a header that is not the device's, the result of a send), the reader shall keep it and send it in the first round in which the queue has room, in the order such messages came, and shall send no samples before it.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/queue.rs: a_layout_the_full_queue_refused_is_kept_and_sent_before_any_samples, a_relabel_the_full_queue_refused_goes_before_every_sample_that_waits, the_layout_comes_before_the_first_samples_and_only_once.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-094
+
+[REQUIREMENT]
+UID: LLR-663
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/recording/reader.rs
+TITLE: A recording's layout is bounded and its odd frames are refused
+STATEMENT: >>>
+read_recording shall stop at a Layout of more than 4 096 channels, a Relabel before the Layout or whose count is not the layout's, and a unit flag that is neither 0 nor 1, as a malformed frame, and RecordingWriter::layout shall refuse more than 4 096 channels.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/recording/tests/damage.rs: a_good_checksum_does_not_make_a_nonsense_frame_good; origin/src/ingest/recording/tests/samples.rs: the_writer_refuses_what_would_make_the_file_unreadable.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-094
+
+[REQUIREMENT]
+UID: LLR-690
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/tap.rs
+TITLE: A holding reader keeps what it would send a tap
+STATEMENT: >>>
+While `hold_for_tap` is set, the reader shall keep from its start, in order, what it would send a recorder tap: the connection stamped with the time the reader started, the layout and any relabel as the decoder learns them, and the samples that pass the per-channel order check, sending nothing to a recorder until it is told to.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/recording.rs: a_holding_reader_gives_the_tap_every_sample_from_its_start.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-094
+
+[REQUIREMENT]
+UID: LLR-691
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/tap.rs
+TITLE: What a reader holds is bounded
+STATEMENT: >>>
+While holding, the reader shall keep at most MAX_PENDING_SAMPLES samples; past that it shall drop the oldest and count them in record_lost, and shall note them to the tap that takes what it held, so the recording says what it lacks.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/recording.rs: what_a_reader_holds_is_bounded_and_the_oldest_are_counted_lost.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-094
+
+[REQUIREMENT]
+UID: LLR-692
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/tap.rs
+TITLE: Record gives a tap what was held, Release drops it
+STATEMENT: >>>
+When a holding reader is given Control::Record, it shall hand the tap what it held, in order, before anything decoded later, and stop holding; when it is given Control::Release or Control::StopRecording, it shall stop holding and drop what it held, so that a later Record starts from that moment; a reader that does not hold shall treat Release as no request.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/recording.rs: a_holding_reader_gives_the_tap_every_sample_from_its_start, a_released_reader_drops_what_it_held_and_a_later_record_starts_fresh.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-094
+
+[REQUIREMENT]
+UID: LLR-758
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel_meta.rs
+TITLE: A channel carries two limit levels and a display range
+STATEMENT: >>>
+ChannelMeta shall hold a unit, a description, warning limits, alarm limits and a display range, each optional and none set by default.
+<<<
+VERIFIED_BY: origin/src/channel_meta.rs: metadata_defaults_to_nothing_known.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-759
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel_meta.rs
+TITLE: A display range has two finite bounds, min below max
+STATEMENT: Limits::range shall return a range only when both bounds are finite and the min is below the max.
+VERIFIED_BY: origin/src/channel_meta.rs: a_range_has_two_finite_bounds_with_min_below_max.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-760
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/device/channel.rs
+TITLE: A device channel says what it is
+STATEMENT: >>>
+A ChannelSpec and a binary value field shall each carry a kind (number, on or off, or state), the labels of a state, warning limits, alarm limits and a display range.
+<<<
+VERIFIED_BY: origin/src/ingest/device/tests.rs: a_device_gives_one_description_per_channel_in_layout_order.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-761
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/device/valid.rs
+TITLE: A valid device gives one description per channel
+STATEMENT: >>>
+ValidDevice::descriptions shall return the kind, warning limits, alarm limits and display range of each channel in the order of ValidDevice::layout, and None when the device names no channels.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/device/tests.rs: a_device_gives_one_description_per_channel_in_layout_order, a_state_channel_keeps_its_labels_in_order, a_device_that_names_no_channels_gives_no_descriptions.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-762
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/device/channel.rs
+TITLE: States on a channel that is not a state are refused
+STATEMENT: >>>
+DeviceSpec::validate shall return DeviceError::StatesOnNonState when a channel that is not a state gives states.
+<<<
+VERIFIED_BY: origin/src/ingest/device/tests.rs: states_on_a_channel_that_is_not_a_state_are_refused.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-763
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/device/channel.rs
+TITLE: A state without states is refused
+STATEMENT: >>>
+DeviceSpec::validate shall return DeviceError::StateWithoutLabels when a state channel gives no states.
+<<<
+VERIFIED_BY: origin/src/ingest/device/tests.rs: a_state_with_no_states_or_too_many_is_refused.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-764
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/device/channel.rs
+TITLE: A state with more than 256 states is refused
+STATEMENT: >>>
+DeviceSpec::validate shall return DeviceError::TooManyStates when a state channel gives more than 256 states.
+<<<
+VERIFIED_BY: origin/src/ingest/device/tests.rs: a_state_with_no_states_or_too_many_is_refused.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-765
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/device/channel.rs
+TITLE: An empty state label is refused
+STATEMENT: >>>
+DeviceSpec::validate shall return DeviceError::EmptyStateLabel when a state label is empty or only spaces.
+<<<
+VERIFIED_BY: origin/src/ingest/device/tests.rs: an_empty_long_or_repeated_state_label_is_refused.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-766
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/device/channel.rs
+TITLE: A state label of more than 64 characters is refused
+STATEMENT: >>>
+DeviceSpec::validate shall return DeviceError::StateLabelTooLong when a state label is longer than 64 characters.
+<<<
+VERIFIED_BY: origin/src/ingest/device/tests.rs: an_empty_long_or_repeated_state_label_is_refused.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-767
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/device/channel.rs
+TITLE: Two equal state labels are refused
+STATEMENT: >>>
+DeviceSpec::validate shall return DeviceError::DuplicateStateLabel when two labels of one state channel are equal.
+<<<
+VERIFIED_BY: origin/src/ingest/device/tests.rs: an_empty_long_or_repeated_state_label_is_refused.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-768
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/device/channel.rs
+TITLE: Limits or a range on an on/off or state channel are refused
+STATEMENT: >>>
+DeviceSpec::validate shall return DeviceError::LimitsOnNonNumber when an on/off or state channel gives warning limits, alarm limits or a range.
+<<<
+VERIFIED_BY: origin/src/ingest/device/tests.rs: limits_or_a_range_on_a_boolean_or_a_state_are_refused.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-769
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/device/channel.rs
+TITLE: An alarm limit inside its warning limit is refused
+STATEMENT: >>>
+DeviceSpec::validate shall return DeviceError::AlarmInsideWarning when the alarm low is above the warning low, or the alarm high is below the warning high, of one channel.
+<<<
+VERIFIED_BY: origin/src/ingest/device/tests.rs: an_alarm_inside_its_warning_on_the_same_side_is_refused.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-770
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/device/channel.rs
+TITLE: A range without both bounds or with min not below max is refused
+STATEMENT: >>>
+DeviceSpec::validate shall return DeviceError::RangeNotAscending when a channel's range lacks a bound or its min is not below its max.
+<<<
+VERIFIED_BY: origin/src/ingest/device/tests.rs: a_range_needs_both_bounds_with_min_below_max.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-771
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/device/channel.rs
+TITLE: An infinite limit or range bound is refused
+STATEMENT: >>>
+DeviceSpec::validate shall return DeviceError::LimitNotFinite when a bound of a channel's warning limits, alarm limits or range is infinite.
+<<<
+VERIFIED_BY: origin/src/ingest/device/tests.rs: an_infinite_bound_is_refused.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-775
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/binary_decoder/plan.rs
+TITLE: The channels of a binary field's bits are on or off
+STATEMENT: >>>
+ValidDevice::descriptions shall describe each channel made from the named bits of a binary field as on or off.
+<<<
+VERIFIED_BY: app/src/devices/read/tests.rs: the_documented_binary_example_reads_and_decodes_its_frame.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-782
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/reader.rs
+TITLE: The layout carries the descriptions
+STATEMENT: >>>
+When the device of a live connection names its channels, the reader shall send, with the layout, one description of the kind, limits and range of each channel.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/channels.rs: a_device_with_channels_names_them_before_any_line_and_compares_a_header.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-787
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/recording/writer.rs
+TITLE: A Channels frame after the layout
+STATEMENT: >>>
+When given one description for each channel of its layout, the recording writer shall write them once as a Channels frame, kind 9, after the layout, and write no such frame otherwise.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/recording/tests/descriptions.rs: the_writer_refuses_a_channels_frame_that_would_not_read, a_recording_written_without_descriptions_holds_no_channels_frame.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-107
+
+[REQUIREMENT]
+UID: LLR-788
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/recording/writer.rs
+TITLE: The writer refuses a description a device file would refuse
+STATEMENT: >>>
+If a description is one a device file would refuse, or its count is not the layout's, or the frame was written, then the recording writer shall write nothing and return an error.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/recording/tests/descriptions.rs: the_writer_refuses_a_channels_frame_that_would_not_read.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-107
+
+[REQUIREMENT]
+UID: LLR-789
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/recording/frames.rs
+TITLE: The reader reads the descriptions
+STATEMENT: >>>
+When a recording has a Channels frame, the reader shall give each channel's kind, state labels, warning limits, alarm limits and range, equal to those written.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/recording/tests/descriptions.rs: a_recording_with_a_channels_frame_opens_typed_with_labels_limits_and_ranges; origin/src/ingest/recording/tests/round_trip.rs: any_descriptions_and_samples_read_back_equal_and_typed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-107
+
+[REQUIREMENT]
+UID: LLR-790
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/recording/reader.rs
+TITLE: A malformed Channels frame stops the reading
+STATEMENT: >>>
+If a Channels frame is a second one, comes before the layout, has another count than the layout's, an unknown kind, an undefined flag bit, a NaN bound or a description a device file would refuse, then the reader shall stop at it as at any malformed frame and keep the frames before it.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/recording/tests/descriptions.rs: a_channels_frame_that_makes_no_sense_is_malformed_and_changes_nothing, a_second_channels_frame_and_one_before_the_layout_are_malformed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-107
+
+[REQUIREMENT]
+UID: LLR-791
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/recording/channels.rs
+TITLE: A recording opens as the kinds it holds
+STATEMENT: >>>
+When opening a recording that has descriptions, the core shall make each channel of its kind by the one conversion rule, with its limits and range, and count the values the kind does not allow.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/recording/tests/descriptions.rs: a_recording_with_a_channels_frame_opens_typed_with_labels_limits_and_ranges; origin/src/ingest/recording/tests/round_trip.rs: any_descriptions_and_samples_read_back_equal_and_typed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-107
+
+[REQUIREMENT]
+UID: LLR-792
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/recording/channels.rs
+TITLE: A recording without the frame opens as numbers
+STATEMENT: >>>
+When a recording has no Channels frame, the core shall open every channel as numbers, and a reader that does not know kind 9 shall skip the frame, count it and open the same numbers.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/recording/tests/descriptions.rs: a_recording_without_the_frame_opens_as_floats_as_before, a_reader_that_skips_kind_9_reads_the_same_file_as_floats.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-107
+
+[REQUIREMENT]
+UID: LLR-793
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/recorder.rs
+TITLE: The recorder writes the descriptions once
+STATEMENT: >>>
+When the layout message of a recorder has descriptions, the recorder shall write the Channels frame after the layout the first time, and no more when a reconnect sends the layout again.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/recorder/tests/frames.rs: a_layout_with_descriptions_writes_one_channels_frame_and_a_reconnect_none.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-107
+
+[REQUIREMENT]
+UID: LLR-796
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/device/channel.rs
+TITLE: A state label of the form #n is refused
+STATEMENT: >>>
+DeviceSpec::validate shall return DeviceError::GeneratedStateLabel when a state label is a # and digits, so that no label a device gives repeats one the core grows to a code with no name.
+<<<
+VERIFIED_BY: origin/src/ingest/device/tests.rs: a_state_label_of_the_form_hash_and_digits_is_refused.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-799
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/recording/writer.rs
+TITLE: A Run frame follows the source
+STATEMENT: >>>
+When given a run, the recording writer shall write it once as a Run frame, kind 10, right after the Source frame, holding the id, the operator, the device file name and text of at most 1 MiB, and the samples held before recording.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/recording/tests/run.rs: a_run_and_its_events_are_written_and_read_back, the_writer_keeps_the_run_right_after_the_source_and_only_once; origin/src/ingest/recording/tests/round_trip.rs: any_run_and_any_valid_events_read_back_equal.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-108
+
+[REQUIREMENT]
+UID: LLR-800
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/recording/writer.rs
+TITLE: An Event frame for each mark
+STATEMENT: >>>
+When given an event that obeys the rules of an event, the recording writer shall write it as an Event frame, kind 11, after the Run frame, holding its id, time, optional end, label and optional note.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/recording/tests/run.rs: a_run_and_its_events_are_written_and_read_back, the_writer_keeps_the_run_right_after_the_source_and_only_once.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-108
+
+[REQUIREMENT]
+UID: LLR-801
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/recording/reader.rs
+TITLE: A malformed Run or Event frame stops the reading
+STATEMENT: >>>
+If a Run frame is not right after the Source frame, is a second one, has an id that is not a version 4 UUID, text that is not UTF-8 or a device text over 1 MiB, or an Event frame comes before the Run frame, has an end before its time, or has a blank or too long label or too long note, then the reader shall stop at it as at any malformed frame and keep the frames before it.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/recording/tests/run.rs: a_run_that_is_not_right_after_the_source_is_malformed, a_second_run_is_malformed_and_the_first_stays, a_run_id_that_is_not_version_4_with_the_rfc_variant_is_malformed, a_run_with_bad_text_or_a_long_device_text_is_malformed, an_event_before_the_run_is_malformed, an_event_with_an_end_before_its_start_is_malformed, an_event_with_a_bad_label_or_note_is_malformed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-108
+
+[REQUIREMENT]
+UID: LLR-802
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/recording/reader.rs
+TITLE: An event with a repeated id is left out
+STATEMENT: >>>
+If an Event frame has the id of an earlier event, then the reader shall leave that event out, count it in events_left_out and go on reading.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/recording/tests/run.rs: an_event_whose_id_an_earlier_event_has_is_left_out_and_counted.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-108
+
+[REQUIREMENT]
+UID: LLR-803
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/recording/reader.rs
+TITLE: A reader that does not know kinds 10 and 11 reads as before
+STATEMENT: >>>
+When the Run and Event frames of a recording are read as frames of an unknown kind, the reader shall give the same channels, connections, counters and losses as for the recording without them.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/recording/tests/run.rs: a_reader_that_does_not_know_kinds_10_and_11_reads_the_file_as_before.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-108
+
+[REQUIREMENT]
+UID: LLR-804
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/recorder.rs
+TITLE: The recorder writes the Run frame first
+STATEMENT: >>>
+When a recorder starts, it shall write the Run frame it was given right after the Source frame, and write each event it is sent in order with the samples taken before it.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/recorder/tests/frames.rs: the_run_frame_follows_the_source_and_marks_are_written_in_order.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-108
+
+[REQUIREMENT]
+UID: LLR-805
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/recorder.rs
+TITLE: A mark never waits
+STATEMENT: >>>
+If the recorder queue is full, the recorder has ended or the event breaks the rules of an event, then Recorder::mark shall return false at once and count the mark in marks_lost of the report.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/recorder/tests/frames.rs: a_mark_on_a_full_queue_returns_false_at_once_and_the_report_counts_it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-108
+
+[REQUIREMENT]
+UID: LLR-951
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/reference.rs
+TITLE: The reference profile makes the board's lines
+STATEMENT: >>>
+When the simulator's profile is Reference, the simulator shall make the header line and the data lines of the reference board, with its columns in its order and each value written with the decimals of its column, ending each line in CR LF, and the same seed shall give the same lines.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/reference.rs: the_header_is_the_boards_with_mode_last, numbers_are_written_as_the_firmware_writes_them, the_first_lines_of_seed_one_are_what_the_board_would_send, the_same_seed_gives_the_same_lines_and_another_does_not. origin/src/ingest/simulator/tests/numbers.rs: the_reference_profile_reads_as_the_boards_header_and_lines.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-122
+
+[REQUIREMENT]
+UID: LLR-952
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/reference.rs
+TITLE: The reference profile holds each button in turn
+STATEMENT: >>>
+The reference profile shall hold button A and button B in turn within a cycle of 800 lines, set mode to 1 while A is held and to 2 while B is held, raise the interrupt latency past the warning limit of the reference device file while A is held and the processor load while B is held, and enter every mode within 1000 lines whatever the seed.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/reference.rs: all_three_states_are_entered_within_a_thousand_lines, a_held_button_sets_the_mode_and_its_own_symptom, time_and_sequence_count_up_and_nothing_is_lost. app/src/tests/sim.rs: the_profile_crosses_the_device_files_limits_as_it_says.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-122
+
+[REQUIREMENT]
+UID: LLR-968
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/reader.rs
+TITLE: A reader that is stopped records every sample it decoded
+STATEMENT: >>>
+When a live reader is stopped while it runs, it shall hand the recorder every sample it decoded before it stopped, so that the recording holds as many samples as the reader delivered.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/recording.rs: a_reader_stopped_while_it_runs_records_every_sample_it_decoded.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-094
+
+[REQUIREMENT]
+UID: LLR-1144
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/live/quiet.rs
+TITLE: The reader says while no sample comes
+STATEMENT: >>>
+While a source that had samples has had none for a second, the reader shall say so every half second and when it ends, to its consumer and to the recorder alike: by the time of the newest sample and as much more as has passed since it arrived.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/live/tests/queue.rs: while_no_sample_comes_the_reader_says_by_when_in_the_time_of_the_samples.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-138
+
+[REQUIREMENT]
+UID: LLR-1145
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/recording/reader.rs
+TITLE: A recording keeps how long its source was listened to
+STATEMENT: >>>
+A `Quiet` frame shall hold the time by which no sample had come since the last one. A recording that was read shall say how long its source was listened to after its last sample, and where a connection ended that another one followed.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/recording/tests/samples.rs: a_recording_knows_how_long_its_source_was_listened_to; origin/src/ingest/recording/tests/round_trip.rs: any_session_written_in_any_batching_reads_back_equal.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-138
+
+[REQUIREMENT]
+UID: LLR-1186
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/framer.rs
+TITLE: An unfinished frame is dropped
+STATEMENT: >>>
+Framer::drop_unfinished shall drop the bytes held of an unfinished frame, count them in the skipped statistic, and take the next byte pushed for the start of a frame, or of what is between frames.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/framer/tests/delimited.rs: a_dropped_stretch_ends_where_the_read_does; origin/src/ingest/framer/tests/marked.rs: an_unfinished_frame_that_is_dropped_leaves_the_next_whole.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-077
+
+[REQUIREMENT]
+UID: LLR-1207
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/ingest/tcp.rs
+TITLE: A TCP connection is a byte stream
+STATEMENT: >>>
+TcpSource shall connect to a device by its name or IP address and port, giving up after 5 s, and shall read what it sends as a byte stream and write bytes to it. A stop shall be seen within the read time limit while it connects. When the device closes the connection the source shall end with an error that says so.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/tcp.rs: what_the_device_sends_is_read_and_silence_is_a_timeout, what_is_written_reaches_the_device, a_device_that_closes_the_connection_is_an_error, a_port_nobody_listens_on_is_an_error_and_a_stop_ends_the_wait, an_address_is_a_host_and_a_port. origin/src/ingest/live/tests/tcp.rs: lines_cut_anywhere_become_the_values_sent_until_the_device_closes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-083

@@ -1,0 +1,145 @@
+[DOCUMENT]
+TITLE: Low-level requirements: state align
+UID: OCTANT-LLR-STATE-ALIGN
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-868
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/align_door.rs
+TITLE: An offset is set on a source and reset to zero
+STATEMENT: >>>
+The app state shall, for the intent SetOffset, set the offset of the named file source to the given nanoseconds, and shall leave the state as it was when the offset is the one the source has or the source is not known.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/align_door/tests.rs: an_offset_is_set_and_reset, an_unknown_source_changes_nothing, the_offset_of_a_channel_is_that_of_its_source.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-113
+
+[REQUIREMENT]
+UID: LLR-869
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/align_door.rs
+TITLE: A live source and an offset past the limits of time are refused
+STATEMENT: >>>
+The app state shall refuse SetOffset, with a warning and no change, for a live source (the reference, always at offset 0) and for an offset that would carry a time of the source past the limits of time.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/align_door/tests.rs: a_live_source_is_the_reference_and_refuses_an_offset, an_offset_that_would_pass_the_limits_of_time_is_refused.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-113
+
+[REQUIREMENT]
+UID: LLR-871
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/align.rs
+TITLE: One module converts between a source's times and the views'
+STATEMENT: >>>
+The app state shall convert a time of a source to the views' by adding its offset and back by subtracting it, saturating at the ends of time, in one module that no other code duplicates, and shall refuse an offset that would carry a time of the source past those ends.
+<<<
+VERIFIED_BY: >>>
+app/src/state/align.rs: a_time_goes_to_the_views_and_back, sums_saturate_at_the_ends, a_span_fits_unless_an_end_would_pass_the_limits.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-113
+
+[REQUIREMENT]
+UID: LLR-872
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/align.rs
+TITLE: An offset is typed and shown in the units the app reads
+STATEMENT: >>>
+The app state shall read an offset typed as a number with a unit of ns, us, ms or s (such as 250 ms or -1.5 s) in exact integer nanoseconds and write one back in its shortest exact unit.
+<<<
+VERIFIED_BY: >>>
+app/src/state/align.rs: an_offset_is_read_in_the_units_the_app_writes, what_the_app_writes_it_reads_back, an_offset_is_written_in_its_shortest_exact_unit.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-113
+
+[REQUIREMENT]
+UID: LLR-873
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/window_door.rs
+TITLE: The extent of time follows the offsets
+STATEMENT: The app state shall take the extent of time from the span of each source shifted by its offset.
+VERIFIED_BY: app/src/state/app_state/align_door/tests.rs: the_extent_follows_the_offsets.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-113
+
+[REQUIREMENT]
+UID: LLR-874
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/mark.rs
+TITLE: The events of a source are shown and added at the views' times
+STATEMENT: >>>
+The app state shall give the events of a source at their times plus its offset, and shall convert the time a user marks or adds an event at back to the source's own.
+<<<
+VERIFIED_BY: app/src/state/app_state/align_door/tests.rs: the_events_of_a_source_move_with_it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-113
+
+[REQUIREMENT]
+UID: LLR-925
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/align.rs, app/src/ui/regions/overview.rs
+TITLE: A source moved past the visible range or the canvas is clipped at the edge
+STATEMENT: >>>
+A source whose offset puts it past the range the views show shall have no point inside that range, and its lane in the overview shall be empty outside the canvas and filled only up to its edge.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/align.rs: a_source_moved_past_the_visible_range_draws_nothing_there_and_one_half_in_draws_its_half.
+app/src/ui/regions/overview/tests.rs: a_lane_moved_past_an_edge_of_the_canvas_is_clipped_there.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-119
+
+[REQUIREMENT]
+UID: LLR-1033
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/traces.rs
+TITLE: The points of a plot's traces are chosen on several threads
+STATEMENT: >>>
+traces::KeptTraces::visible_points shall return for each channel its points, those of align::visible_points unless it is live, in the order given, working on up to 8 threads when KeptColumns::columns_to_read counts at least 8 000 columns to read in all, and on the caller's thread otherwise, as it does for live channels whose columns are kept.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/traces.rs: the_points_of_many_channels_are_those_of_each_in_their_order, live_channels_already_drawn_are_little_to_read. app/src/parallel.rs: the_results_keep_the_order_of_the_items, a_panic_in_the_work_reaches_the_caller.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043
+
+[REQUIREMENT]
+UID: LLR-1073
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/traces.rs
+TITLE: Kept columns belong to one connection
+STATEMENT: >>>
+traces::KeptTraces shall keep the columns of live channels only, and shall not use the columns kept under one connection for a channel of another.
+<<<
+VERIFIED_BY: app/src/ui/traces.rs: the_columns_of_another_connection_are_not_used.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043

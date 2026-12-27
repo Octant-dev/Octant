@@ -1,0 +1,113 @@
+# Nightjar, an uncrewed high-speed aircraft: which value moves which part.
+# The format is described in docs/SCENE-FORMAT.md; flight/model/nightjar.py makes the model.
+
+octant-scene = 1
+name = "Nightjar"
+model = "nightjar.glb"
+compare = ["uav/altitude", "uav/mach", "uav/throttle", "uav/phase"]
+
+[devices]
+uav = "Petrel computer"
+
+[vehicle]
+attitude = ["uav/att_w", "uav/att_x", "uav/att_y", "uav/att_z"]
+altitude = "uav/altitude"
+place = ["uav/latitude", "uav/longitude"]
+phase = "uav/phase"
+zero = [0, -1.91, 0] # the ground under it when it stands
+
+[[site]]
+part = "Runway"
+place = [28.615, -80.694]
+heading = 330
+
+# ---- control surfaces, degrees: positive is trailing edge down, and the rudder to the left
+
+[[turn]]
+part = "Elevon_L"
+by = "uav/elevon_l"
+axis = [1, 0, 0]
+scale = -1
+
+[[turn]]
+part = "Elevon_R"
+by = "uav/elevon_r"
+axis = [1, 0, 0]
+scale = -1
+
+[[turn]]
+part = "Tip_L"
+by = "uav/wingtips"
+axis = [0, 0, 1]
+scale = -1.4
+offset = 42
+
+[[turn]]
+part = "Tip_R"
+by = "uav/wingtips"
+axis = [0, 0, 1]
+scale = 1.4
+offset = -42
+
+# ---- the gear: 0 is stowed, 100 is down
+
+[[turn]]
+part = "Gear_N"
+by = "uav/gear"
+axis = [1, 0, 0]
+scale = 0.92
+offset = -92
+
+[[turn]]
+part = "Gear_L"
+by = "uav/gear"
+axis = [0, 0, 1]
+scale = 0.84
+offset = -84
+
+[[turn]]
+part = "Gear_R"
+by = "uav/gear"
+axis = [0, 0, 1]
+scale = -0.84
+offset = 84
+
+[[follow]]
+name = "Nose"
+part = "Airframe"
+at = [0, 0, 7]
+distance = 9
+
+[[follow]]
+name = "Engine"
+part = "Airframe"
+at = [0, 0.4, -10]
+distance = 12
+
+[[follow]]
+name = "Gear"
+part = "Airframe"
+at = [0, -1.2, 1]
+distance = 14
+
+[[follow]]
+name = "Nightjar"
+part = "Airframe"
+at = [0, 0, 0]
+distance = 26
+
+[[fire]]
+part = "Airframe"
+at = [0.98, 0.2, -9.3]
+radius = 0.26
+fuel = "hydrogen"
+power = "uav/afterburner"
+full = 100
+
+[[fire]]
+part = "Airframe"
+at = [-0.98, 0.2, -9.3]
+radius = 0.26
+fuel = "hydrogen"
+power = "uav/afterburner"
+full = 100

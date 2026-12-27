@@ -1,0 +1,51 @@
+# An example of a 3D scene: a small glider with two elevons, a rudder and a motor.
+# The format is described in docs/SCENE-FORMAT.md; glider.js writes the model.
+
+octant-scene = 1
+name = "Glider"
+model = "glider.glb"
+
+# Short names for the devices, by the `name` of their device files.
+[devices]
+board = "Glider board"
+
+[vehicle]
+attitude = ["board/att_w", "board/att_x", "board/att_y", "board/att_z"]
+altitude = "board/altitude"
+
+[[turn]]
+part = "Elevon_L"
+by = "board/elevon_l"
+
+[[turn]]
+part = "Elevon_R"
+by = "board/elevon_r"
+
+[[turn]]
+part = "Rudder"
+axis = [0, 1, 0]
+by = "board/rudder"
+
+[[fire]]
+part = "Nozzle"
+at = [0, 0, -0.25]
+radius = 0.12
+power = "board/throttle"
+full = 100
+
+[[jet]]
+part = "Body"
+at = [0, 0.1, 1.4]
+direction = [0, 1, 0]
+length = 0.6
+on = "board/jet_nose"
+
+[[follow]]
+name = "Glider"
+part = "Body"
+distance = 9
+
+[[follow]]
+name = "Tail"
+part = "Rudder"
+distance = 4

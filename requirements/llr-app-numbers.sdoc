@@ -1,0 +1,78 @@
+[DOCUMENT]
+TITLE: Low-level requirements: app numbers
+UID: OCTANT-LLR-APP-NUMBERS
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-272
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/numbers.rs
+TITLE: Counts grouped by thousands
+STATEMENT: >>>
+numbers::count shall write a count with its digits in groups of three, separated by a narrow no-break space (U+202F).
+<<<
+VERIFIED_BY: app/src/numbers.rs: counts_are_grouped_by_thousands.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-055
+
+[REQUIREMENT]
+UID: LLR-273
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/numbers.rs
+TITLE: Nouns agree with their count
+STATEMENT: >>>
+numbers::counted shall write a count followed by the singular noun when the count is 1 and by the plural noun otherwise.
+<<<
+VERIFIED_BY: app/src/numbers.rs: nouns_agree_with_their_count.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-039
+
+[REQUIREMENT]
+UID: LLR-274
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/numbers.rs
+TITLE: File sizes in decimal units
+STATEMENT: >>>
+numbers::bytes shall write a size under 1 000 bytes as whole B, and a larger size with one decimal in kB, MB or GB, as the largest of 10^3, 10^6 and 10^9 bytes it reaches.
+<<<
+VERIFIED_BY: app/src/numbers.rs: sizes_use_decimal_units.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-039
+
+[REQUIREMENT]
+UID: LLR-275
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/numbers.rs
+TITLE: Durations to the precision that matters
+STATEMENT: >>>
+numbers::duration shall write a duration under 1 s as whole ms, under 60 s as s with one decimal, under 1 h as whole min and s, and from 1 h on as whole h and min.
+<<<
+VERIFIED_BY: app/src/numbers.rs: durations_keep_the_precision_that_matters.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-039
+
+[REQUIREMENT]
+UID: LLR-481
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/numbers.rs
+TITLE: Rates in words
+STATEMENT: >>>
+The rate formatter shall write a rate in Hz below 1 000, in kHz below 1 000 000 and in MHz above, and a value that is not a positive number as 0 Hz.
+<<<
+VERIFIED_BY: app/src/numbers.rs: rates_read_in_hertz_kilohertz_and_megahertz_and_never_as_nonsense.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-092

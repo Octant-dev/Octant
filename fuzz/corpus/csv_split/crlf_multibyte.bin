@@ -1,0 +1,4 @@
+time,temp [°C],valve
+0,1.5,ÖFFEN
+1,2.5,開
+2,3.5,ÖFFEN

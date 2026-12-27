@@ -1,0 +1,1029 @@
+[DOCUMENT]
+TITLE: Low-level requirements: core channel
+UID: OCTANT-LLR-CORE-CHANNEL
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-034
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel_id.rs
+TITLE: Channel id syntax
+STATEMENT: >>>
+ChannelId::parse shall accept a path of segments separated by /, each of one or more ASCII letters, digits, underscores, dashes or dots, and refuse any other text with a reason.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel_id.rs: malformed_paths_are_rejected_with_a_reason, segment_characters_include_dot_dash_and_underscore.
+origin/src/channel_id.rs: valid_paths_round_trip, valid_paths_expose_their_segments_and_name, from_str_and_display_round_trip, errors_describe_the_problem, ids_serialize_as_their_path_and_are_validated_on_load.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-001
+
+[REQUIREMENT]
+UID: LLR-035
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel_id.rs
+TITLE: Source of an id
+STATEMENT: ChannelId::source shall return the id's first segment.
+VERIFIED_BY: origin/src/channel_id.rs: the_source_is_the_first_segment.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-001
+
+[REQUIREMENT]
+UID: LLR-036
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/build.rs
+TITLE: Samples sorted on construction
+STATEMENT: >>>
+Channel::new shall sort its samples by time, keeping samples of equal time in their given order and each value with its time.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests.rs: samples_are_sorted_on_construction_with_values_kept_aligned, equal_times_keep_their_original_order.
+origin/src/channel/tests.rs: construction_preserves_the_multiset_of_samples, accessors_return_construction_values.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-001
+
+[REQUIREMENT]
+UID: LLR-037
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/build.rs
+TITLE: Mismatched columns refused
+STATEMENT: >>>
+If a channel's time and value columns differ in length or a state code has no label, then Channel::new shall return an error.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests.rs: mismatched_columns_and_unknown_state_codes_are_rejected.
+origin/src/channel/tests.rs: a_shared_time_column_must_fit_and_be_in_order.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-038
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel.rs
+TITLE: Value at a time
+STATEMENT: Channel::value_at_or_before shall return the last sample whose time is at or before the given time.
+VERIFIED_BY: >>>
+origin/src/channel/tests.rs: value_at_or_before_holds_the_latest_reading, queries_match_a_linear_scan_for_every_type.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-007
+
+[REQUIREMENT]
+UID: LLR-039
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel.rs
+TITLE: Range query
+STATEMENT: >>>
+Channel::range_in shall return the indices of the samples whose time lies within the range, both ends included, and nothing for an inverted range.
+<<<
+VERIFIED_BY: origin/src/channel/tests.rs: range_queries_include_both_ends, inverted_range_selects_nothing.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-007
+
+[REQUIREMENT]
+UID: LLR-040
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/gaps.rs
+TITLE: Gap rule
+STATEMENT: >>>
+Channel::gaps shall return each pair of consecutive samples further apart than 5 times the median of the positive intervals between samples.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests/gaps.rs: a_gap_longer_than_five_median_intervals_is_found, no_median_means_no_gaps.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-010
+
+[REQUIREMENT]
+UID: LLR-041
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/gaps.rs
+TITLE: Gaps found once
+STATEMENT: >>>
+Channel::gaps shall compute the gaps on its first call and return the same gaps on every later call without computing them again.
+<<<
+VERIFIED_BY: origin/src/channel/tests/gaps.rs: a_channel_caches_its_gaps_and_knows_its_state_labels.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-010
+
+[REQUIREMENT]
+UID: LLR-042
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/transitions.rs
+TITLE: Transitions
+STATEMENT: >>>
+Channel::transitions shall return, for an on/off or state channel, its first sample and each sample whose value differs from the one before, samples of equal time counting as the last of them.
+<<<
+VERIFIED_BY: origin/src/channel/tests/transitions.rs: runs_hold_the_samples_values_at_any_range.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-008
+
+[REQUIREMENT]
+UID: LLR-043
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/transitions.rs
+TITLE: Runs in a range
+STATEMENT: >>>
+Channel::runs_in shall return the runs of one value that overlap the range, each from its transition to the next, the last ending at the last sample.
+<<<
+VERIFIED_BY: origin/src/channel/tests/transitions.rs: runs_hold_the_samples_values_at_any_range.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-008
+
+[REQUIREMENT]
+UID: LLR-297
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/build.rs
+TITLE: Label defaults to the name
+STATEMENT: A channel's label shall be the last segment of its id until a label is set.
+VERIFIED_BY: origin/src/channel/tests.rs: label_defaults_to_the_last_id_segment_and_can_be_replaced.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-001
+
+[REQUIREMENT]
+UID: LLR-298
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel.rs
+TITLE: Time span
+STATEMENT: >>>
+Channel::time_span shall return the range from the channel's first to its last sample, and none for a channel without samples.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests.rs: time_span_covers_first_to_last_sample, empty_channel_has_no_span_and_no_samples.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-011
+
+[REQUIREMENT]
+UID: LLR-299
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/data.rs
+TITLE: One value type per channel
+STATEMENT: >>>
+Each Channel constructor shall make a channel of its one value type, whose every value reports that type.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests.rs: every_value_type_round_trips_through_its_constructor; origin/src/value.rs: every_value_reports_its_type.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-300
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/value.rs
+TITLE: Values as numbers
+STATEMENT: >>>
+Value::as_f64 shall return a float as itself, an integer as the nearest float, a boolean as 1 or 0, a state as its code, and nothing for text.
+<<<
+VERIFIED_BY: origin/src/value.rs: numeric_values_convert_and_text_does_not.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-007
+
+[REQUIREMENT]
+UID: LLR-311
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel_set.rs
+TITLE: Set order and lookup
+STATEMENT: ChannelSet shall return its channels in the order they were inserted, and a channel by its id.
+VERIFIED_BY: origin/src/channel_set.rs: insertion_order_is_kept_and_lookup_is_by_id.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-072
+
+[REQUIREMENT]
+UID: LLR-312
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel_set.rs
+TITLE: Duplicate ids refused
+STATEMENT: >>>
+If a channel's id is already in the set, then ChannelSet::insert shall leave the set unchanged and return an error that reads channel '<id>' is already loaded.
+<<<
+VERIFIED_BY: origin/src/channel_set.rs: duplicate_ids_are_rejected_and_leave_the_set_unchanged.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-072
+
+[REQUIREMENT]
+UID: LLR-313
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel_set.rs
+TITLE: Set extent
+STATEMENT: >>>
+ChannelSet::extent shall return the union of its channels' time spans, ignoring channels without samples, and the Unix epoch alone when no channel has a sample.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel_set.rs: extent_is_the_union_of_channel_spans, empty_channels_do_not_affect_the_extent, empty_set_has_a_zero_extent, a_set_of_only_empty_channels_has_a_zero_extent.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-072
+
+[REQUIREMENT]
+UID: LLR-314
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel_meta.rs
+TITLE: Nothing known by default
+STATEMENT: ChannelMeta::default shall hold no unit, no description and no limits.
+VERIFIED_BY: origin/src/channel_meta.rs: metadata_defaults_to_nothing_known.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-073
+
+[REQUIREMENT]
+UID: LLR-315
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel.rs
+TITLE: Metadata replaced whole
+STATEMENT: >>>
+Channel::with_meta shall replace the channel's unit, description and limits together with those of the given metadata.
+<<<
+VERIFIED_BY: origin/src/channel/tests.rs: metadata_is_replaced_as_a_whole.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-073
+
+[REQUIREMENT]
+UID: LLR-316
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel_meta.rs
+TITLE: Valid limits
+STATEMENT: If a bound is NaN or the low bound is above the high bound, then Limits::new shall return an error.
+VERIFIED_BY: origin/src/channel_meta.rs: inverted_or_nan_bounds_are_rejected.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-073
+
+[REQUIREMENT]
+UID: LLR-317
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel_meta.rs
+TITLE: Inclusive bounds
+STATEMENT: >>>
+Limits::contains shall accept a value equal to a bound, and treat an absent bound as no bound on that side.
+<<<
+VERIFIED_BY: origin/src/channel_meta.rs: bounds_are_inclusive_and_either_may_be_absent.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-073
+
+[REQUIREMENT]
+UID: LLR-318
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel_meta.rs
+TITLE: NaN outside every limit
+STATEMENT: Limits::contains shall reject a NaN value whatever its bounds.
+VERIFIED_BY: origin/src/channel_meta.rs: nan_values_are_never_within_limits.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-073
+
+[REQUIREMENT]
+UID: LLR-326
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel.rs
+TITLE: Numeric test without a copy
+STATEMENT: >>>
+Channel::is_numeric shall be true for every value type but text, and shall not build the channel's numeric view.
+<<<
+VERIFIED_BY: origin/src/channel/tests.rs: asking_whether_a_channel_is_numeric_builds_nothing.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-007
+
+[REQUIREMENT]
+UID: LLR-346
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/grow.rs
+TITLE: Append adds a batch
+STATEMENT: >>>
+Channel::append shall add a batch of samples at the end of the channel when the batch has as many values as times, its times are ascending and none is before the channel's last time, and its value type, and a state batch's labels, are the channel's own.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests/append.rs: append_adds_samples_at_the_end_and_checks_the_batch, append_equals_built, equal_times_across_a_batch_boundary_merge_as_in_one_build, text_channels_append_too.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-347
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/grow.rs
+TITLE: Append refusals
+STATEMENT: >>>
+If a batch has a different number of times and values, is not ascending or starts before the channel's last time, has another value type or other state labels, or has a state code with no label, then Channel::append shall return an error naming that fault.
+<<<
+VERIFIED_BY: origin/src/channel/tests/append.rs: a_refused_batch_leaves_the_channel_unchanged.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-348
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/grow.rs
+TITLE: Append is all or nothing
+STATEMENT: If Channel::append returns an error, then the channel's columns and built caches shall be unchanged.
+VERIFIED_BY: origin/src/channel/tests/append.rs: a_refused_batch_leaves_the_channel_unchanged.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-349
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/grow.rs
+TITLE: Append keeps the numeric view
+STATEMENT: >>>
+When the numeric view is built, Channel::append shall extend its converted values, min/max index and block start times with the batch, in time proportional to the batch, and shall not reset the view.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests/append.rs: appending_follows_the_built_caches_in_place, append_equals_built.
+origin/src/channel/tests/trim.rs: block_starts_are_the_times_of_every_block_after_append_and_trim, long_traces_read_the_same_after_append_and_trim.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-007
+
+[REQUIREMENT]
+UID: LLR-350
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/transitions.rs
+TITLE: Append continues the transitions
+STATEMENT: >>>
+When the transitions of an on/off or state channel are built, Channel::append shall continue them over the batch with the rule a whole build uses, including an equal-time sample overwriting the last transition.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests/append.rs: equal_times_across_a_batch_boundary_merge_as_in_one_build, append_equals_built.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-008
+
+[REQUIREMENT]
+UID: LLR-351
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/grow.rs
+TITLE: Append grows the state-mask index in place
+STATEMENT: >>>
+When the state-mask index of a channel is built, Channel::append shall bring it up to date from the first transition the batch may have changed, in time proportional to the transitions the batch adds and the levels of the index.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests/append.rs: the_code_index_grown_in_place_equals_the_built_one, equal_times_across_a_batch_boundary_merge_as_in_one_build, append_equals_built, code_index_probe (ignored: run in release).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-008
+
+[REQUIREMENT]
+UID: LLR-352
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/gaps.rs
+TITLE: Append judges new gaps against the stored median
+STATEMENT: >>>
+When the gaps are built, Channel::append shall judge each new interval, from the channel's last sample before the batch on, against the median interval stored with the gaps (the one the list was last judged against), and add those longer than 5 times it.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests/gaps.rs: a_gap_in_appended_data_shows_at_once_against_the_stored_median, below_64_samples_the_median_is_kept_despite_growth.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-010
+
+[REQUIREMENT]
+UID: LLR-353
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/gaps.rs
+TITLE: Append considers the median again from the samples appended since
+STATEMENT: >>>
+When the gaps are built and the channel has no stored median, Channel::append shall compute the median and the whole gap list. With a stored median, once the samples appended since it was last considered (a trim does not lower the count) reach 25 % of the channel's length and the channel has at least 64 samples, Channel::append shall, only when the counts of the newest intervals (the newest 32 768 at least, or half the channel) kept as they are appended show that their median is more than twice or less than half the stored one, take the median of the newest 65 536 intervals, and shall judge the whole list again against it only when it is more than twice or less than half the stored one; otherwise the stored median stays.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests/gaps.rs: the_median_is_considered_again_after_25_percent_of_the_length_is_appended, a_live_cycle_at_a_steady_rate_never_judges_the_whole_list_again, a_change_of_rate_of_4x_judges_the_whole_list_once, the_median_is_taken_over_the_newest_intervals_only, the_counts_contradict_a_median_exactly_when_the_intervals_have_another, the_gaps_are_the_channel_judged_against_the_stored_median, a_channel_with_no_median_yet_recomputes_its_gaps.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-010
+
+[REQUIREMENT]
+UID: LLR-354
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/gaps.rs
+TITLE: Refresh the gaps
+STATEMENT: >>>
+Channel::refresh_gaps shall make the gaps equal to find_gaps of the channel's times when the gaps are built.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests/gaps.rs: refresh_gaps_is_exact_at_once; origin/src/channel/tests/append.rs: append_equals_built.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-010
+
+[REQUIREMENT]
+UID: LLR-355
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/grow.rs
+TITLE: Append copies a shared open chunk
+STATEMENT: >>>
+When the open chunk of the channel's time column is shared with another channel or a snapshot, Channel::append shall copy that chunk before adding the batch, so that the other channel's column is unchanged.
+<<<
+VERIFIED_BY: origin/src/channel/tests/append.rs: appending_to_a_shared_time_column_copies_it_once.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-356
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/grow.rs
+TITLE: Append builds no cache
+STATEMENT: Channel::append shall leave a cache that is not built unbuilt.
+VERIFIED_BY: origin/src/channel/tests/append.rs: caches_that_were_not_built_stay_unbuilt.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-384
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/grow.rs
+TITLE: Drop the oldest samples
+STATEMENT: >>>
+Channel::drop_front shall remove the oldest samples, a count rounded down to a multiple of 32 and not above the channel's length, and return how many it removed.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests/trim.rs: a_count_that_is_not_a_block_multiple_rounds_down_and_a_partial_block_stays, trimming_everything_empties_the_channel_and_it_can_grow_again, trim_equals_built.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-385
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/grow.rs
+TITLE: Drop keeps the numeric view
+STATEMENT: >>>
+When the numeric view is built, Channel::drop_front shall let go of the chunks of the view that the front has passed and keep the others, without resetting the view.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests/trim.rs: trimming_follows_the_built_caches_in_place, trim_equals_built, a_chunked_channel_equals_one_built_whole.
+origin/src/channel/tests/trim.rs: block_starts_are_the_times_of_every_block_after_append_and_trim, long_traces_read_the_same_after_append_and_trim.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-007
+
+[REQUIREMENT]
+UID: LLR-386
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/transitions.rs
+TITLE: Drop keeps the transitions
+STATEMENT: >>>
+When the transitions are built, Channel::drop_front shall remove those before the new first sample and make the first that remains start at that sample with the state in effect there.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests/trim.rs: a_state_run_that_straddles_the_cut_still_reads_its_state, a_cut_between_samples_of_one_time_keeps_the_later_one, trim_equals_built.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-008
+
+[REQUIREMENT]
+UID: LLR-387
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/grow.rs
+TITLE: Drop keeps the state-mask index
+STATEMENT: >>>
+When the state-mask index is built, Channel::drop_front shall let go of the masks of the transition chunks it frees and keep the masks of the others.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests/trim.rs: a_state_run_that_straddles_the_cut_still_reads_its_state, trim_equals_built, a_chunked_channel_equals_one_built_whole.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-008
+
+[REQUIREMENT]
+UID: LLR-388
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/gaps.rs
+TITLE: Drop keeps the gaps
+STATEMENT: >>>
+When the gaps are built, Channel::drop_front shall remove the gaps that start before the new first sample and keep the stored median.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests/gaps.rs: the_gaps_before_the_cut_go_with_it; origin/src/channel/tests/trim.rs: trim_equals_built.
+origin/src/channel/tests/gaps.rs: a_gap_that_starts_at_the_new_first_sample_survives_a_trim.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-010
+
+[REQUIREMENT]
+UID: LLR-389
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/grow.rs
+TITLE: Drop builds no cache
+STATEMENT: Channel::drop_front shall leave a cache that is not built unbuilt.
+VERIFIED_BY: >>>
+origin/src/channel/tests/trim.rs: trim_equals_built, a_state_run_that_straddles_the_cut_still_reads_its_state.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-390
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/grow.rs
+TITLE: Drop leaves a shared time column alone
+STATEMENT: >>>
+When the channel's time column is shared with another channel, Channel::drop_front shall leave the other channel's column unchanged.
+<<<
+VERIFIED_BY: origin/src/channel/tests/trim.rs: trimming_a_shared_time_column_leaves_the_other_channel_alone.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-391
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/grow.rs
+TITLE: Trim lets go of whole chunks only
+STATEMENT: >>>
+Channel::trim_to shall remove nothing until a whole leading chunk can go and still leave the maximum.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests/trim.rs: trim_to_lets_go_of_whole_chunks_only_and_keeps_at_least_the_maximum, trim_to_counts_the_samples_a_drop_front_left_in_the_first_chunk, trim_equals_built.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-392
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/grow.rs
+TITLE: A trimmed channel equals a built one
+STATEMENT: >>>
+After Channel::drop_front or Channel::trim_to, every query of the channel shall answer as for a channel built from the samples that remain.
+<<<
+VERIFIED_BY: origin/src/channel/tests/trim.rs: trim_equals_built.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-394
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/grow.rs
+TITLE: Trim drops to the maximum and a chunk
+STATEMENT: >>>
+Channel::trim_to shall drop leading chunks, the most whole chunks that leave at least the maximum, so that fewer than a chunk more than the maximum remain.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests/trim.rs: trim_to_lets_go_of_whole_chunks_only_and_keeps_at_least_the_maximum, trim_to_counts_the_samples_a_drop_front_left_in_the_first_chunk, a_chunked_channel_equals_one_built_whole.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-566
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/bytes.rs
+TITLE: A channel counts its bytes
+STATEMENT: >>>
+Channel::used_bytes shall return the bytes of the channel's times and values and of the numeric view, gaps and transitions built so far, counted from their lengths.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests/append.rs: used_bytes_counts_the_columns_and_the_built_caches_from_their_lengths.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-576
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/grow.rs
+TITLE: Appending to a live channel costs time and memory bounded by the batch and the median window
+STATEMENT: >>>
+Channel::append with the gaps built shall allocate and scan no more than the appended samples and the newest 65 536 intervals, and with no median yet shall look for a first positive interval only in the samples it appended, except for the one build of the list when a first positive interval appears, and for the one judgement of the whole list when the median changes by more than a factor of 2, so that a live channel cycling between its window and a little more never judges its whole length again at a steady rate.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests/gaps.rs: a_live_cycle_at_a_steady_rate_never_judges_the_whole_list_again, a_change_of_rate_of_4x_judges_the_whole_list_once, a_channel_with_no_median_looks_only_at_what_is_appended.
+app/src/tests/timing/live.rs: an_append_to_a_full_live_channel_probe (ignored; measurement, release).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-086
+
+[REQUIREMENT]
+UID: LLR-580
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/grow.rs
+TITLE: A live channel reserves its open chunk whole
+STATEMENT: >>>
+Channel::reserve_open_chunk shall reserve the open chunk of the time column, the value column and the converted values to a whole chunk, opening one when the last is full, so that a live channel has allocated at most its window and two chunks.
+<<<
+VERIFIED_BY: >>>
+origin/src/column/tests/live.rs: a_file_column_is_exact_sized_and_a_reserved_one_holds_a_whole_chunk, reserving_an_open_chunk_that_a_snapshot_shares_copies_it_reserved.
+origin/tests/live_memory.rs: sixty_four_live_channels_stay_within_their_windows_and_two_chunks, two_hundred_and_fifty_six_live_channels_stay_within_a_gibibyte.
+app/src/state/app_state/live_door/memory/tests.rs: passes_of_any_size_keep_a_channel_under_its_window_and_a_chunk_and_its_memory_bounded.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-086
+
+[REQUIREMENT]
+UID: LLR-776
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/convert.rs
+TITLE: A number keeps every value
+STATEMENT: The core shall keep every value of a number channel as a float, with its time.
+VERIFIED_BY: origin/src/convert.rs: a_number_keeps_every_value.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-777
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/convert.rs
+TITLE: An on/off channel takes 0 and 1
+STATEMENT: >>>
+The core shall take exactly 0 as off and exactly 1 as on for an on/off channel and leave out, with its time, every other value.
+<<<
+VERIFIED_BY: origin/src/convert.rs: a_boolean_takes_exactly_zero_and_one.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-778
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/convert.rs
+TITLE: A state takes a whole number from 0 to 255
+STATEMENT: >>>
+The core shall take a whole number from 0 to 255 as the code of a state channel and leave out, with its time, every other value.
+<<<
+VERIFIED_BY: origin/src/convert.rs: a_state_leaves_out_what_is_not_a_code.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-779
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/convert.rs
+TITLE: State labels grow to a new code
+STATEMENT: >>>
+When a state code is past the labels of its kind, the core shall extend the labels with #n for each code up to it and move no code.
+<<<
+VERIFIED_BY: origin/src/convert.rs: a_state_code_past_the_labels_grows_them_and_nothing_moves.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-780
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/convert.rs
+TITLE: Kept and left out make what was given
+STATEMENT: >>>
+The core shall return, for any kind and any values, as many kept values as were given less those left out, in the order given, each state code below the label count.
+<<<
+VERIFIED_BY: origin/src/convert.rs: kept_plus_rejected_is_given_and_codes_have_labels.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-781
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/grow.rs
+TITLE: A state channel grows its labels
+STATEMENT: >>>
+When given a longer list of labels that begins with its own and has at most 256, a state channel shall take it and keep its codes, index and transitions.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests/append.rs: a_state_channel_grows_its_labels_and_keeps_codes_index_and_transitions, labels_that_do_not_begin_with_the_old_ones_or_pass_256_are_refused.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-845
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/transitions.rs
+TITLE: The core finds each change into a value
+STATEMENT: >>>
+When asked for the changes into a value of an on/off or state channel, the core shall return the exact sample time of each, in time order.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests/transitions.rs: transitions_to_matches_a_scan_of_the_samples (equal to a scan of the samples, before and after drop_front).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-111
+
+[REQUIREMENT]
+UID: LLR-846
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/transitions.rs
+TITLE: The first sample is never a change
+STATEMENT: The core shall not count the first sample of a channel as a change, whatever its value.
+VERIFIED_BY: >>>
+origin/src/channel/tests/transitions.rs: transitions_to_matches_a_scan_of_the_samples.
+app/src/tests/events.rs: mark_transitions_adds_one_event_for_each_change_into_the_value.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-111
+
+[REQUIREMENT]
+UID: LLR-914
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel_meta.rs
+TITLE: The limit check is one function
+STATEMENT: >>>
+The core shall give the level of a value against warning and alarm limits: alarm outside the alarm limits, else warning outside the warning limits, else normal, with a bound that is not set limiting nothing on its side, the limits inclusive, and `NaN` normal.
+<<<
+VERIFIED_BY: origin/src/channel_meta.rs: the_limit_check_by_side_level_missing_bound_and_nan.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-119
+
+[REQUIREMENT]
+UID: LLR-970
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/column.rs
+TITLE: A column holds its samples in chunks of 8 192
+STATEMENT: >>>
+A Column shall hold its samples in chunks of 8 192, every chunk but the last holding exactly 8 192, and shall reserve no chunk beyond 8 192 samples.
+<<<
+VERIFIED_BY: >>>
+origin/src/column/tests/stored.rs: a_column_reads_back_what_was_pushed_at_the_chunk_edges; origin/src/column/tests/live.rs: the_open_chunk_never_reserves_past_a_chunk; origin/src/column/tests/model.rs: a_column_reads_as_its_model_and_snapshots_keep_theirs.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-971
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/column.rs
+TITLE: A column's clone is a snapshot
+STATEMENT: >>>
+A clone of a Column shall share every chunk with the original, and a write to either shall copy no more than the open chunk, reserved again when it was reserved.
+<<<
+VERIFIED_BY: >>>
+origin/src/column/tests/snapshots.rs: a_snapshot_shares_every_chunk_and_a_write_copies_only_the_open_one, a_snapshot_keeps_its_samples_when_the_original_drops_or_grows; origin/src/column/tests/live.rs: the_copy_of_a_reserved_open_chunk_is_reserved_again.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-972
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/column.rs
+TITLE: Dropping the front moves no sample
+STATEMENT: Column::drop_front shall free each chunk it passes whole and shall move no sample.
+VERIFIED_BY: >>>
+origin/src/column/tests/stored.rs: dropping_the_front_frees_whole_chunks_and_moves_nothing, dropping_more_than_there_is_drops_everything_and_keeps_the_open_chunk.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-973
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/column/samples.rs
+TITLE: Pairs include the pair across two chunks
+STATEMENT: >>>
+Samples::pairs shall return every two neighbouring samples in order, including the pair that straddles two chunks.
+<<<
+VERIFIED_BY: >>>
+origin/src/column/tests/views.rs: pairs_include_the_pair_that_straddles_two_chunks, is_sorted_sees_a_break_across_a_chunk_boundary.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-974
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/column/samples.rs
+TITLE: A view reads as the vector it stands for
+STATEMENT: >>>
+A Samples view shall return, through get, iter, slices, range and partition_point, the samples and positions that the same range of one vector gives.
+<<<
+VERIFIED_BY: >>>
+origin/src/column/tests/views.rs: views_with_a_head_offset_read_the_same_as_the_vector_they_stand_for, partition_point_finds_the_same_place_as_a_slice_does, a_flat_view_reads_the_same_as_a_chunked_one.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-975
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/lod/numeric.rs
+TITLE: A full chunk closes its sums when the next sample arrives
+STATEMENT: >>>
+The numeric view shall add the interval from the last sample of a full chunk to the first sample of the next chunk to the sums of that chunk's last block when that sample arrives, and shall until then leave the block out of its sums and scan it.
+<<<
+VERIFIED_BY: >>>
+origin/src/compute/tests/statistics.rs: a_full_chunk_closes_its_last_block_when_the_next_sample_arrives, statistics_across_a_chunk_boundary_equal_a_naive_scan.
+origin/src/channel/tests/append.rs: lengths_at_the_chunk_boundaries_answer_as_one_built_whole.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-112
+
+[REQUIREMENT]
+UID: LLR-976
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/grow.rs
+TITLE: A chunked channel answers as one built whole
+STATEMENT: >>>
+After any run of appends, drops of the front, trims and snapshots across chunk boundaries, every query of a channel shall answer as for a channel built whole from the samples that remain.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests/trim.rs: a_chunked_channel_equals_one_built_whole; origin/src/channel/tests/append.rs: lengths_at_the_chunk_boundaries_answer_as_one_built_whole.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-977
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/grow.rs
+TITLE: A snapshot shares every chunk
+STATEMENT: >>>
+Channel::clone shall share every chunk of the time column, the value column and the built caches, so that a write to either channel copies at most the open chunk and the other keeps its samples.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests/append.rs: a_snapshot_shares_every_chunk_and_a_write_beside_it_copies_only_the_open_one; origin/src/channel/tests/trim.rs: trimming_beside_a_snapshot_leaves_its_transitions_alone, a_chunked_channel_equals_one_built_whole.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-978
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/channel/transitions.rs
+TITLE: Transitions and their masks are kept in chunks
+STATEMENT: >>>
+The transitions of an on/off or state channel and their state masks shall be kept in chunks, so that dropping the front frees chunks and moves no transition.
+<<<
+VERIFIED_BY: >>>
+origin/src/channel/tests/trim.rs: trimming_beside_a_snapshot_leaves_its_transitions_alone, trim_equals_built; origin/src/channel/tests/append.rs: the_code_index_grown_in_place_equals_the_built_one.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-008
+
+[REQUIREMENT]
+UID: LLR-979
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/column/samples.rs
+TITLE: Two views are the same storage only when every chunk is shared
+STATEMENT: >>>
+Samples::shares_storage shall be true only for two views of the same length and offset whose every chunk is shared.
+<<<
+VERIFIED_BY: >>>
+origin/src/column/tests/snapshots.rs: clones_that_went_on_apart_share_their_first_chunks_and_not_their_storage, views_of_the_same_storage_say_so_and_others_do_not.
+app/src/ui/regions/overview/tests.rs: a_lane_keeps_the_time_columns_of_channels_that_went_on_apart.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-981
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/column.rs
+TITLE: A live column opens its next chunk in the one it let go of
+STATEMENT: >>>
+While a Column is fed live (Column::reserve_open_chunk was called), Column::drop_front shall keep one emptied chunk that no snapshot reads and open the next chunk in it, and Column::capacity shall count it.
+<<<
+VERIFIED_BY: >>>
+origin/src/column/tests/live.rs: a_live_column_opens_its_next_chunk_in_the_one_it_let_go_of, a_column_not_fed_live_gives_a_freed_chunk_back, a_chunk_a_snapshot_reads_is_not_kept, a_snapshot_of_a_live_column_does_not_hold_its_spare.
+origin/tests/live_memory.rs: sixty_four_live_channels_stay_within_their_windows_and_two_chunks.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-086
+
+[REQUIREMENT]
+UID: LLR-983
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/pyramid.rs
+TITLE: A pyramid that lost its front equals one built from what remains
+STATEMENT: >>>
+Pyramid::drop_front shall leave the pyramid that Pyramid::push makes of the leaves that remain, an empty pyramid when none remain.
+<<<
+VERIFIED_BY: >>>
+origin/src/pyramid.rs: dropping_the_front_equals_building_from_what_remains, dropping_more_leaves_than_there_are_leaves_none, dropping_the_front_of_an_empty_pyramid_does_nothing.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003

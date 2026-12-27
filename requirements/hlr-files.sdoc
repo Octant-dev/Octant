@@ -1,0 +1,297 @@
+[DOCUMENT]
+TITLE: High-level requirements: files
+UID: OCTANT-HLR-FILES
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: HLR-024
+STATUS: Active
+VERIFICATION: Test
+AREA: files
+TITLE: Ways to open a recording
+STATEMENT: >>>
+The app shall open a recording chosen in the Open dialog, a file dropped on the window, and the built-in sample recording; a CSV file or an Octant recording (.octrec).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-001
+- TYPE: Parent
+  VALUE: SYS-014
+
+[REQUIREMENT]
+UID: HLR-025
+STATUS: Active
+VERIFICATION: Test
+AREA: files
+SPEC: D16
+TITLE: Loading off the UI thread
+STATEMENT: The file loader shall read and parse each recording on a worker thread of its own.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-018
+
+[REQUIREMENT]
+UID: HLR-026
+STATUS: Active
+VERIFICATION: Test
+AREA: files
+TITLE: Load refusals
+STATEMENT: >>>
+If a file cannot be opened as a recording, then the file loader shall refuse it with a notice naming one reason.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-010
+
+[REQUIREMENT]
+UID: HLR-027
+STATUS: Active
+VERIFICATION: Test
+AREA: files
+SPEC: D8
+TITLE: Workspace format
+STATEMENT: The workspace file shall be a JSON document whose first field is format_version.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-011
+
+[REQUIREMENT]
+UID: HLR-028
+STATUS: Active
+VERIFICATION: Test
+AREA: files
+SPEC: D8
+TITLE: Workspace contents
+STATEMENT: >>>
+The workspace file shall hold the recordings by saved name and path, each channel's display, the views with their settings, the layout tree, the active view and the visible range.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-011
+
+[REQUIREMENT]
+UID: HLR-029
+STATUS: Active
+VERIFICATION: Test
+AREA: files
+TITLE: Saving
+STATEMENT: When the user saves, the app shall write the workspace file with the current state.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-011
+
+[REQUIREMENT]
+UID: HLR-030
+STATUS: Active
+VERIFICATION: Test
+AREA: files
+TITLE: Restoring
+STATEMENT: >>>
+When a workspace file opens, the app shall replace its open recordings and views with the ones the file names.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-012
+
+[REQUIREMENT]
+UID: HLR-031
+STATUS: Active
+VERIFICATION: Test
+AREA: files
+TITLE: Hostile workspaces refused
+STATEMENT: >>>
+If a workspace file breaks one of its documented limits, then the app shall refuse the file with a notice naming the limit.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-016
+- TYPE: Parent
+  VALUE: SYS-010
+
+[REQUIREMENT]
+UID: HLR-032
+STATUS: Active
+VERIFICATION: Inspection
+AREA: files
+TITLE: Durable save
+STATEMENT: >>>
+The app shall write a workspace file so that a save interrupted at any point leaves the previous file whole.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-011
+
+[REQUIREMENT]
+UID: HLR-033
+STATUS: Active
+VERIFICATION: Test
+AREA: files
+TITLE: Missing recordings kept
+STATEMENT: >>>
+If a recording a workspace names does not load, then the app shall keep that recording's channels in their plots as missing.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-012
+
+[REQUIREMENT]
+UID: HLR-069
+STATUS: Active
+VERIFICATION: Inspection
+AREA: files
+TITLE: Local files only
+STATEMENT: The app shall read recordings and workspaces only from the local file system.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-015
+
+[REQUIREMENT]
+UID: HLR-089
+STATUS: Active
+VERIFICATION: Test
+AREA: files
+TITLE: Live connections never block a frame
+STATEMENT: The app shall run each live connection on a thread of its own and never make a frame wait for one.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-090
+STATUS: Active
+VERIFICATION: Test
+AREA: files
+TITLE: A workspace has no live source
+STATEMENT: A workspace file shall not record a live source as a recording.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-093
+STATUS: Active
+VERIFICATION: Test
+AREA: files
+TITLE: Frames asked for only as needed
+STATEMENT: The app shall ask for frames while a live link is open only as often as the link needs.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-096
+STATUS: Active
+VERIFICATION: Test
+AREA: files
+TITLE: Any source can be exported to CSV exactly
+STATEMENT: >>>
+The app shall write any open source (a file, a live source or a recording), whole or over the visible range, to a CSV file that the importer reads back to the same channels, without blocking the interface.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-001
+
+[REQUIREMENT]
+UID: HLR-099
+STATUS: Active
+VERIFICATION: Test
+AREA: files
+TITLE: A device is kept in a device file
+STATEMENT: >>>
+The app shall read and write a device (how it is recognised, its serial settings, framing, decoder and channel names) as a TOML device file in the user's Octant folder, refusing a wrong file with the place of the error, and shall connect a UDP or serial source from a chosen file.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-100
+STATUS: Active
+VERIFICATION: Test
+AREA: files
+TITLE: A known device is recognised and connected by name
+STATEMENT: >>>
+The app shall recognise a serial port or UDP port that a device file matches, offer it by the device's name and connect it with the file's settings, and shall write a device file from a live source so that the device is recognised the next time.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-109
+STATUS: Active
+VERIFICATION: Test
+AREA: files
+TITLE: A source is a run with details kept in a run file
+STATEMENT: >>>
+The app shall treat each source as a run (the facts its recording holds, plus operator and notes the user sets) and keep what the user sets in a run file beside the data file, so that the data file is never rewritten and the details are back when the file is opened again.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-023
+
+[REQUIREMENT]
+UID: HLR-124
+STATUS: Active
+VERIFICATION: Test
+AREA: files
+SPEC: D16
+TITLE: A workspace opens without freezing the window
+STATEMENT: >>>
+The app shall read and parse a workspace file on a worker thread and keep the state it replaces live and usable until the result is applied. It shall write one on a worker thread too.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-012
+
+[REQUIREMENT]
+UID: HLR-125
+STATUS: Active
+VERIFICATION: Test
+AREA: files
+TITLE: Settings kept in a file that is never damaged by Octant
+STATEMENT: >>>
+The app shall keep the remembered values in settings.toml in the user's configuration folder, and shall not write a file it has not used whole.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-027
+
+[REQUIREMENT]
+UID: HLR-127
+STATUS: Active
+VERIFICATION: Demonstration
+AREA: files
+TITLE: Windows installer
+STATEMENT: >>>
+The Windows installer shall install Octant for the current user, make recordings and workspaces open in it, and take away on uninstall what it put there.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-028
+
+[REQUIREMENT]
+UID: HLR-128
+STATUS: Active
+VERIFICATION: Test
+AREA: files
+TITLE: Plot export as PNG and SVG
+STATEMENT: The app shall write the content of a plot to a PNG or an SVG file the user chooses.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-029
+
+[REQUIREMENT]
+UID: HLR-129
+STATUS: Active
+VERIFICATION: Test
+AREA: files
+TITLE: Scene file
+STATEMENT: Octant shall read from a scene file which value moves which part of a glTF model.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-030

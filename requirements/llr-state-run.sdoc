@@ -1,0 +1,251 @@
+[DOCUMENT]
+TITLE: Low-level requirements: state run
+UID: OCTANT-LLR-STATE-RUN
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-814
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/run_door.rs
+TITLE: Run details are kept
+STATEMENT: >>>
+When the intent SetRunDetails names a source that has a place for a run file, the state shall keep the operator and notes in the source's run, and in its run file only as LLR-815 and LLR-963 say.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/run_door/tests.rs: details_set_on_a_file_are_kept_and_its_run_file_is_queued, an_edit_that_changes_nothing_queues_nothing_and_leaves_no_run.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-109
+
+[REQUIREMENT]
+UID: LLR-815
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/run_door.rs
+TITLE: One run file save is queued
+STATEMENT: >>>
+When the state changes the run of a source that has a place for a run file, the state shall queue one save of its run file unless that file is kept as it is (LLR-963), replacing one already queued for the same file.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/run_door/tests.rs: details_set_on_a_file_are_kept_and_its_run_file_is_queued, a_burst_of_edits_queues_one_save_with_the_last.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-109
+
+[REQUIREMENT]
+UID: LLR-816
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/run_door.rs
+TITLE: A source with no run file is left as it is
+STATEMENT: >>>
+If the intent SetRunDetails names a source that is not there, the built-in sample, or a live source that is not recording, then the state shall change nothing.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/run_door/tests.rs: details_for_a_source_that_is_not_there_do_nothing, the_built_in_sample_has_no_run_file_to_keep_details_in, a_live_source_that_is_not_recording_is_left_as_it_is.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-109
+
+[REQUIREMENT]
+UID: LLR-817
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/run_door.rs
+TITLE: A run file that cannot be written leaves one warning
+STATEMENT: If the app cannot write a run file, then the state shall show one Warning notice with the reason.
+VERIFIED_BY: >>>
+app/src/state/app_state/run_door/tests.rs: a_failed_write_leaves_one_warning_and_the_edit.
+app/src/tests/runs.rs: a_run_file_that_cannot_be_written_warns_and_keeps_the_edit.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-109
+
+[REQUIREMENT]
+UID: LLR-818
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/run_door.rs
+TITLE: A run file that cannot be written keeps the edit
+STATEMENT: If the app cannot write a run file, then the state shall keep the edit in memory.
+VERIFIED_BY: app/src/state/app_state/run_door/tests.rs: a_failed_write_leaves_one_warning_and_the_edit.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-109
+
+[REQUIREMENT]
+UID: LLR-822
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/run_door.rs
+TITLE: An event edit changes the run
+STATEMENT: >>>
+When the intent AddEvent, RenameEvent, SetEventNote or DeleteEvent names an event that is valid, the state shall keep the change in the source's run.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/run_door/tests.rs: an_added_event_is_kept_and_its_run_file_is_queued, rename_note_and_delete_change_an_event_and_each_asks_for_a_save.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-110
+
+[REQUIREMENT]
+UID: LLR-823
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/run_door.rs
+TITLE: An event edit asks for a save
+STATEMENT: >>>
+When an event edit changes the run of a source that has a place for a run file, the state shall queue one save of its run file.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/run_door/tests.rs: rename_note_and_delete_change_an_event_and_each_asks_for_a_save, a_recorded_event_is_renamed_and_deleted_through_the_run_not_the_recording.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-110
+
+[REQUIREMENT]
+UID: LLR-824
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/run.rs
+TITLE: An event that breaks the rules is not added
+STATEMENT: >>>
+If an event breaks the rules of an event or repeats the id of another, then the state shall not add it.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/run_door/tests.rs: an_event_that_breaks_the_rules_or_repeats_an_id_is_not_added.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-110
+
+[REQUIREMENT]
+UID: LLR-825
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/run.rs
+TITLE: A run holds at most 10 000 events
+STATEMENT: If an event would be the 10 001st of a run, then the state shall refuse it with a Warning notice.
+VERIFIED_BY: >>>
+app/src/state/app_state/run_door/tests.rs: a_run_holds_at_most_ten_thousand_events_and_the_next_one_is_refused_with_a_warning.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-110
+
+[REQUIREMENT]
+UID: LLR-826
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/run.rs
+TITLE: An edit of an event that is not valid changes nothing
+STATEMENT: >>>
+If an event edit names an event that is not there, or gives a label that is blank or over 128 characters, then the state shall change nothing.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/run_door/tests.rs: an_edit_of_an_event_that_is_not_there_or_with_a_bad_label_changes_nothing.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-110
+
+[REQUIREMENT]
+UID: LLR-827
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/run_door.rs
+TITLE: A mark on a live source that is not recording is held
+STATEMENT: >>>
+When an event is added to a live source that is not recording, the state shall hold it in the session and queue no save.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/run_door/tests.rs: a_mark_on_a_live_source_that_is_not_recording_is_held_and_says_so.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-110
+
+[REQUIREMENT]
+UID: LLR-828
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/run_door.rs
+TITLE: A held mark says so
+STATEMENT: >>>
+When an event is added to a live source that is not recording, the state shall show an Info notice that marks are kept only while recording.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/run_door/tests.rs: a_mark_on_a_live_source_that_is_not_recording_is_held_and_says_so.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-110
+
+[REQUIREMENT]
+UID: LLR-850
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/run_door.rs
+TITLE: A batch is one change and one save
+STATEMENT: >>>
+When the intent AddEvents names a source that has a place for a run file, the state shall add the whole batch to its run and queue one save of its run file.
+<<<
+VERIFIED_BY: app/src/state/app_state/run_door/tests.rs: a_batch_of_events_is_one_change_and_one_save.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-111
+
+[REQUIREMENT]
+UID: LLR-851
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/run_door.rs
+TITLE: A batch past the limit adds none
+STATEMENT: >>>
+If a batch of events would take a run past 10 000 events, then the state shall add none of it and show a Warning notice.
+<<<
+VERIFIED_BY: app/src/state/app_state/run_door/tests.rs: a_batch_that_would_pass_the_limit_adds_none_and_says_so.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-111
+
+[REQUIREMENT]
+UID: LLR-852
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/run_door.rs
+TITLE: A batch on a live source is held and says so
+STATEMENT: >>>
+When a batch of events is added to a live source, the state shall hold it in the session and show an Info notice that it is not in the recording.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/run_door/tests.rs: a_batch_on_a_live_source_is_held_in_the_session_and_says_so.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-111
+
+[REQUIREMENT]
+UID: LLR-966
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/run.rs
+TITLE: Events a run file holds past the limit are left out and counted
+STATEMENT: >>>
+When the changes read from a run file hold more events than a run can, Run::take_changes shall take events up to 10 000 and leave out the rest, and return how many it left out.
+<<<
+VERIFIED_BY: app/src/state/run.rs: events_past_the_limit_are_left_out.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-109

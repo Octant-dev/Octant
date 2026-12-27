@@ -1,0 +1,575 @@
+# The demo flight in 3D: which value moves which part of stack.glb.
+#
+# The format is described in docs/SCENE-FORMAT.md. The model is built by
+# flight/model/make.sh. Its frame: nose +z, top +y, right side -x; the rocket's
+# station s, metres above its engines, is z = s - 60 on the whole model.
+
+octant-scene = 1
+name = "Dream Chaser launch"
+model = "stack.glb"
+
+# What two flights are plotted by, one against the other: a lane for each, and last
+# how far they are apart in the first.
+compare = [
+    "rocket/altitude",
+    "rocket/speed_inertial",
+    "rocket/main1_throttle",
+    "rocket/upper1_throttle",
+    "rocket/load",
+    "rocket/phase",
+]
+
+[devices]
+rocket = "Rocket computer"
+craft = "Dream Chaser computer"
+truth = "Simulator truth"
+
+# The rocket's place is that of its instruments, station 40. Its place on the Earth
+# is the simulator's: a satellite receiver is metres wrong, and the pad would tremble.
+[[vehicle]]
+attitude = ["rocket/att_w", "rocket/att_x", "rocket/att_y", "rocket/att_z"]
+rest = [0.7071068, 0, 0.7071068, 0] # nose up on the pad
+altitude = "truth/rocket_altitude or rocket/altitude"
+place = ["truth/rocket_latitude or rocket/latitude", "truth/rocket_longitude or rocket/longitude"]
+zero = [0, 0, -20]
+ground = 56 # 40 m of rocket on a pad 16 m high
+phase = "rocket/phase"
+
+# The spaceplane rides on the rocket, then is a vehicle of its own.
+[[vehicle]]
+part = "DreamChaser"
+when = "rocket/craft_separate"
+at = ["truth/craft_north", "truth/craft_east", "truth/craft_down"]
+attitude = ["craft/att_w", "craft/att_x", "craft/att_y", "craft/att_z"]
+altitude = "truth/craft_altitude or craft/altitude"
+place = ["truth/craft_latitude or craft/latitude", "truth/craft_longitude or craft/longitude"]
+phase = "craft/phase"
+
+# ---- places on the Earth; the pad's arms swing away as the engines come up
+
+[[site]]
+part = "Pad"
+place = [28.583, -80.583]
+height = 16
+
+[[site]]
+part = "Runway"
+place = [28.615, -80.694]
+heading = 330
+
+[[turn]]
+part = "Arm_1"
+by = "rocket/main1_throttle"
+axis = [0, 1, 0]
+scale = 0.8
+
+[[turn]]
+part = "Arm_2"
+by = "rocket/main1_throttle"
+axis = [0, 1, 0]
+scale = 0.8
+
+[[turn]]
+part = "Arm_3"
+by = "rocket/main1_throttle"
+axis = [0, 1, 0]
+scale = 0.8
+
+# ---- the camera goes with the mission: the stack, then the upper stage, then the spaceplane
+
+[[follow]]
+name = "Runway"
+part = "Runway"
+at = [40, 4, -930]
+distance = 160
+
+[[follow]]
+name = "Module"
+part = "ShootingStar"
+at = [0, 0, -2]
+distance = 26
+
+[[follow]]
+name = "Rocket"
+part = "Booster"
+at = [0, 0, 33]
+distance = 115
+
+[[follow]]
+name = "Engines"
+part = "Booster"
+at = [0, 0, 1]
+distance = 22
+when = "rocket/main1_throttle"
+
+[[follow]]
+name = "Launch"
+part = "Booster"
+at = [0, 0, 24]
+distance = 135
+when = "rocket/release"
+
+[[follow]]
+name = "Upper stage"
+part = "CentaurV"
+at = [0, 0, 10]
+distance = 60
+when = "rocket/stage_separate"
+
+[[follow]]
+name = "Dream Chaser"
+part = "DreamChaser"
+at = [0, 0, -2]
+distance = 24
+when = "rocket/craft_separate"
+
+# The simulator leaves out two waits in orbit; the picture says so.
+
+[veil]
+by = "truth/left_out"
+text = "{} hours in orbit left out"
+
+# ---- parts that leave, each on its own path from the simulator
+
+[[free]]
+part = "SRB_1"
+when = "truth/srb_separate"
+at = ["truth/srb1_north", "truth/srb1_east", "truth/srb1_down"]
+attitude = ["truth/srb1_att_w", "truth/srb1_att_x", "truth/srb1_att_y", "truth/srb1_att_z"]
+
+[[free]]
+part = "SRB_2"
+when = "truth/srb_separate"
+at = ["truth/srb2_north", "truth/srb2_east", "truth/srb2_down"]
+attitude = ["truth/srb2_att_w", "truth/srb2_att_x", "truth/srb2_att_y", "truth/srb2_att_z"]
+
+[[free]]
+part = "SRB_3"
+when = "truth/srb_separate"
+at = ["truth/srb3_north", "truth/srb3_east", "truth/srb3_down"]
+attitude = ["truth/srb3_att_w", "truth/srb3_att_x", "truth/srb3_att_y", "truth/srb3_att_z"]
+
+[[free]]
+part = "SRB_4"
+when = "truth/srb_separate"
+at = ["truth/srb4_north", "truth/srb4_east", "truth/srb4_down"]
+attitude = ["truth/srb4_att_w", "truth/srb4_att_x", "truth/srb4_att_y", "truth/srb4_att_z"]
+
+[[free]]
+part = "Fairing_A"
+when = "truth/fairing_separate"
+at = ["truth/fairing_a_north", "truth/fairing_a_east", "truth/fairing_a_down"]
+attitude = ["truth/fairing_a_att_w", "truth/fairing_a_att_x", "truth/fairing_a_att_y", "truth/fairing_a_att_z"]
+
+[[free]]
+part = "Fairing_B"
+when = "truth/fairing_separate"
+at = ["truth/fairing_b_north", "truth/fairing_b_east", "truth/fairing_b_down"]
+attitude = ["truth/fairing_b_att_w", "truth/fairing_b_att_x", "truth/fairing_b_att_y", "truth/fairing_b_att_z"]
+
+[[free]]
+part = "Booster"
+when = "truth/stage_separate"
+at = ["truth/core_north", "truth/core_east", "truth/core_down"]
+attitude = ["truth/core_att_w", "truth/core_att_x", "truth/core_att_y", "truth/core_att_z"]
+
+# The module leaves the spaceplane, not the rocket.
+[[free]]
+part = "ShootingStar"
+of = "DreamChaser"
+when = "truth/module_separate"
+at = ["truth/module_north", "truth/module_east", "truth/module_down"]
+attitude = ["truth/module_att_w", "truth/module_att_x", "truth/module_att_y", "truth/module_att_z"]
+
+# What glows on the way home: the temperature is the one measured in the nose.
+[heat]
+part = "Body"
+at = [0, -0.1, 4.6]
+temperature = "craft/nose_temp"
+attack = "craft/attack"
+reach = 11
+
+# ---- engines: fire follows the measured chamber pressure, the bells their tilt
+
+[[turn]]
+part = "Main_1"
+by = "rocket/main1_pitch"
+
+[[turn]]
+part = "Main_1"
+axis = [0, -1, 0]
+by = "rocket/main1_yaw"
+
+[[fire]]
+part = "Main_1"
+at = [0, 0, -1.5]
+radius = 0.95
+fuel = "methane"
+power = "rocket/main1_pc"
+full = 134
+
+[[turn]]
+part = "Main_2"
+by = "rocket/main2_pitch"
+
+[[turn]]
+part = "Main_2"
+axis = [0, -1, 0]
+by = "rocket/main2_yaw"
+
+[[fire]]
+part = "Main_2"
+at = [0, 0, -1.5]
+radius = 0.95
+fuel = "methane"
+power = "rocket/main2_pc"
+full = 134
+
+[[turn]]
+part = "Upper_1"
+by = "rocket/upper1_pitch"
+
+[[turn]]
+part = "Upper_1"
+axis = [0, -1, 0]
+by = "rocket/upper1_yaw"
+
+[[fire]]
+part = "Upper_1"
+at = [0, 0, -2]
+radius = 0.92
+fuel = "hydrogen"
+power = "rocket/upper1_pc"
+full = 44
+
+[[turn]]
+part = "Upper_2"
+by = "rocket/upper2_pitch"
+
+[[turn]]
+part = "Upper_2"
+axis = [0, -1, 0]
+by = "rocket/upper2_yaw"
+
+[[fire]]
+part = "Upper_2"
+at = [0, 0, -2]
+radius = 0.92
+fuel = "hydrogen"
+power = "rocket/upper2_pc"
+full = 44
+
+[[fire]]
+part = "SRB_1"
+at = [3.217, 1.500, 0]
+radius = 0.71
+fuel = "solid"
+power = "rocket/srb1_pc"
+full = 90
+
+[[fire]]
+part = "SRB_2"
+at = [-3.217, 1.500, 0]
+radius = 0.71
+fuel = "solid"
+power = "rocket/srb2_pc"
+full = 90
+
+[[fire]]
+part = "SRB_3"
+at = [-3.217, -1.500, 0]
+radius = 0.71
+fuel = "solid"
+power = "rocket/srb3_pc"
+full = 90
+
+[[fire]]
+part = "SRB_4"
+at = [3.217, -1.500, 0]
+radius = 0.71
+fuel = "solid"
+power = "rocket/srb4_pc"
+full = 90
+
+# The module's two small engines, for the way home.
+
+[[fire]]
+part = "ShootingStar"
+at = [1.1, 0, -4.55]
+radius = 0.18
+power = "craft/cmd_burn"
+full = 1
+
+[[fire]]
+part = "ShootingStar"
+at = [-1.1, 0, -4.55]
+radius = 0.18
+power = "craft/cmd_burn"
+full = 1
+
+# ---- the spaceplane: every surface at its measured angle
+
+[[turn]]
+part = "Elevon_L"
+by = "craft/elevon_l_meas"
+
+[[turn]]
+part = "BodyFlap_Upper_L"
+by = "craft/flap_upper_l_meas"
+
+[[turn]]
+part = "BodyFlap_Lower_L"
+by = "craft/flap_lower_l_meas"
+
+[[turn]]
+part = "WingFold_L"
+by = "craft/wing_l"
+offset = -70 # the model has them folded
+
+[[turn]]
+part = "SolarArray_L"
+by = "craft/array_l"
+
+[[turn]]
+part = "Elevon_R"
+by = "craft/elevon_r_meas"
+
+[[turn]]
+part = "BodyFlap_Upper_R"
+by = "craft/flap_upper_r_meas"
+
+[[turn]]
+part = "BodyFlap_Lower_R"
+by = "craft/flap_lower_r_meas"
+
+[[turn]]
+part = "WingFold_R"
+by = "craft/wing_r"
+offset = -70 # the model has them folded
+
+[[turn]]
+part = "SolarArray_R"
+by = "craft/array_r"
+
+[[turn]]
+part = "Rudder"
+by = "craft/rudder_meas"
+
+# The gear legs turn 125 degrees; the doors and the skid go with them.
+
+[[turn]]
+part = "MainGear_L"
+by = "craft/gear"
+
+[[turn]]
+part = "MainGearDoor_L"
+by = "craft/gear"
+scale = 0.72
+
+[[turn]]
+part = "NoseGearDoor_L"
+by = "craft/gear"
+scale = 0.76
+
+[[turn]]
+part = "MainGear_R"
+by = "craft/gear"
+
+[[turn]]
+part = "MainGearDoor_R"
+by = "craft/gear"
+scale = 0.72
+
+[[turn]]
+part = "NoseGearDoor_R"
+by = "craft/gear"
+scale = 0.76
+
+[[turn]]
+part = "NoseSkid"
+by = "craft/gear"
+scale = 0.72
+
+# ---- the 26 thrusters, where they are on the hull
+
+[[jet]]
+part = "Body"
+at = [0.1421, 0.6297, 3.9607]
+direction = [0.0674, 0.9838, 0.1658]
+length = 1.6
+on = "craft/rcs_01"
+
+[[jet]]
+part = "Body"
+at = [0, 0.6354, 3.9607]
+direction = [0.0182, 0.9855, 0.1684]
+length = 1.6
+on = "craft/rcs_02"
+
+[[jet]]
+part = "Body"
+at = [-0.1421, 0.6297, 3.9607]
+direction = [-0.0674, 0.9838, 0.1658]
+length = 1.6
+on = "craft/rcs_03"
+
+[[jet]]
+part = "Body"
+at = [0.1421, 0.6804, 3.4484]
+direction = [0.0778, 0.9964, 0.0336]
+length = 1.6
+on = "craft/rcs_04"
+
+[[jet]]
+part = "Body"
+at = [0, 0.6872, 3.4484]
+direction = [0.0138, 0.9991, 0.0392]
+length = 1.6
+on = "craft/rcs_05"
+
+[[jet]]
+part = "Body"
+at = [-0.1421, 0.6805, 3.4484]
+direction = [-0.0778, 0.9964, 0.0336]
+length = 1.6
+on = "craft/rcs_06"
+
+[[jet]]
+part = "Body"
+at = [-0.6799, 0.3873, 3.612]
+direction = [-0.7716, 0.6213, 0.1367]
+length = 1.6
+on = "craft/rcs_07"
+
+[[jet]]
+part = "Body"
+at = [-0.8277, 0.172, 3.612]
+direction = [-0.8678, 0.4818, 0.1219]
+length = 1.6
+on = "craft/rcs_08"
+
+[[jet]]
+part = "Body"
+at = [-0.7079, 0.3873, 3.4398]
+direction = [-0.8075, 0.5826, 0.0927]
+length = 1.6
+on = "craft/rcs_09"
+
+[[jet]]
+part = "Body"
+at = [-0.85, 0.172, 3.4398]
+direction = [-0.8666, 0.4928, 0.0783]
+length = 1.6
+on = "craft/rcs_10"
+
+[[jet]]
+part = "Body"
+at = [0.6797, 0.3873, 3.612]
+direction = [0.7716, 0.6213, 0.1367]
+length = 1.6
+on = "craft/rcs_11"
+
+[[jet]]
+part = "Body"
+at = [0.8277, 0.172, 3.612]
+direction = [0.8678, 0.4818, 0.1219]
+length = 1.6
+on = "craft/rcs_12"
+
+[[jet]]
+part = "Body"
+at = [0.7079, 0.3873, 3.4398]
+direction = [0.8075, 0.5826, 0.0927]
+length = 1.6
+on = "craft/rcs_13"
+
+[[jet]]
+part = "Body"
+at = [0.85, 0.172, 3.4398]
+direction = [0.8666, 0.4928, 0.0783]
+length = 1.6
+on = "craft/rcs_14"
+
+[[jet]]
+part = "Body"
+at = [-1.8641, 0.2977, -3.5302]
+direction = [-0.2236, 0.9526, 0.2064]
+length = 1.6
+on = "craft/rcs_15"
+
+[[jet]]
+part = "Body"
+at = [-1.8641, 0.3407, -3.7153]
+direction = [-0.2242, 0.948, 0.2259]
+length = 1.6
+on = "craft/rcs_16"
+
+[[jet]]
+part = "Body"
+at = [-2.0846, -0.1078, -3.5302]
+direction = [-0.9998, 0, 0.0181]
+length = 1.6
+on = "craft/rcs_17"
+
+[[jet]]
+part = "Body"
+at = [-2.0841, -0.3962, -3.5302]
+direction = [-0.9986, -0.0509, 0.0153]
+length = 1.6
+on = "craft/rcs_18"
+
+[[jet]]
+part = "Body"
+at = [-2.0875, -0.1078, -3.7153]
+direction = [-0.9999, 0, 0.0134]
+length = 1.6
+on = "craft/rcs_19"
+
+[[jet]]
+part = "Body"
+at = [-2.0864, -0.3962, -3.7153]
+direction = [-0.9989, -0.0452, 0.0113]
+length = 1.6
+on = "craft/rcs_20"
+
+[[jet]]
+part = "Body"
+at = [1.8641, 0.2977, -3.5302]
+direction = [0.2236, 0.9526, 0.2064]
+length = 1.6
+on = "craft/rcs_21"
+
+[[jet]]
+part = "Body"
+at = [1.8641, 0.3407, -3.7153]
+direction = [0.2242, 0.948, 0.2259]
+length = 1.6
+on = "craft/rcs_22"
+
+[[jet]]
+part = "Body"
+at = [2.0846, -0.1078, -3.5302]
+direction = [0.9998, 0, 0.0181]
+length = 1.6
+on = "craft/rcs_23"
+
+[[jet]]
+part = "Body"
+at = [2.0841, -0.3962, -3.5302]
+direction = [0.9986, -0.0509, 0.0153]
+length = 1.6
+on = "craft/rcs_24"
+
+[[jet]]
+part = "Body"
+at = [2.0875, -0.1078, -3.7153]
+direction = [0.9999, 0, 0.0134]
+length = 1.6
+on = "craft/rcs_25"
+
+[[jet]]
+part = "Body"
+at = [2.0864, -0.3962, -3.7153]
+direction = [0.9989, -0.0452, 0.0113]
+length = 1.6
+on = "craft/rcs_26"

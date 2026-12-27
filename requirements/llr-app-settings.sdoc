@@ -1,0 +1,269 @@
+[DOCUMENT]
+TITLE: Low-level requirements: app settings
+UID: OCTANT-LLR-APP-SETTINGS
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-1000
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/settings/place.rs
+TITLE: Where the settings file is
+STATEMENT: >>>
+The app shall keep its settings in settings.toml in %APPDATA%\Octant on Windows, in $XDG_CONFIG_HOME/octant or else ~/.config/octant on Linux, and in ~/Library/Application Support/Octant on macOS, found from the environment.
+<<<
+VERIFIED_BY: app/src/settings/place.rs: the_folder_is_found_from_the_environment_on_each_platform.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-125
+
+[REQUIREMENT]
+UID: LLR-1001
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/settings/store.rs
+TITLE: No file means the defaults
+STATEMENT: >>>
+While there is no settings file, the app shall use the dark theme, the welcome picture Strands, a live memory budget of 1 GiB, a maximized window and the system's folders, and shall write no file until a remembered value changes.
+<<<
+VERIFIED_BY: app/src/settings/store/tests.rs: no_file_gives_the_defaults_and_writes_nothing_until_a_change.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-125
+
+[REQUIREMENT]
+UID: LLR-1002
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/settings.rs
+TITLE: What the file holds
+STATEMENT: >>>
+The settings file shall hold format_version, theme (dark or light), welcome_picture (strands, turn, burn, liftoff or ascent), live_memory_mib, a window table (x, y, width, height, maximized) and a folders table (open, workspace, export, terminal), each key but format_version optional, and the app shall read back what it wrote.
+<<<
+VERIFIED_BY: >>>
+app/src/settings/store/tests.rs: every_field_round_trips_through_the_file, a_rectangle_needs_all_four_numbers_and_whole_numbers_read_as_numbers.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-125
+
+[REQUIREMENT]
+UID: LLR-1003
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/settings/store.rs
+TITLE: Written whole or not at all
+STATEMENT: >>>
+The app shall write the settings file through a temporary file and a rename, and if the write fails, then it shall leave the old file as it was and try the changed keys again at the next write.
+<<<
+VERIFIED_BY: app/src/settings/store/tests.rs: a_write_that_fails_leaves_the_old_file_and_is_tried_again.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-125
+
+[REQUIREMENT]
+UID: LLR-1004
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/settings/write.rs
+TITLE: A write changes only the keys this window changed
+STATEMENT: >>>
+Before each write, the app shall read the settings file again and replace only the keys whose value this window changed since it last read or wrote them, so that a second window's change to another key stays.
+<<<
+VERIFIED_BY: >>>
+app/src/settings/store/tests.rs: two_windows_each_change_a_key_and_the_file_ends_with_both, a_folder_that_is_unset_goes_from_the_file.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-125
+
+[REQUIREMENT]
+UID: LLR-1005
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/settings/read.rs
+TITLE: A file with unknown keys or a newer version is kept
+STATEMENT: >>>
+If the settings file holds a key this Octant does not know or a format_version above 1, then the app shall use the keys it knows, never write the file in that session, and show one Info notice that says the file is kept and the session's changes are not remembered.
+<<<
+VERIFIED_BY: >>>
+app/src/settings/store/tests.rs: unknown_keys_are_used_never_written_and_said_once, a_newer_version_is_used_never_written_and_said_once, a_file_that_turns_newer_or_unknown_meanwhile_is_not_written.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-125
+
+[REQUIREMENT]
+UID: LLR-1006
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/settings/read.rs
+TITLE: A damaged file is set aside
+STATEMENT: >>>
+If the settings file does not parse, is over 1 MiB, or a known key has the wrong type or a name it may not have, then the app shall rename it to settings.toml.bad, replacing an older one, use the defaults and show a Warning notice that names the .bad file.
+<<<
+VERIFIED_BY: >>>
+app/src/settings/store/tests.rs: a_damaged_file_becomes_bad_and_the_defaults_are_used, a_damaged_file_replaces_an_older_bad_one, a_file_over_a_mebibyte_is_damaged_unread, a_file_that_turns_damaged_meanwhile_is_set_aside_and_not_written. app/src/tests/settings.rs: a_damaged_file_gives_the_defaults_and_a_warning_that_names_the_bad_file.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-125
+
+[REQUIREMENT]
+UID: LLR-1007
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/settings/read.rs
+TITLE: A number out of range is clamped, not damaged
+STATEMENT: >>>
+If a number in the settings file is outside its range (live_memory_mib from 256 to the ceiling, a window size from the smallest window to 16 384 points), then the app shall use the nearest limit, show one Info notice that names each such value, and use the file as usual.
+<<<
+VERIFIED_BY: app/src/settings/store/tests.rs: a_number_out_of_range_is_clamped_and_noted_and_the_file_is_used.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-125
+
+[REQUIREMENT]
+UID: LLR-1008
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/app/remember.rs
+TITLE: The theme is remembered
+STATEMENT: >>>
+The app shall start in the theme the settings file holds, from its first frame, and shall write the theme to the file when it changes.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/settings.rs: the_theme_in_the_file_is_the_one_the_app_starts_in_and_a_change_is_written.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-125
+
+[REQUIREMENT]
+UID: LLR-1009
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/app/remember.rs
+TITLE: The window is remembered
+STATEMENT: >>>
+The app shall open its window at the rectangle the settings file holds, maximized when the file says so and by default, and shall write the window's last normal rectangle and whether it was maximized once, when the app closes.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/settings.rs: a_saved_rectangle_is_the_window_that_opens_and_off_every_screen_means_maximized, the_window_is_written_once_when_the_app_closes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-125
+
+[REQUIREMENT]
+UID: LLR-1010
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/app/placement.rs
+TITLE: A window restored off every screen is moved onto the screen and its rectangle is not kept
+STATEMENT: >>>
+If, on the first frame in which the window is normal (not maximized, minimized or full-screen), however the session began, the window is at the rectangle the settings file held (its position within 8 points of it) and fewer than 100 by 100 points of it are on the monitor, then the app shall move it to the origin of the main screen, maximize it unless it was maximized earlier in the session, and not remember that rectangle: the settings file shall hold no rectangle for it. Any other first normal frame, including a window the user moved to another monitor while it was maximized and then un-maximized, and any window when no rectangle was remembered, is left where it is. Once a normal frame has been judged the app shall not judge the window again in that session. The monitor is taken as starting at the origin of the main screen, because the window system gives its size only: a window left un-maximized on a second monitor opens, at the next launch, maximized on the main one.
+<<<
+VERIFIED_BY: >>>
+app/src/settings.rs: a_window_is_on_the_monitor_when_a_hundred_points_of_it_are. app/src/tests/settings.rs: a_saved_rectangle_is_the_window_that_opens_and_off_every_screen_means_maximized, a_window_is_judged_on_the_first_normal_frame_and_not_after_it_is_on_the_monitor, a_rescued_window_leaves_no_off_screen_rectangle_in_the_file, a_window_maximized_at_the_start_is_judged_when_it_first_is_normal, a_window_the_user_moved_to_another_monitor_is_left_there.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-125
+
+[REQUIREMENT]
+UID: LLR-1011
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/files/dialogs.rs
+TITLE: Each dialog remembers its folder
+STATEMENT: >>>
+The app shall start each Open, workspace Save, CSV export, terminal Save and picture export dialog in the folder of the path that kind of dialog last returned, and shall remember that folder in the settings file.
+<<<
+VERIFIED_BY: app/src/tests/settings.rs: a_dialogs_folder_is_remembered_and_the_next_dialog_starts_there.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-125
+
+[REQUIREMENT]
+UID: LLR-1012
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/app/remember.rs
+TITLE: Tests never touch the user's settings
+STATEMENT: >>>
+The app shall read and write a settings file only when it is given its path, and every test's window shall be built without one.
+<<<
+VERIFIED_BY: app/src/tests/settings.rs: no_harness_reads_or_writes_the_users_settings.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-125
+
+[REQUIREMENT]
+UID: LLR-1019
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/settings/memory.rs
+TITLE: The ceiling of the live budget
+STATEMENT: >>>
+The ceiling of the live budget shall be 75 % of MemTotal of /proc/meminfo, and at least 256 MiB, on Linux, and 4 GiB where the memory is not read (Windows and macOS).
+<<<
+VERIFIED_BY: app/src/settings/memory.rs: the_ceiling_is_three_quarters_of_the_memory_or_four_gibibytes.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-125
+
+[REQUIREMENT]
+UID: LLR-1020
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/app/remember.rs
+TITLE: The live budget is remembered
+STATEMENT: >>>
+The app shall start with the live memory budget the settings file holds and shall write it to the file when the user chooses another.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/settings.rs: the_live_memory_in_the_file_is_the_budget_the_app_starts_with_and_a_change_is_written.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-125
+
+[REQUIREMENT]
+UID: LLR-1039
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/recent.rs
+TITLE: Files opened last are kept
+STATEMENT: >>>
+The app shall keep in recent of settings.toml the paths of the last five recordings and workspaces that opened or were saved, the newest first and each once, leaving out the built-in sample and the recordings a workspace opens.
+<<<
+VERIFIED_BY: >>>
+app/src/state/recent.rs: the_newest_is_first_each_file_is_there_once_and_the_oldest_goes, a_resolved_windows_path_is_kept_as_a_person_writes_it, a_list_read_from_a_file_is_bounded_and_has_no_doubles.
+app/src/state/app_state/load_door/tests.rs: only_files_opened_by_themselves_are_recent.
+app/src/settings/store/tests.rs: every_field_round_trips_through_the_file.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-125
+
+[REQUIREMENT]
+UID: LLR-1049
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/app/remember.rs
+TITLE: The welcome picture is remembered
+STATEMENT: >>>
+The app shall start with the welcome picture the settings file holds and shall write it to the file when the user chooses another.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/settings.rs: the_welcome_picture_is_chosen_in_settings_remembered_and_fire_is_for_the_dark.
+app/src/settings/store/tests.rs: every_field_round_trips_through_the_file.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-125

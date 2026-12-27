@@ -1,0 +1,84 @@
+# Quality gates for every push and pull request to the long-lived branches.
+#
+# windows: every gate, including pixel snapshots (baselines are rendered on
+#          Windows; GPU rasterization differs slightly between platforms).
+# linux:   build, lints and all non-snapshot tests, to keep the code portable.
+
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  windows:
+    name: Windows (all gates)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      # rustup reads rust-toolchain.toml and installs the pinned toolchain.
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Lint
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      # The pixel snapshots run apart, one at a time, on an idle machine: the
+      # runner draws without a GPU, and the test renderer gives up on a picture
+      # after 10 seconds, which the other tests beside it can use up.
+      # One at a time: this computer has no graphics card, and the 3D tests drawn
+      # by the processor side by side run it out of memory.
+      - name: Test (without pixel snapshots)
+        run: cargo test --workspace -- --skip tests::snapshots --test-threads=1
+      - name: Pixel snapshots
+        run: cargo test -p octant --lib tests::snapshots -- --test-threads=1
+      - name: Documentation
+        run: cargo docs
+        env:
+          RUSTDOCFLAGS: -D warnings --html-in-header docs/rustdoc/mermaid.html --html-in-header docs/rustdoc/navigation.html
+      - name: Upload snapshot diffs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snapshot-diffs
+          path: |
+            app/tests/snapshots/*.diff.png
+            app/tests/snapshots/*.new.png
+          if-no-files-found: ignore
+
+  linux:
+    name: Linux (build, lint, logic tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: System libraries for eframe
+        run: >
+          sudo apt-get update && sudo apt-get install -y
+          libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
+          libxkbcommon-dev libssl-dev
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - name: Lint
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Test (without pixel snapshots)
+        run: cargo test --workspace -- --skip tests::snapshots
+      # The workspace build enables the core's `serde` feature, and so does a
+      # test build of the core (its self dev-dependency). `cargo check --lib`
+      # builds the library alone, without it, as decision D1 requires; the
+      # tests then run on the core.
+      - name: Check the core without optional features, then test it
+        run: |
+          cargo check -p octant-origin --lib
+          cargo test -p octant-origin

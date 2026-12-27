@@ -1,0 +1,490 @@
+[DOCUMENT]
+TITLE: Low-level requirements: files workspace
+UID: OCTANT-LLR-FILES-WORKSPACE
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-109
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/check.rs
+TITLE: Version checked
+STATEMENT: >>>
+WorkspaceDocument::from_json shall refuse a file whose format_version is missing, zero or newer than 1.
+<<<
+VERIFIED_BY: >>>
+app/src/workspace_file/tests/refusals.rs: a_newer_version_is_refused, a_missing_or_zero_version_is_not_a_workspace; app/src/workspace_file/tests.rs: the_golden_file_pins_version_one.
+app/src/tests/workspace.rs: a_newer_workspace_is_refused_and_the_state_is_untouched.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-027
+- TYPE: Parent
+  VALUE: HLR-031
+
+[REQUIREMENT]
+UID: LLR-110
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/read.rs
+TITLE: Unknown fields ignored
+STATEMENT: WorkspaceDocument::from_json shall ignore fields it does not know.
+VERIFIED_BY: app/src/workspace_file/tests.rs: unknown_fields_are_ignored.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-030
+
+[REQUIREMENT]
+UID: LLR-111
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file.rs
+TITLE: Round trip
+STATEMENT: >>>
+A document captured from the state, written with to_json and read with from_json, shall equal the captured document.
+<<<
+VERIFIED_BY: >>>
+app/src/workspace_file/tests.rs: a_captured_document_round_trips_through_json.
+app/src/tests/workspace.rs: a_saved_workspace_reopens_as_it_was; app/src/workspace_file/tests/layouts.rs: a_nested_layout_round_trips; app/src/workspace_file/tests/plots.rs: an_overlay_with_a_manual_range_round_trips, a_manual_range_round_trips_and_no_range_writes_no_key, hidden_channels_round_trip_and_none_writes_no_key; app/src/workspace_file/tests.rs: a_thick_channel_round_trips_and_a_normal_one_writes_no_width.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-028
+
+[REQUIREMENT]
+UID: LLR-112
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/saved.rs
+TITLE: Defaults not written
+STATEMENT: WorkspaceDocument::to_json shall leave out each optional field whose value is its default.
+VERIFIED_BY: >>>
+app/src/workspace_file/tests/plots.rs: colors_legend_and_hover_round_trip_and_defaults_write_nothing, steps_and_highlights_round_trip_and_defaults_write_nothing, show_samples_round_trips_and_off_writes_no_key.
+app/src/workspace_file/capture/tests.rs: nothing_open_captures_no_visible_range; app/src/workspace_file/tests/plots.rs: a_manual_range_round_trips_and_no_range_writes_no_key, hidden_channels_round_trip_and_none_writes_no_key; app/src/workspace_file/tests.rs: a_thick_channel_round_trips_and_a_normal_one_writes_no_width.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-028
+
+[REQUIREMENT]
+UID: LLR-113
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/check.rs
+TITLE: Count limits
+STATEMENT: >>>
+WorkspaceDocument::from_json shall refuse, naming the limit, a file with more than 256 views, 4 096 channels in a view, 256 recordings or 1 000 000 channel entries.
+<<<
+VERIFIED_BY: >>>
+app/src/workspace_file/tests/refusals.rs: each_other_count_cap_refuses_one_over_naming_it_and_accepts_the_cap, the_channel_entry_cap_refuses_one_over_and_accepts_the_cap (ignored).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-031
+
+[REQUIREMENT]
+UID: LLR-114
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/check.rs
+TITLE: Duplicates refused
+STATEMENT: >>>
+WorkspaceDocument::from_json shall refuse a file in which two of the views it reads share an id, or that names one source name or one channel more than once.
+<<<
+VERIFIED_BY: >>>
+app/src/workspace_file/tests/refusals.rs: a_view_id_used_twice_is_refused, a_source_name_used_twice_is_refused, a_channel_listed_twice_is_refused.
+app/src/tests/workspace.rs: a_workspace_with_duplicate_view_ids_is_refused_and_the_state_is_untouched; app/src/workspace_file/tests.rs: a_duplicate_id_on_a_skipped_view_is_accepted.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-031
+
+[REQUIREMENT]
+UID: LLR-115
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/check.rs
+TITLE: Bounded values
+STATEMENT: WorkspaceDocument::from_json shall refuse a view id over 1 000 000 and a trace index over 65 535.
+VERIFIED_BY: >>>
+app/src/workspace_file/tests/refusals.rs: a_view_id_beyond_the_bound_is_refused_naming_the_view, a_trace_out_of_range_is_refused.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-031
+
+[REQUIREMENT]
+UID: LLR-116
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/check.rs
+TITLE: Bad settings refused by name
+STATEMENT: >>>
+WorkspaceDocument::from_json shall refuse, naming the channel or plot, an unknown line width, a bad value range, a color that is not #rrggbb, a backwards own range and a highlight beyond its limits.
+<<<
+VERIFIED_BY: >>>
+app/src/workspace_file/tests/refusals.rs: an_unknown_width_is_refused_naming_the_channel, a_color_that_is_not_hex_is_refused; app/src/workspace_file/tests/plots.rs: a_bad_range_is_refused_naming_the_channel, an_own_range_that_runs_backwards_is_refused_naming_the_plot, a_hostile_highlight_is_refused_naming_the_plot.
+app/src/workspace_file/tests/refusals.rs: a_bad_channel_id_is_refused_with_the_id; app/src/workspace_file/tests/plots.rs: a_bad_stacking_or_plot_range_is_refused_naming_the_plot.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-031
+
+[REQUIREMENT]
+UID: LLR-117
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/check.rs
+TITLE: Settings of absent channels dropped
+STATEMENT: >>>
+WorkspaceDocument::from_json shall drop a plot's value range, hidden flag and highlight for a channel the plot does not show.
+<<<
+VERIFIED_BY: >>>
+app/src/workspace_file/tests/plots.rs: a_range_for_a_channel_the_plot_does_not_show_is_dropped, a_hidden_channel_the_plot_does_not_show_is_dropped, a_highlight_for_a_channel_the_plot_does_not_show_is_dropped.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-030
+
+[REQUIREMENT]
+UID: LLR-118
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/read.rs
+TITLE: Unknown view kinds skipped
+STATEMENT: >>>
+WorkspaceDocument::from_json shall skip a view of an unknown kind and give one empty plot to a file whose views were all skipped.
+<<<
+VERIFIED_BY: >>>
+app/src/workspace_file/tests.rs: a_view_of_an_unknown_kind_is_skipped_and_the_rest_load, a_file_whose_views_were_all_skipped_gets_one_empty_plot.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-030
+
+[REQUIREMENT]
+UID: LLR-119
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/read.rs
+TITLE: Layout fallback
+STATEMENT: >>>
+If a file's layout is missing or does not fit its views, then WorkspaceDocument::from_json shall use the default arrangement, with a notice only when a layout was present.
+<<<
+VERIFIED_BY: >>>
+app/src/workspace_file/tests/layouts.rs: the_file_from_before_layouts_is_arranged_without_a_notice, a_layout_that_does_not_fit_gives_the_default_and_a_flag.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-030
+
+[REQUIREMENT]
+UID: LLR-120
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/read.rs
+TITLE: Old plots read as lanes
+STATEMENT: WorkspaceDocument::from_json shall read a plot without a stacking field as lanes.
+VERIFIED_BY: >>>
+app/src/workspace_file/tests/plots.rs: a_file_without_stacking_reads_as_lanes_and_a_new_one_as_overlay.
+app/src/tests/overlay.rs: a_workspace_from_before_overlays_still_draws_lanes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-030
+
+[REQUIREMENT]
+UID: LLR-121
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/read.rs
+TITLE: Old plots linked
+STATEMENT: WorkspaceDocument::from_json shall read a plot without a time field as linked.
+VERIFIED_BY: app/src/workspace_file/tests/plots.rs: a_plots_own_time_round_trips_and_an_old_file_is_linked.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-030
+
+[REQUIREMENT]
+UID: LLR-122
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/capture.rs
+TITLE: Relative paths
+STATEMENT: >>>
+WorkspaceDocument::capture shall write a recording's path, and that of a 3D view's scene file, relative to the workspace folder only when the file is in that folder or beside it, both resolved first, so that a link or a short name in a path does not hide it. A scene file found there when the workspace is read shall be used in place of the one it was saved with.
+<<<
+VERIFIED_BY: >>>
+app/src/workspace_file/capture/tests.rs: paths_are_relative_below_or_beside_the_workspace_folder_and_never_elsewhere, a_scene_file_reached_by_another_way_is_still_beside_the_workspace.
+app/src/tests/workspace.rs: relative_paths_find_the_recordings_after_a_move, a_moved_workspace_finds_its_3d_scene.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-028
+
+[REQUIREMENT]
+UID: LLR-291
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/read.rs
+TITLE: Broken known view fails the file
+STATEMENT: If a view of a known kind does not read, then WorkspaceDocument::from_json shall refuse the file.
+VERIFIED_BY: app/src/workspace_file/tests/refusals.rs: a_broken_view_of_a_known_kind_fails_the_file.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-031
+
+[REQUIREMENT]
+UID: LLR-292
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/read.rs
+TITLE: Skipped views leave the layout
+STATEMENT: >>>
+WorkspaceDocument::from_json shall remove from the layout each view it skipped, collapsing the groups this empties, without the layout-reset notice.
+<<<
+VERIFIED_BY: app/src/workspace_file/tests/layouts.rs: a_layout_naming_a_skipped_view_collapses_without_a_flag.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-030
+
+[REQUIREMENT]
+UID: LLR-293
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/capture.rs
+TITLE: Portable saved paths
+STATEMENT: >>>
+WorkspaceDocument::capture shall write each recording's path with forward slashes and without the extended-length prefix, and the built-in sample's reserved path unchanged.
+<<<
+VERIFIED_BY: >>>
+app/src/workspace_file/capture/tests.rs: the_sample_and_far_files_have_no_relative_path_and_no_backslash_appears.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-028
+
+[REQUIREMENT]
+UID: LLR-319
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/check.rs
+TITLE: Caps written grouped
+STATEMENT: >>>
+WorkspaceDocument::from_json shall write the cap it names in a refusal with its digits grouped as numbers::count writes them.
+<<<
+VERIFIED_BY: >>>
+app/src/workspace_file/tests/refusals.rs: each_other_count_cap_refuses_one_over_naming_it_and_accepts_the_cap, the_channel_entry_cap_refuses_one_over_and_accepts_the_cap (ignored).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-031
+
+[REQUIREMENT]
+UID: LLR-344
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/read.rs
+TITLE: Readouts saved in the workspace
+STATEMENT: >>>
+The workspace file shall save a readouts view as a view of kind `readouts` with its channel list, under the same format version, and hold a channel listed twice once.
+<<<
+VERIFIED_BY: >>>
+app/src/workspace_file/tests.rs: a_readouts_view_round_trips_with_its_channels_and_a_repeat_is_held_once.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-028
+
+[REQUIREMENT]
+UID: LLR-345
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/read.rs
+TITLE: Older workspaces still open
+STATEMENT: >>>
+A workspace file of format version 1 that holds no readouts view shall open as it did before the readouts view existed.
+<<<
+VERIFIED_BY: >>>
+app/src/workspace_file/tests.rs: a_version_one_file_without_readouts_still_opens, the_golden_file_pins_version_one.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-030
+
+[REQUIREMENT]
+UID: LLR-457
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/capture.rs
+TITLE: No entry for a live source
+STATEMENT: WorkspaceDocument::capture shall list no entry for a live source.
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/tests.rs: a_workspace_has_no_entry_for_a_live_source_and_reconnecting_restores_the_arrangement.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-090
+
+[REQUIREMENT]
+UID: LLR-458
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/capture.rs
+TITLE: Reconnect restores
+STATEMENT: >>>
+When a live source whose name a workspace remembers connects again, the app state shall give its channels the colors and plots the workspace saved.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/tests.rs: a_workspace_has_no_entry_for_a_live_source_and_reconnecting_restores_the_arrangement.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-090
+
+[REQUIREMENT]
+UID: LLR-459
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/capture.rs
+TITLE: Its channels are saved
+STATEMENT: WorkspaceDocument::capture shall keep the colors and plot membership of a live source's channels.
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/tests.rs: a_workspace_has_no_entry_for_a_live_source_and_reconnecting_restores_the_arrangement.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-090
+
+[REQUIREMENT]
+UID: LLR-880
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/capture.rs
+TITLE: A workspace keeps the offset of a source
+STATEMENT: >>>
+A workspace shall keep the offset of each source, shall read a source without one as 0, and shall write none for a source at 0.
+<<<
+VERIFIED_BY: >>>
+app/src/workspace_file/capture/tests.rs: a_source_offset_is_kept_by_a_workspace_and_a_file_without_it_reads_as_zero.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-113
+
+[REQUIREMENT]
+UID: LLR-893
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/capture.rs
+TITLE: A workspace keeps the definition of a difference and not its values
+STATEMENT: >>>
+A workspace shall keep each difference as {"difference": [a, b], "id": ...} and never its values, shall read a file without differences as having none, and shall compute each difference again once the two channels it names are open.
+<<<
+VERIFIED_BY: >>>
+app/src/workspace_file/capture/tests.rs: a_difference_is_kept_as_its_definition_and_never_as_values. app/src/tests/compare.rs: a_workspace_computes_the_difference_again_when_it_opens.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-115
+
+[REQUIREMENT]
+UID: LLR-904
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/views/plot.rs
+TITLE: A workspace keeps the basis of each plot
+STATEMENT: >>>
+A workspace shall keep the basis of a plot when it is by sample and leave it out when it is by time, and a file without it shall read as by time.
+<<<
+VERIFIED_BY: app/src/tests/measure.rs: the_switch_changes_the_values_of_an_uneven_channel_and_is_saved.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-117
+
+[REQUIREMENT]
+UID: LLR-922
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/saved.rs
+TITLE: A workspace keeps the limits the user set, the card styles and the Limit lines setting
+STATEMENT: >>>
+A workspace shall save a channel's limits when the user set them, each card's style when not a number, and a plot's Limit lines setting when off, and reopen them; limits in a file that a channel may not have shall be ignored, leaving the source's.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/workspace.rs: limits_card_styles_and_the_limit_lines_setting_are_saved_and_reopen.
+app/src/workspace_file/saved.rs: a_workspace_file_with_limits_a_channel_may_not_have_opens_with_the_sources.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-119
+
+[REQUIREMENT]
+UID: LLR-1120
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/read.rs
+TITLE: Pages in the workspace file
+STATEMENT: >>>
+A workspace file shall keep the first page as `main` and the others in `pages`, left out when there are none. Opening it shall show the page of the active view. A page whose views are all of an unknown kind shall be left out.
+<<<
+VERIFIED_BY: >>>
+app/src/state/layout/tests.rs: the_pages_are_saved_after_the_first_and_a_page_alone_as_before.
+app/src/workspace_file/tests/layouts.rs: a_page_whose_views_are_all_of_an_unknown_kind_is_left_out.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-132
+
+[REQUIREMENT]
+UID: LLR-1136
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/workspace_file/acknowledged.rs
+TITLE: A workspace keeps what was acknowledged
+STATEMENT: >>>
+A workspace shall keep which alerts of its recordings were acknowledged and at what level, and not the alerts, which are found in the data again. A workspace without any shall say nothing of them, and one that names more than 1 000 000 shall be refused.
+<<<
+VERIFIED_BY: app/src/state/app_state/alerts_door/tests.rs: a_workspace_keeps_which_alerts_were_acknowledged.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-136
+
+[REQUIREMENT]
+UID: LLR-1197
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/files/workspaces.rs, app/src/files/writes.rs
+TITLE: A workspace is saved on a worker
+STATEMENT: >>>
+Saving a workspace shall write the file on a worker, one write of a file at a time and of those that wait only the latest. The file asked for last shall become the workspace's once it is written, unless another workspace was opened meanwhile. When the app closes, it shall wait for the write, for at most 2 seconds.
+<<<
+RATIONALE: A network drive that does not answer would stop every frame for as long as it takes to give up.
+VERIFIED_BY: >>>
+app/src/files/workspaces/tests.rs: a_save_never_waits_for_the_disk_and_names_the_workspace_once_it_is_written, a_save_that_ends_after_another_workspace_opened_leaves_that_one_its_name, a_workspace_being_saved_when_the_app_closes_is_written.
+app/src/files/writes.rs: the_latest_write_of_a_file_follows_the_running_one_and_says_how_it_went.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-124
+
+[REQUIREMENT]
+UID: LLR-1212
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/reuse_door.rs
+TITLE: Templates of views
+STATEMENT: >>>
+Save as a template in a panel's menu shall write the shown view, with its channels and settings and without recordings or times, to a workspace file. New from a template shall add the view of such a file beside the panel's, with the channels of the open data that have the names of its own, leave the open channels' colors and limits as they are, and say how many channels were not found.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/reuse_door/tests.rs: a_template_adds_a_view_like_its_own_and_leaves_the_rest, a_template_of_other_channels_says_what_is_missing.
+app/src/files/workspaces/tests.rs: a_view_is_saved_as_a_template_and_used_for_other_data.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-030

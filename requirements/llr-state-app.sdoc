@@ -1,0 +1,737 @@
+[DOCUMENT]
+TITLE: Low-level requirements: state app
+UID: OCTANT-LLR-STATE-APP
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-053
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state.rs
+TITLE: Starts dark and empty
+STATEMENT: AppState::default shall hold the dark color scheme, no recording and one empty overlay plot.
+VERIFIED_BY: >>>
+app/src/state/app_state.rs: the_workbench_starts_dark_and_empty.
+app/src/state/color_scheme.rs: dark_is_the_default_and_toggling_alternates; app/src/state/views/mod.rs: the_default_is_one_active_plot.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-014
+
+[REQUIREMENT]
+UID: LLR-054
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/notices.rs
+TITLE: Notices capped
+STATEMENT: When a fifth notice is added, the app state shall drop the oldest notice.
+VERIFIED_BY: app/src/state/app_state/notices/tests.rs: notices_are_dismissed_by_id_and_capped.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-022
+
+[REQUIREMENT]
+UID: LLR-055
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/notices.rs
+TITLE: Notice dismissed by id
+STATEMENT: When AppState applies DismissNotice, it shall remove the notice with that id and no other.
+VERIFIED_BY: app/src/state/app_state/notices/tests.rs: notices_are_dismissed_by_id_and_capped.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-022
+
+[REQUIREMENT]
+UID: LLR-056
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/load_door.rs
+TITLE: Read problems become a warning
+STATEMENT: >>>
+When a recording with skipped rows or unreadable cells finishes loading, the app state shall add a warning notice naming the file and both counts.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/load_door/tests.rs: a_file_with_unreadable_parts_opens_with_a_warning, problems_read_naturally.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-005
+
+[REQUIREMENT]
+UID: LLR-057
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/load_door.rs
+TITLE: Refusal notice
+STATEMENT: >>>
+When a load fails, the app state shall add an error notice of the form <file> did not open: <reason>. and keep nothing of the file.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/load_door/tests.rs: a_failed_load_says_why_and_leaves_nothing_open, a_refused_file_says_why.
+app/src/files/loads/tests.rs: a_file_without_a_recording_says_why; app/src/state/loading.rs: every_reason_reads_as_the_end_of_a_sentence.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-026
+
+[REQUIREMENT]
+UID: LLR-058
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/load_door.rs
+TITLE: Unique source names
+STATEMENT: >>>
+The app state shall give each open or opening recording a source name that no other open or opening recording has.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/load_door/tests.rs: source_names_stay_unique_across_open_and_opening.
+app/src/files/loads/tests.rs: files_with_the_same_name_get_distinct_sources.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-001
+
+[REQUIREMENT]
+UID: LLR-059
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/window_door.rs
+TITLE: Time extent follows the sources
+STATEMENT: >>>
+When a recording loads, the app state shall widen the shared time extent to span every open recording.
+<<<
+VERIFIED_BY: app/src/state/app_state/window_door/tests.rs: the_time_window_follows_the_sources_and_the_intents.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-011
+
+[REQUIREMENT]
+UID: LLR-060
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/window_door.rs
+TITLE: Time intents need a recording
+STATEMENT: >>>
+While no recording is open, the app state shall ignore the SetVisibleRange, ShowAll, Zoom and Pan intents.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/window_door/tests.rs: time_intents_without_a_recording_change_nothing, zoom_and_pan_without_a_recording_change_nothing.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-011
+
+[REQUIREMENT]
+UID: LLR-061
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/load_door.rs
+TITLE: Colors in order of arrival
+STATEMENT: >>>
+The app state shall give each new numeric channel the next trace index in load order, never reassigning an index already given.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/placing/tests.rs: numeric_channels_get_displays_in_order_and_join_the_active_view, a_second_load_keeps_the_first_files_colors; app/src/state/app_state/look_door/tests.rs: recoloring_does_not_shift_the_colors_later_channels_get.
+app/src/tests/plotting.rs: opening_a_second_file_keeps_the_first_files_colors.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-020
+
+[REQUIREMENT]
+UID: LLR-062
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/look_door.rs
+TITLE: Palette pick clears a picked color
+STATEMENT: >>>
+When AppState applies SetChannelStyle with a trace index, it shall set the channel's trace index modulo 8 and clear the channel's picked color.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/look_door/tests.rs: a_channel_takes_a_picked_color_and_a_palette_pick_clears_it.
+app/src/state/app_state/look_door/tests.rs: a_channels_style_changes_where_given_and_nowhere_else.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-020
+
+[REQUIREMENT]
+UID: LLR-063
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/look_door.rs
+TITLE: Picked color
+STATEMENT: >>>
+When AppState applies SetChannelColor, it shall set the channel's picked color, or clear it for None.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/look_door/tests.rs: a_channel_takes_a_picked_color_and_a_palette_pick_clears_it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-020
+
+[REQUIREMENT]
+UID: LLR-064
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/look_door.rs
+TITLE: Default highlight stored as nothing
+STATEMENT: >>>
+When a channel's highlight is set to the default for its type with no state colors, the app state shall store no highlight for the channel.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/look_door/tests.rs: a_highlight_is_stored_only_when_it_is_not_the_default, a_state_color_keeps_the_highlight_and_the_default_stores_nothing.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-021
+
+[REQUIREMENT]
+UID: LLR-065
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/look_door.rs
+TITLE: State colors keep the highlight
+STATEMENT: >>>
+When AppState applies SetStateColor, it shall change only that state's color and keep the channel's highlighted states.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/look_door/tests.rs: a_state_color_keeps_the_highlight_and_the_default_stores_nothing.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-021
+
+[REQUIREMENT]
+UID: LLR-066
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/look_door.rs
+TITLE: Highlight beyond the limits ignored
+STATEMENT: >>>
+If a highlight would hold more than 64 states, more than 64 state colors or a label over 128 bytes, then the app state shall leave the channel's highlight unchanged.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/look_door/tests.rs: a_state_color_keeps_the_highlight_and_the_default_stores_nothing.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-021
+
+[REQUIREMENT]
+UID: LLR-067
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/window_door.rs
+TITLE: Unlinking keeps the range
+STATEMENT: >>>
+When a linked plot is unlinked, the app state shall give it as its own range the shared range it showed.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/window_door/tests.rs: an_unlinked_plot_zooms_alone_and_linking_again_takes_the_shared_range.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-018
+
+[REQUIREMENT]
+UID: LLR-068
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/window_door.rs
+TITLE: Own range moves alone
+STATEMENT: >>>
+When an unlinked plot is zoomed or panned, the app state shall change that plot's own range and leave the shared range unchanged.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/window_door/tests.rs: an_unlinked_plot_zooms_alone_and_linking_again_takes_the_shared_range.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-018
+
+[REQUIREMENT]
+UID: LLR-069
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/window_door.rs
+TITLE: Linked plots move together
+STATEMENT: When a linked plot is zoomed or panned, the app state shall change the shared range.
+VERIFIED_BY: >>>
+app/src/state/app_state/window_door/tests.rs: an_unlinked_plot_zooms_alone_and_linking_again_takes_the_shared_range.
+app/src/tests/plotting.rs: scrolling_over_one_plot_moves_every_plot; app/src/tests/dock.rs: scrolling_one_panel_zooms_both_axes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-018
+
+[REQUIREMENT]
+UID: LLR-070
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/window_door.rs
+TITLE: A plot's time through one function
+STATEMENT: >>>
+AppState::time_for shall return the shared window for a linked plot and a window over its own range for an unlinked plot.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/window_door/tests.rs: a_view_reads_its_time_through_the_seam.
+app/src/state/app_state/window_door/tests.rs: zoom_and_pan_change_the_window_as_the_core_does.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-018
+
+[REQUIREMENT]
+UID: LLR-071
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/window_door.rs
+TITLE: Cursors belong to their plot
+STATEMENT: When AppState applies SetCursor or ClearCursors, it shall change the cursors of the named plot only.
+VERIFIED_BY: >>>
+app/src/state/app_state/window_door/tests.rs: cursors_belong_to_the_plot_they_were_placed_in.
+app/src/state/app_state/window_door/tests.rs: cursors_need_a_time_window_and_are_cleared_by_intent_or_workspace; app/src/state/cursors.rs: clearing_removes_both; app/src/tests/independence.rs: a_cursor_placed_in_one_plot_is_not_in_the_other.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-019
+
+[REQUIREMENT]
+UID: LLR-072
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/cursors.rs
+TITLE: Cursors clamped
+STATEMENT: Cursors::set shall clamp a cursor's time to the recordings' extent.
+VERIFIED_BY: app/src/state/cursors.rs: cursors_are_clamped_to_the_extent, a_new_extent_clamps_again.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-019
+
+[REQUIREMENT]
+UID: LLR-073
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/cursors.rs
+TITLE: Cursor difference
+STATEMENT: Cursors shall give the signed time from A to B only while both cursors are placed.
+VERIFIED_BY: >>>
+app/src/state/cursors.rs: the_delta_is_signed_and_needs_both, the_delta_does_not_overflow_at_the_ends_of_time.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-019
+
+[REQUIREMENT]
+UID: LLR-074
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/views_door.rs
+TITLE: Move view activates it
+STATEMENT: >>>
+When AppState applies MoveView and the layout moves the view, it shall make the moved view the active view.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/views_door/tests.rs: moving_a_view_into_another_panel_makes_it_active_and_a_refused_move_changes_nothing.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-015
+
+[REQUIREMENT]
+UID: LLR-075
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/look_door.rs
+TITLE: Unknown views change nothing
+STATEMENT: If an intent names a view that does not exist, then the app state shall change nothing.
+VERIFIED_BY: >>>
+app/src/state/app_state/look_door/tests.rs: a_setting_for_an_unknown_view_changes_nothing.
+app/src/state/app_state/look_door/tests.rs: samples_show_per_plot_and_unknown_views_change_nothing, stacking_and_the_plot_range_are_set_per_view_and_unknown_views_change_nothing; app/src/state/views/mod.rs: unknown_views_change_nothing.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-014
+
+[REQUIREMENT]
+UID: LLR-076
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/load_door.rs
+TITLE: Channel index
+STATEMENT: >>>
+AppState::channel shall return the same channel as a scan of every open recording in load order, through an index kept on every load and reset.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/load_door/tests.rs: the_channel_index_equals_a_scan_after_loads_and_a_workspace_reopen.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-016
+
+[REQUIREMENT]
+UID: LLR-077
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/load_door.rs
+TITLE: Channel cap
+STATEMENT: >>>
+If a loaded recording's numeric channels would bring the channel count over 1 000 000, then the app state shall refuse the recording and add none of it.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/load_door/tests.rs: a_load_over_the_channel_cap_is_refused_and_the_state_is_unchanged.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-023
+
+[REQUIREMENT]
+UID: LLR-078
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/views_door.rs
+TITLE: Channels per view cap
+STATEMENT: If a view holds 4 096 channels, then the app state shall not add another channel to it.
+VERIFIED_BY: >>>
+app/src/state/app_state/views_door/tests.rs: a_channel_beyond_the_views_cap_is_not_added; app/src/state/app_state/placing/tests.rs: a_file_past_the_last_plots_cap_stays_out_and_the_workspace_reopens.
+app/src/state/app_state/live_door/samples/tests.rs: a_live_source_past_the_last_plots_cap_stays_out_and_the_workspace_reopens.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-023
+
+[REQUIREMENT]
+UID: LLR-079
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/workspace_door.rs
+TITLE: Restore waits for its recordings
+STATEMENT: >>>
+While a workspace's recordings are loading, the app state shall hold back the saved visible range and leave every plot's own range as saved.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/workspace_door/tests.rs: opening_a_workspace_resets_the_state_and_waits_for_its_recordings, a_restored_own_range_survives_recordings_loading_in_either_order.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-030
+
+[REQUIREMENT]
+UID: LLR-080
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/workspace_door.rs
+TITLE: Restore settles once
+STATEMENT: >>>
+When the last of a workspace's recordings has loaded or failed, the app state shall apply the saved visible range and clamp each own range to the extent.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/workspace_door/tests.rs: an_own_range_beyond_the_data_is_clamped_once_when_the_restore_settles, when_every_recording_fails_the_own_range_stays_as_saved.
+app/src/state/app_state/workspace_door/tests.rs: a_file_dropped_while_restoring_does_not_settle_the_workspace.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-030
+
+[REQUIREMENT]
+UID: LLR-081
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/workspace_door.rs
+TITLE: Failed recording kept unresolved
+STATEMENT: >>>
+If a recording a workspace names fails to load, then the app state shall keep it as an unresolved source so a later save still writes it.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/workspace_door/tests.rs: a_workspace_whose_recording_fails_keeps_it_unresolved_and_still_settles.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-033
+
+[REQUIREMENT]
+UID: LLR-082
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/workspace_door.rs
+TITLE: Restored display
+STATEMENT: >>>
+When a workspace opens, the app state shall give each saved channel its saved trace index, line width and picked color.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/workspace_door/tests.rs: a_restored_workspace_keeps_each_channels_width_and_color.
+app/src/state/app_state/workspace_door/tests.rs: a_saved_trace_at_the_limit_does_not_overflow.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-030
+
+[REQUIREMENT]
+UID: LLR-283
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/look_door.rs
+TITLE: Hidden per plot
+STATEMENT: >>>
+When AppState applies SetChannelHidden for a channel the plot shows, it shall set or clear that channel's hidden flag in that plot only, and change nothing for a channel the plot does not show.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/look_door/tests.rs: a_channel_is_hidden_per_plot_and_removing_it_forgets_the_flag.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-052
+
+[REQUIREMENT]
+UID: LLR-284
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/views/mod.rs
+TITLE: Leaving a plot forgets its settings
+STATEMENT: When a channel leaves a plot, the plot shall drop the channel's hidden flag and value range.
+VERIFIED_BY: >>>
+app/src/state/app_state/look_door/tests.rs: a_channel_is_hidden_per_plot_and_removing_it_forgets_the_flag, a_value_range_belongs_to_one_plot_and_follows_its_channel.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-053
+
+[REQUIREMENT]
+UID: LLR-285
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/views_door.rs
+TITLE: Channel order
+STATEMENT: >>>
+When AppState applies MoveChannelInView for a channel the plot holds, it shall move the channel to the given place, or to the last place when the given one is beyond it.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/views_door/tests.rs: a_channel_moves_to_a_place_clamped_and_its_order_is_saved.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-053
+
+[REQUIREMENT]
+UID: LLR-286
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/look_door.rs
+TITLE: Value range per plot
+STATEMENT: >>>
+When AppState applies SetValueRange for a channel the plot shows, it shall set or clear that channel's value range in that plot only.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/look_door/tests.rs: a_value_range_belongs_to_one_plot_and_follows_its_channel.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-053
+
+[REQUIREMENT]
+UID: LLR-287
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/views_door.rs
+TITLE: Only loaded channels join a plot
+STATEMENT: >>>
+When AppState applies SetChannelInView to show a channel, it shall add the channel to the plot only when an open recording has the channel.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/views_door/tests.rs: channels_join_and_leave_a_view_and_unknown_ones_change_nothing.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-053
+
+[REQUIREMENT]
+UID: LLR-288
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/load_door.rs
+TITLE: Opening until finished
+STATEMENT: >>>
+From a load's Started event until its Finished event, the app state shall list the load as opening and hold its path as open.
+<<<
+VERIFIED_BY: app/src/state/app_state/load_door/tests.rs: a_started_load_is_opening_until_it_finishes.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-025
+
+[REQUIREMENT]
+UID: LLR-289
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/load_door.rs
+TITLE: Failure of an unknown load
+STATEMENT: >>>
+When a failed Finished event names a load the app state does not know, the app state shall add the error notice A file did not open: <reason>.
+<<<
+VERIFIED_BY: app/src/state/app_state/load_door/tests.rs: a_finish_for_an_unknown_load_is_still_reported.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-026
+
+[REQUIREMENT]
+UID: LLR-290
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/source.rs
+TITLE: Recording duration
+STATEMENT: >>>
+Source::duration shall be the time from the earliest to the latest sample over all of the recording's channels.
+<<<
+VERIFIED_BY: app/src/state/source.rs: the_duration_spans_every_channel, a_source_keeps_what_the_import_found.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-039
+
+[REQUIREMENT]
+UID: LLR-320
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/loading.rs
+TITLE: Channel cap reason
+STATEMENT: >>>
+When the app state refuses a recording over the channel cap, it shall give the reason Octant holds at most 1 000 000 channels at once, the count grouped as numbers::count writes it.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/load_door/tests.rs: a_load_over_the_channel_cap_is_refused_and_the_state_is_unchanged.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-023
+
+[REQUIREMENT]
+UID: LLR-517
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/placing.rs
+TITLE: Channels left out of a full plot
+STATEMENT: >>>
+When channels of an opened source join no plot because the last plot is full, the app state shall show one warning for the source: N channels of <source> are not in any plot: the last plot is full.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/placing/tests.rs: a_file_past_the_last_plots_cap_stays_out_and_the_workspace_reopens.
+app/src/state/app_state/live_door/samples/tests.rs: a_live_source_past_the_last_plots_cap_stays_out_and_the_workspace_reopens.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-023
+
+[REQUIREMENT]
+UID: LLR-609
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/notices.rs
+TITLE: An Info notice closes itself after six seconds
+STATEMENT: >>>
+The state shall close an Info notice once 6 seconds of the frame time it is given have passed since it was first shown, restarting the count while the pointer is over it, and shall return the time until the next is due so that a frame is asked for then; an Error and a Warning shall stay until dismissed, and any notice can be dismissed. Notices of things that went as asked (a recording stopped by the user, an export finished or cancelled, a terminal saved) shall be Info.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/notices/tests.rs: an_info_notice_closes_itself_after_six_seconds_and_an_error_does_not, the_pointer_over_an_info_notice_holds_it_open_and_it_can_be_dismissed. app/src/state/app_state/live_door/tests.rs: the_seen_notices_hold_no_id_of_an_info_notice_that_expired. app/src/tests/snapshots/shell.rs: the_three_notice_levels_match_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-056
+
+[REQUIREMENT]
+UID: LLR-912
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/window_door.rs
+TITLE: A range asked for by the timeline pauses following as a pan does
+STATEMENT: >>>
+While a live source is followed, the SetVisibleRange intent shall pause following unless the range ends at the newest data, as a pan does.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/follow/tests.rs: a_range_asked_for_by_the_timeline_pauses_following_as_a_pan_does.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-118
+
+[REQUIREMENT]
+UID: LLR-950
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/load_door.rs
+TITLE: Sources are added in the order their loads started
+STATEMENT: >>>
+When a load ends, the app state shall add its source, or say why it did not open, only after every load that started before it has ended, so that the order of the sources, the colors and plots of their channels and the unique names they get do not depend on which load finished first; a refused load leaves no gap.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/load_door/tests.rs: sources_take_the_order_their_loads_started_in, a_refused_load_leaves_no_hole_in_the_order, a_source_finished_ahead_waits_only_for_the_loads_started_before_it, unique_names_follow_the_order_given_not_the_finish_order.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-025
+
+[REQUIREMENT]
+UID: LLR-1093
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/placing.rs
+TITLE: Plots beside a 3D view
+STATEMENT: >>>
+When a new source's channels get plots, the app state shall put no plot in the panel of a 3D view while another panel exists.
+<<<
+VERIFIED_BY: app/src/tests/scene.rs: plots_of_new_data_do_not_cover_a_3d_view.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+
+[REQUIREMENT]
+UID: LLR-1168
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/flights.rs
+TITLE: The sources that make a flight
+STATEMENT: >>>
+Recordings read with a device file shall be of one flight when the times at which they were recorded overlap and no device is recorded in it twice at once. What is connected shall be one flight, called `Live`. A flight shall be called by the words that the names of its files begin with, and by the time it began when there are none or when Octant gave the files their names; of several with one name, all but the first shall have a number.
+<<<
+VERIFIED_BY: >>>
+app/src/state/flights.rs: what_was_recorded_at_the_same_time_is_one_flight_named_by_its_files, a_device_that_was_recorded_twice_in_a_flight_is_of_that_flight, files_without_a_name_in_common_give_the_time_the_flight_began.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-140
+
+[REQUIREMENT]
+UID: LLR-1169
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/flights.rs
+TITLE: The choice of the two flights
+STATEMENT: >>>
+The intent `SetFlight` shall make a flight A or B. Where it is the other one already, the two shall change places. While only B is chosen, A shall be the first of the other flights. When a source is removed, its flight shall be known by another of its sources, and no longer be chosen when it has none. A workspace shall keep the choice.
+<<<
+VERIFIED_BY: >>>
+app/src/state/flights.rs: the_flights_change_places_and_are_known_by_what_is_left_of_them. app/src/tests/flights.rs: the_flight_shown_is_read_from_its_own_recording, the_flights_compared_are_kept_in_the_workspace.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-140
+
+[REQUIREMENT]
+UID: LLR-1176
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/flights_door.rs
+TITLE: The plot of two flights
+STATEMENT: >>>
+The reducer shall answer PlotFlights with one plot by channel, under the view named, of the pairs in which both channels are open and of one kind, and of the difference B − A of the first pair of numbers. Without such a pair it shall add nothing, and where that plot is open already it shall make it the active one instead of adding another.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/flights.rs: only_what_both_flights_have_is_plotted, a_button_plots_both_flights_against_each_other.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-141

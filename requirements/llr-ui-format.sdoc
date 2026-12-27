@@ -1,0 +1,24 @@
+[DOCUMENT]
+TITLE: Low-level requirements: ui format
+UID: OCTANT-LLR-UI-FORMAT
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-276
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/format.rs
+TITLE: Paths as the user knows them
+STATEMENT: >>>
+format::path shall write the built-in sample's reserved path as Built-in sample, and any other path without a leading \\?\ or \\?\UNC\ extended-length prefix.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/format.rs: the_samples_reserved_path_reads_as_built_in, paths_lose_the_extended_length_prefix; app/src/paths.rs: the_prefixes_go_and_other_text_stays.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-039

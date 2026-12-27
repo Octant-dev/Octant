@@ -1,0 +1,248 @@
+[DOCUMENT]
+TITLE: Low-level requirements: ui dock
+UID: OCTANT-LLR-UI-DOCK
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-167
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/dock/mod.rs
+TITLE: Panels from the tree
+STATEMENT: >>>
+The dock shall lay a split's children side by side or stacked by their shares, with a 6 pt divider band between each pair, filling the area exactly.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/dock/mod.rs: a_row_split_honours_its_fractions_and_fills_the_area, a_column_split_stacks_with_dividers_between_and_nothing_overlaps.
+app/src/tests/plotting.rs: three_panels_keep_their_tab_bars_in_the_central_area_on_a_laptop.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-040
+
+[REQUIREMENT]
+UID: LLR-168
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/dock/divider.rs
+TITLE: Dividers resize
+STATEMENT: >>>
+When a divider is dragged, the dock shall move share between its two neighbours, stopping at the smallest share of 0.05.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/dock/divider.rs: dragging_moves_share_between_the_neighbours, dragging_stops_at_the_minimum_and_ignores_no_room; app/src/tests/dock.rs: dragging_the_divider_changes_the_fractions.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-040
+
+[REQUIREMENT]
+UID: LLR-169
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/dock/mod.rs
+TITLE: Maximize
+STATEMENT: >>>
+When a panel's maximize button is clicked, the dock shall draw that panel alone over the whole workspace, and restore the layout when it is clicked again.
+<<<
+VERIFIED_BY: app/src/tests/dock.rs: a_panel_maximizes_and_restores_and_escape_restores_first.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-040
+
+[REQUIREMENT]
+UID: LLR-170
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/shortcuts.rs, app/src/ui/dock/mod.rs
+TITLE: Escape order
+STATEMENT: >>>
+When Escape is pressed, the workbench shall do the first of these that applies and no other: close an open menu or list, close the dialog or form on top, cancel a tab drag, restore a maximized panel, clear the cursors of the plot under the pointer.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/dock.rs: escape_cancelling_a_tab_drag_keeps_the_cursors, a_panel_maximizes_and_restores_and_escape_restores_first, escape_closes_a_menu_before_it_clears_the_cursors, escape_closes_a_menu_and_then_a_dialog_before_it_restores_a_panel, escape_over_a_plot_closes_a_dialog_and_keeps_the_cursors, escape_clears_the_cursors_of_the_plot_under_the_pointer_only.
+app/src/tests/cursors.rs: escape_clears_both_cursors.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-040
+- TYPE: Parent
+  VALUE: HLR-049
+
+[REQUIREMENT]
+UID: LLR-309
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/dock/mod.rs
+TITLE: Panels stay inside the area
+STATEMENT: The dock shall place every panel and divider inside the workspace area, at any size of that area.
+VERIFIED_BY: app/src/ui/dock/mod.rs: the_smallest_window_still_fits_every_panel_inside_the_area.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-040
+
+[REQUIREMENT]
+UID: LLR-705
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/terminal.rs
+TITLE: The terminal view draws its bar, send row and lines in its panel
+STATEMENT: >>>
+The terminal view shall draw the bar, the send row of a serial source and the lines inside its panel, however small, with the send row's text kept for the view between frames.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/terminal.rs: a_serial_terminal_has_a_send_row_that_refuses_bad_hex, follow_scrolls_to_the_newest_line_and_keeps_following.
+app/src/tests/dock.rs: the_terminal_tab_can_be_dragged_onto_another_panel_and_is_drawn_there.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-713
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/terminal.rs
+TITLE: The bar shows the capture
+STATEMENT: >>>
+While a capture runs, the terminal's bar shall read Stop capture in the error color in place of Capture, show Capturing to <file name>, the number of lines and their size, and, when any, the number of lines not captured in the warning color; a right-click on the button shall offer Open the captures folder.
+<<<
+VERIFIED_BY: app/src/tests/terminal.rs: the_bar_shows_a_capture_and_stop_capture.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-721
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/terminal.rs
+TITLE: A popped-out terminal has a window of its own
+STATEMENT: >>>
+While the terminal is popped out, the app shall show it in an operating-system window titled `Terminal: <source> — Octant`, 900 by 400 at first, resizable and with the app's icon, that draws the bar, the send row and the lines as the dock does, with Dock in place of Pop out; the window shall be drawn inside the main window's frame while the main window is shown (an immediate viewport), and by a frame loop of its own while the main window is minimized (a deferred viewport, the same window), so that only one of the two windows asks the operating system for paints at a time; the window shall be drawn only while the terminal is popped out.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/terminal.rs: popping_out_draws_the_terminal_in_a_window_of_its_own_and_dock_brings_it_back.
+app/src/terminal_window.rs: the_main_window_draws_the_terminal_unless_it_is_minimized.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-722
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/terminal.rs
+TITLE: Closing the window docks the terminal
+STATEMENT: >>>
+When the terminal's window is closed with its close box, the app shall put the terminal back in the dock and not close it; Close terminal in the window shall close the terminal and the window.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/terminal.rs: closing_the_window_docks_the_terminal_and_does_not_close_it.
+app/src/state/app_state/terminal_door.rs: closing_the_terminal_while_popped_clears_it_and_a_reopen_stays_popped.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-730
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/terminal.rs
+TITLE: The terminal's rows sit on one grid while it follows
+STATEMENT: >>>
+While the terminal follows, it shall draw each line in a row of exactly the monospace row height of its text, rounded up to whole pixels, with no space between rows, and put the view at its end in the frame the lines arrive in, so that each line is drawn at the same row positions in every frame and each new line moves the view by one row.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/terminal.rs: following_draws_each_row_on_one_grid_and_a_new_line_moves_the_view_one_row.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-741
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/terminal.rs
+TITLE: The terminal's window asks for its frames while lines arrive
+STATEMENT: >>>
+The terminal's window shall ask the window that draws it for its next frame about 33 ms after a frame in which lines came into its model, whichever window took them, and about 100 ms after one in which none came.
+<<<
+VERIFIED_BY: >>>
+app/src/live/capture/tests.rs: lines_the_main_window_drained_keep_the_window_at_its_busy_pace, the_window_alone_takes_every_line_in_order_into_the_model_and_the_capture.
+The tests wait for lines, not for time; the 33 ms and 100 ms are checked as the constants the window uses, not as time passing.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-742
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/terminal.rs
+TITLE: The window's controls reach the main window through the cell
+STATEMENT: >>>
+The window's Pause view, Follow and Clear shall act on the model in the cell at once; its Dock, Close terminal, Save…, Capture, Stop capture and Send shall be put in the cell and carried out by the main window in its next logic pass, so that a Send or a Save may wait for it for as long as a minimized main window takes between passes (about a tenth of a second); the main window's passes are the window's own frames while the main window is shown.
+<<<
+VERIFIED_BY: >>>
+app/src/live/capture/tests.rs: close_terminal_pressed_in_the_window_closes_the_model_and_the_window.
+app/src/tests/terminal.rs: popping_out_draws_the_terminal_in_a_window_of_its_own_and_dock_brings_it_back, closing_the_window_docks_the_terminal_and_does_not_close_it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-744
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/terminal_window.rs
+TITLE: A waker keeps the terminal's window drawn when its frame is late
+STATEMENT: >>>
+While the terminal is popped out, a thread shall look every 8 ms at when the terminal's window wanted its next frame and, when that frame is more than 8 ms late, ask the window that draws it for a frame, so that the window keeps drawing while the event loop does not look at its clock (on Windows, while the user holds a window's border or title bar); the thread shall start once per pop-out and end when the terminal is docked or closed.
+<<<
+VERIFIED_BY: >>>
+app/src/terminal_window.rs: the_waker_asks_the_drawing_window_for_a_late_frame_and_ends_with_the_cell, a_cell_gets_one_waker, a_frame_is_late_only_past_its_due_time_and_the_allowance.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-746
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/terminal.rs
+TITLE: The terminal's window is not changed from frame to frame
+STATEMENT: >>>
+While the terminal is popped out, the description the app gives each frame for its window (title, first size, icon) shall be the same as the frame before unless the source changed, so that the app asks the operating system to change the window (its icon, its title) only when something changed; the app icon shall be decoded once and shared.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/terminal.rs: the_window_built_again_next_frame_asks_the_system_for_no_change.
+app/src/app_icon.rs: every_call_returns_the_same_image.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-747
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/app/window.rs
+TITLE: The windows draw with OpenGL
+STATEMENT: >>>
+The app's windows shall draw with OpenGL (eframe's `glow` renderer), which presents through the desktop compositor, unless the environment variable `OCTANT_RENDERER` is `wgpu`, so that a second window (the popped-out terminal) cannot leave the compositor's desktop black while other windows are maximized or minimized, as wgpu's presentation did on a laptop with an Intel and an NVIDIA GPU (2026-11-30).
+<<<
+VERIFIED_BY: app/src/app/window.rs: the_windows_draw_with_opengl_unless_wgpu_is_asked_for.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097

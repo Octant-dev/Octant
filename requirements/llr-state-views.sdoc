@@ -1,0 +1,268 @@
+[DOCUMENT]
+TITLE: Low-level requirements: state views
+UID: OCTANT-LLR-STATE-VIEWS
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-098
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/views/mod.rs
+TITLE: View ids never reused
+STATEMENT: Views::add shall give each new view an id and a title number one higher than any given before.
+VERIFIED_BY: >>>
+app/src/state/views/mod.rs: added_views_are_numbered_in_order_and_never_reuse_a_title.
+app/src/state/app_state/views_door/tests.rs: views_are_added_activated_and_removed, a_view_added_after_a_restore_at_the_largest_id_gets_a_new_one.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-014
+
+[REQUIREMENT]
+UID: LLR-099
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/views/mod.rs
+TITLE: Last view stays
+STATEMENT: If a view is the only one left, then Views::remove shall not remove it.
+VERIFIED_BY: app/src/state/views/mod.rs: the_last_view_cannot_be_removed.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-014
+
+[REQUIREMENT]
+UID: LLR-100
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/views/mod.rs
+TITLE: Active view after removal
+STATEMENT: >>>
+When the active view is removed, Views::remove shall make the view before it active, or the first view when it was first.
+<<<
+VERIFIED_BY: >>>
+app/src/state/views/mod.rs: removing_the_active_view_activates_the_previous_or_the_first.
+app/src/state/views/mod.rs: removing_another_view_keeps_the_active_one.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-014
+
+[REQUIREMENT]
+UID: LLR-101
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/views_door.rs
+TITLE: At most 256 views
+STATEMENT: While 256 views exist, the app state shall ignore AddView.
+VERIFIED_BY: >>>
+app/src/state/app_state/views_door/tests.rs: adding_a_view_at_the_most_views_changes_nothing.
+app/src/state/views/mod.rs: adding_a_view_when_the_ids_have_run_out_changes_nothing.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-014
+
+[REQUIREMENT]
+UID: LLR-102
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/views/mod.rs
+TITLE: Channel held once
+STATEMENT: A plot shall hold each channel at most once, in the order the channels were added.
+VERIFIED_BY: >>>
+app/src/state/views/mod.rs: members_are_held_once_in_insertion_order.
+app/src/workspace_file/tests.rs: a_channel_repeated_in_one_view_is_held_once.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-014
+
+[REQUIREMENT]
+UID: LLR-103
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/views/plot.rs
+TITLE: Value range
+STATEMENT: >>>
+ValueRange::new shall return a range only when both bounds are finite and the low bound is below the high bound.
+<<<
+VERIFIED_BY: app/src/state/views/plot.rs: a_range_needs_finite_bounds_in_order.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043
+
+[REQUIREMENT]
+UID: LLR-104
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/views/plot.rs
+TITLE: Default highlight
+STATEMENT: Highlight::default_for shall highlight true for an on/off channel and no state for a state channel.
+VERIFIED_BY: app/src/ui/views/plot/rows.rs: an_on_off_channel_highlights_true_until_told_otherwise.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-021
+
+[REQUIREMENT]
+UID: LLR-105
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/views/plot.rs
+TITLE: Highlight chip text
+STATEMENT: >>>
+Highlight::chip shall return the one highlighted state's label, or n states for n of them, followed by only when the others are hidden, and nothing without a highlight.
+<<<
+VERIFIED_BY: app/src/ui/views/plot/rows.rs: an_on_off_channel_highlights_true_until_told_otherwise.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-021
+
+[REQUIREMENT]
+UID: LLR-106
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: app/src/state/views/plot.rs
+TITLE: Display defaults
+STATEMENT: >>>
+A new plot shall show its legend's names and values, mark colors with a dash and show the hover box beside the pointer.
+<<<
+VERIFIED_BY: app/src/state/app_state/look_door/tests.rs: the_legend_and_hover_choices_are_per_plot.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-060
+
+[REQUIREMENT]
+UID: LLR-340
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/views/readouts.rs
+TITLE: Channels of a readouts view
+STATEMENT: >>>
+A readouts view shall hold its channels once each, in card order, with a channel added at the end and only a loaded channel added.
+<<<
+VERIFIED_BY: >>>
+app/src/state/views/readouts.rs: readout_channels_are_held_once_in_insertion_order.
+app/src/state/views/mod.rs: set_member_works_on_a_readouts_view_as_on_a_plot.
+app/src/state/app_state/views_door/tests.rs: a_readouts_view_takes_and_drops_channels_once_and_only_loaded_ones.
+app/src/tests/readouts.rs: a_channel_added_from_sources_appears_as_a_card.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-076
+
+[REQUIREMENT]
+UID: LLR-341
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/views/mod.rs
+TITLE: Plot settings do not reach a readouts view
+STATEMENT: >>>
+A request to change a setting that only a plot has (cursors, time range, stacking, value ranges, styles, legend, hover) shall leave a readouts view unchanged.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/views_door/tests.rs: plot_only_intents_leave_a_readouts_view_unchanged.
+app/src/state/views/mod.rs: a_readouts_view_has_no_plot_settings.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-076
+
+[REQUIREMENT]
+UID: LLR-516
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/views/mod.rs
+TITLE: The view cap is in set_member
+STATEMENT: >>>
+Views::set_member shall refuse to add a channel to a view of any kind that holds 4 096 other channels, changing nothing and returning false.
+<<<
+VERIFIED_BY: app/src/state/views/mod.rs: every_kind_refuses_a_channel_past_the_cap_and_says_so.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-023
+
+[REQUIREMENT]
+UID: LLR-903
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state.rs, app/src/ui/views/plot/measure.rs
+TITLE: The mean, RMS and standard deviation weigh by time or by sample
+STATEMENT: >>>
+The intent SetBasis shall set the plot's basis, time by default; the table shall give the by-time moments of compute::statistics for the first and the by-sample moments for the second, and say in its head which it shows. An unknown view changes nothing.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/measure.rs: the_switch_changes_the_values_of_an_uneven_channel_and_is_saved. app/src/ui/views/plot/measure/tests.rs: a_number_row_has_a_cell_for_each_column_after_its_name.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-117
+
+[REQUIREMENT]
+UID: LLR-930
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/views/table.rs, app/src/workspace_file.rs
+TITLE: A table view holds channels as columns and is saved with them
+STATEMENT: >>>
+A table view shall hold its channels once each, in order, up to the most a view holds, and a workspace shall save it tagged `table` with its channels and reopen it, with nothing else saved.
+<<<
+VERIFIED_BY: >>>
+app/src/state/views/mod.rs: a_table_view_holds_its_columns_once_in_order_and_has_no_plot_settings.
+app/src/tests/workspace.rs: a_table_view_is_saved_with_its_channels_and_reopens_as_a_table.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-120
+
+[REQUIREMENT]
+UID: LLR-941
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/views/xy.rs, app/src/state/app_state.rs, app/src/workspace_file.rs
+TITLE: An XY view holds one X and up to eight Y number channels and is saved with its settings
+STATEMENT: >>>
+An XY view shall hold its X channel first and up to eight Y channels after it, each once, take only channels that are numbers (refusing others with a notice that says why), and a workspace shall save it tagged `xy` with its channels in order, its style, equal aspect, limit lines and time range and reopen it as it was.
+<<<
+VERIFIED_BY: >>>
+app/src/state/views/xy.rs: the_first_channel_is_x_and_the_rest_are_y_each_held_once; a_view_takes_one_x_and_no_more_than_eight_y; choosing_x_moves_a_channel_to_the_front_and_out_of_the_y_channels; a_default_view_saves_only_its_channels_and_time.
+app/src/tests/xy.rs: a_boolean_cannot_be_a_y_channel_and_the_notice_says_why.
+app/src/tests/workspace.rs: an_xy_view_is_saved_with_its_x_its_ys_and_its_settings_and_reopens_as_it_was.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-121
+
+[REQUIREMENT]
+UID: LLR-1091
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/views/scene.rs
+TITLE: Limits of the camera
+STATEMENT: >>>
+`SceneCamera::kept` shall hold the height between -85 and 85 degrees and the zoom between 0.05 and 20.
+<<<
+VERIFIED_BY: app/src/state/views/scene.rs: a_camera_stays_within_its_limits.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+
+[REQUIREMENT]
+UID: LLR-1092
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/views/scene.rs
+TITLE: 3D view in a workspace
+STATEMENT: >>>
+The saved form of a 3D view shall hold its scene file's path and its camera. Reading it back shall give the view, its camera within its limits.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/scene.rs: a_workspace_keeps_the_scene_and_its_camera.
+app/src/workspace_file/tests.rs: every_kind_of_view_but_the_terminal_is_read_back, a_camera_in_a_file_is_put_back_within_its_limits.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130

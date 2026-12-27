@@ -1,0 +1,65 @@
+<!--
+  Renders ```mermaid code blocks in Octant's rustdoc output as diagrams.
+
+  Injected into every generated page through `--html-in-header` (see
+  .cargo/config.toml). Rustdoc emits such blocks as <pre class="language-mermaid">;
+  this replaces each with a Mermaid diagram that follows the page's light or
+  dark rustdoc theme, re-rendering if the reader switches themes.
+
+  Mermaid is MIT-licensed and loaded from a pinned jsDelivr URL at view time;
+  without network access the blocks stay readable as text.
+-->
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.esm.min.mjs";
+
+  const isDark = () => {
+    const [r, g, b] = getComputedStyle(document.body)
+      .backgroundColor.match(/\d+/g)
+      .map(Number);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b < 128;
+  };
+
+  const collect = () =>
+    [...document.querySelectorAll("pre.language-mermaid")].map((pre) => {
+      const host = document.createElement("div");
+      host.className = "octant-mermaid";
+      host.dataset.source = pre.textContent;
+      host.style.cssText = "margin: 1em 0; overflow-x: auto;";
+      (pre.closest(".example-wrap") ?? pre).replaceWith(host);
+      return host;
+    });
+
+  const render = async (hosts) => {
+    // Straight segments and generous spacing keep edges readable; see the
+    // diagram rules in docs/DOCUMENTATION.md.
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: isDark() ? "dark" : "default",
+      securityLevel: "strict",
+      flowchart: { curve: "linear", nodeSpacing: 50, rankSpacing: 60, padding: 12 },
+    });
+    for (const [index, host] of hosts.entries()) {
+      const { svg } = await mermaid.render(`octant-mermaid-${index}-${Date.now()}`, host.dataset.source);
+      host.innerHTML = svg;
+    }
+  };
+
+  const start = async () => {
+    const hosts = collect();
+    if (hosts.length === 0) return;
+    await render(hosts);
+    let dark = isDark();
+    new MutationObserver(() => {
+      if (isDark() !== dark) {
+        dark = isDark();
+        render(hosts);
+      }
+    }).observe(document.documentElement, { attributes: true, subtree: false });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+</script>

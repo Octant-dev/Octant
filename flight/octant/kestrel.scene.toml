@@ -1,0 +1,113 @@
+# Kestrel, a small rocket that lands on its engine: which value moves which part.
+# The format is described in docs/SCENE-FORMAT.md; flight/model/kestrel.py makes the model.
+# Its frame: nose +z, right side -x, belly -y.
+
+octant-scene = 1
+name = "Kestrel"
+model = "kestrel.glb"
+compare = ["rocket/altitude", "rocket/speed", "rocket/throttle", "rocket/load", "rocket/phase"]
+
+[devices]
+rocket = "Kestrel computer"
+
+[vehicle]
+attitude = ["rocket/att_w", "rocket/att_x", "rocket/att_y", "rocket/att_z"]
+rest = [0.7071068, 0, 0.7071068, 0] # nose up on the pad
+altitude = "rocket/altitude"
+ground = 7.7 # the height is that of its feet, its place that of the middle of mass
+place = ["rocket/latitude", "rocket/longitude"]
+phase = "rocket/phase"
+
+# Both pads: the one it leaves is the place's middle.
+[[site]]
+part = "Site"
+place = [28.560, -80.620]
+
+# ---- the engine swings two ways, degrees
+
+[[turn]]
+part = "Nozzle"
+by = "rocket/nozzle_right"
+axis = [0, -1, 0]
+
+[[turn]]
+part = "Nozzle"
+by = "rocket/nozzle_belly"
+axis = [1, 0, 0]
+
+[[fire]]
+part = "Nozzle"
+at = [0, 0, -1]
+radius = 0.41
+fuel = "methane"
+power = "rocket/chamber_pressure"
+full = 62
+
+# ---- each fin turns about its own line outwards
+
+[[turn]]
+part = "Fin_R"
+by = "rocket/fin_right"
+axis = [-1, 0, 0]
+
+[[turn]]
+part = "Fin_B"
+by = "rocket/fin_belly"
+axis = [0, -1, 0]
+
+[[turn]]
+part = "Fin_L"
+by = "rocket/fin_left"
+axis = [1, 0, 0]
+
+[[turn]]
+part = "Fin_T"
+by = "rocket/fin_back"
+axis = [0, 1, 0]
+
+# ---- the legs: 0 is folded up along the body, 100 is out
+
+[[turn]]
+part = "Leg_R"
+by = "rocket/legs"
+axis = [0, -1, 0]
+scale = 1.35
+offset = -135
+
+[[turn]]
+part = "Leg_B"
+by = "rocket/legs"
+axis = [1, 0, 0]
+scale = 1.35
+offset = -135
+
+[[turn]]
+part = "Leg_L"
+by = "rocket/legs"
+axis = [0, 1, 0]
+scale = 1.35
+offset = -135
+
+[[turn]]
+part = "Leg_T"
+by = "rocket/legs"
+axis = [-1, 0, 0]
+scale = 1.35
+offset = -135
+
+[[follow]]
+name = "Engine"
+part = "Body"
+at = [0, 0, -6.5]
+distance = 11
+
+[[follow]]
+name = "Fins"
+part = "Body"
+at = [0, 0, 5.4]
+distance = 8
+
+[[follow]]
+name = "Kestrel"
+part = "Body"
+distance = 30

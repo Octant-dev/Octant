@@ -1,0 +1,46 @@
+# Rust build artifacts.
+/target/
+
+# Generated Rustdoc output.
+/target/doc/
+
+# The repository-controlled Rust toolchain is tracked in rust-toolchain.toml.
+
+# Local Python tooling.
+.venv/
+__pycache__/
+*.py[cod]
+
+# IDE and editor metadata.
+.idea/
+.vscode/
+*.swp
+*.swo
+*.tmp
+
+# Operating-system metadata.
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local environment and secret files.
+.env
+.env.*
+!.env.example
+
+# Local logs and generated reports.
+*.log
+/reports/
+/output/
+
+# Generated GUI snapshot comparison artifacts.
+**/tests/snapshots/**/*.diff.png
+**/tests/snapshots/**/*.new.png
+**/tests/snapshots/**/*.old.png
+
+# The demo flights' 3D models, built by flight/model/make.sh and flight/model/aircraft.sh.
+/flight/octant/stack.glb
+/flight/octant/petrel.glb
+/flight/octant/nightjar.glb
+/flight/octant/kestrel.glb
+/flight/octant/magpie.glb

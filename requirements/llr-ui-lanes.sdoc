@@ -1,0 +1,250 @@
+[DOCUMENT]
+TITLE: Low-level requirements: ui lanes
+UID: OCTANT-LLR-UI-LANES
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-207
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/grouped/space.rs
+TITLE: Legend column layout
+STATEMENT: >>>
+space::columns shall lay out a marker, the names, the values and the axis labels left to right without overlap, within 45 % of the panel's width.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/grouped/space.rs: a_wide_panel_gives_every_part_what_it_wants, a_narrow_panel_cuts_the_names_first_and_never_the_numbers.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-047
+
+[REQUIREMENT]
+UID: LLR-208
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/grouped/space.rs
+TITLE: Names give way first
+STATEMENT: >>>
+When the legend column would pass 45 % of the panel's width, space::columns shall narrow the names, down to 28 pt and then to none, keeping the values and axis labels at their full width.
+<<<
+VERIFIED_BY: app/src/ui/views/plot/grouped/space.rs: a_narrow_panel_cuts_the_names_first_and_never_the_numbers.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-047
+
+[REQUIREMENT]
+UID: LLR-209
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/grouped/entries.rs
+TITLE: Clipped regions
+STATEMENT: >>>
+The lanes plot shall draw each part of the legend column, each lane's labels and each lane's content with a painter clipped to that part's region.
+<<<
+VERIFIED_BY: app/src/tests/display_options.rs: a_narrow_window_keeps_every_legend_entry_out_of_the_lanes.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-047
+
+[REQUIREMENT]
+UID: LLR-210
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/grouped/plan.rs
+TITLE: Axis column fits its ticks
+STATEMENT: The lanes plot shall size its axis column from the same ticks each number lane draws.
+VERIFIED_BY: app/src/tests/lanes.rs: the_axis_column_is_as_wide_as_the_labels_drawn_in_a_tall_lane.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-047
+
+[REQUIREMENT]
+UID: LLR-211
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/grouped/space.rs
+TITLE: Number lane heights
+STATEMENT: >>>
+The lanes plot shall share the height the on/off and state rows leave equally among its number lanes, never under 24 pt each while the panel has room for that.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/grouped/space.rs: number_lanes_share_what_the_rows_leave, a_low_panel_gives_up_the_air_first_and_then_the_last_lanes.
+app/src/tests/plotting.rs: every_lane_is_in_view_from_the_start; app/src/ui/views/plot/grouped/space.rs: no_channels_means_no_lanes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-044
+
+[REQUIREMENT]
+UID: LLR-212
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/grouped/entries.rs
+TITLE: Too many entries for a lane
+STATEMENT: >>>
+If a number lane cannot fit its channels' legend entries 13 pt apart, then the lanes plot shall show those that fit and +n more for the rest.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/plotting.rs: a_lane_with_more_channels_than_fit_shows_what_fits_and_says_how_many_more.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-052
+
+[REQUIREMENT]
+UID: LLR-213
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/grouped/entries.rs
+TITLE: Source names when mixed
+STATEMENT: >>>
+While a plot holds channels of more than one recording, its lanes' legend entries shall show each channel's recording after its name.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/lanes.rs: two_sources_with_the_same_units_share_a_lane_each (each entry's accessible name holds the recording after the channel's name).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-052
+
+[REQUIREMENT]
+UID: LLR-214
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/grouped/entries.rs
+TITLE: Value caption
+STATEMENT: >>>
+While its legend shows values, the lanes plot shall write above its first lane values at hover, values at A or values last, as the legend reads them.
+<<<
+VERIFIED_BY: app/src/tests/cursors.rs: a_lanes_legend_reads_its_values_at_cursor_a.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-052
+
+[REQUIREMENT]
+UID: LLR-215
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/grouped/menu.rs
+TITLE: Lane value range
+STATEMENT: >>>
+When a number lane's range is set from its right-click menu, the lanes plot shall store that range on every channel of the lane.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/lanes.rs: a_manual_range_on_a_lane_applies_to_every_channel_in_it, a_manual_range_fixes_the_axis_and_automatic_restores_it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-044
+
+[REQUIREMENT]
+UID: LLR-216
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/grouped/absent.rs
+TITLE: Missing channels
+STATEMENT: >>>
+The lanes plot shall show each channel the plot holds that is not loaded as a muted row reading <id> — missing.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/snapshots/plots.rs: a_missing_channel_matches_baseline; app/src/tests/workspace.rs: a_missing_recording_leaves_missing_rows_that_save_again.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-033
+
+[REQUIREMENT]
+UID: LLR-321
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/grouped/plan.rs
+TITLE: Value column does not twitch
+STATEMENT: >>>
+The lanes plot shall keep its value column at least as wide as the widest value it has shown for the same plot holding the same channels in the same order.
+<<<
+VERIFIED_BY: app/src/ui/views/plot/grouped/plan.rs: the_value_memory_is_keyed_by_the_channels_not_their_count.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-047
+
+[REQUIREMENT]
+UID: LLR-681
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/grouped/entries.rs
+TITLE: A lane's +n more stays in its lane
+STATEMENT: >>>
+The +n more of a lane's legend shall be painted clipped to that lane's band, so that it never reaches the next lane.
+<<<
+VERIFIED_BY: app/src/ui/views/plot/grouped/entries.rs: a_lanes_more_text_is_clipped_to_its_own_band.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-052
+
+[REQUIREMENT]
+UID: LLR-1165
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/grouped/space.rs
+TITLE: Lanes of a low panel stay above the time labels
+STATEMENT: >>>
+No lane shall reach below the lanes' area, whose foot is the top of the time labels. In a panel too low for all lanes at 24 pt and with 8 pt around their rows, the lanes shall give up both together, as far as their legends stay whole (18 pt for a lane of one channel, 31 pt for a lane of several, and 1 pt around rows). Lanes and rows that have no place even so shall be left out from the last, and the foot of the legend column shall say how many channels that hides, and under the pointer which. As the panel becomes higher no lane shall become lower or be left out.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/grouped/space.rs: no_lane_ever_reaches_under_the_time_labels, a_low_panel_gives_up_the_air_first_and_then_the_last_lanes, a_number_lanes_legend_stays_in_its_lane.
+app/src/tests/lanes.rs: a_low_plot_says_how_many_channels_it_leaves_out.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-044
+
+[REQUIREMENT]
+UID: LLR-1178
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/role.rs
+TITLE: Whose value it is
+STATEMENT: >>>
+A plot shall draw and name the channels of the two flights compared by their flight: in its color, and with A, B or B − A after the channel in the legend, under the pointer, in the measurement table and in the Selection panel. A difference shall have the text color of the theme and the sign of its value.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/role.rs: a_role_says_whose_a_trace_is_by_its_color_and_its_name, only_a_difference_above_zero_has_a_plus. app/src/tests/flights.rs: a_plot_of_two_flights_says_whose_each_value_is.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-141
+
+[REQUIREMENT]
+UID: LLR-1179
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/grouped/titles.rs
+TITLE: The legend of a lane by channel
+STATEMENT: >>>
+In a plot by channel each lane shall have its channel as the title, and under it the values of its channels beside each other with their unit once. The area between a difference and zero shall be filled, and its lane shall have zero in its range.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/flights.rs: a_plot_of_two_flights_says_whose_each_value_is. app/src/ui/views/plot/area.rs: the_area_is_that_between_the_curve_and_zero. app/src/tests/snapshots/compare.rs: two_flights_by_channel_match_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-141
+
+[REQUIREMENT]
+UID: LLR-1180
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/grouped/lanes.rs
+TITLE: Two values on the axis of a low lane
+STATEMENT: The axis of a number lane shall have at least two labels wherever two have room 13 pt apart.
+VERIFIED_BY: >>>
+app/src/ui/views/plot/grouped/lanes.rs: a_low_lane_has_two_values_on_its_axis_when_they_have_room. app/src/ui/widgets/axis.rs: a_step_that_just_fits_is_taken.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-047

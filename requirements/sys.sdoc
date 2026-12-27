@@ -1,0 +1,299 @@
+[DOCUMENT]
+TITLE: System requirements
+UID: OCTANT-SYS
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: SYS-001
+STATUS: Active
+VERIFICATION: Demonstration
+PRIORITY: Must
+TITLE: Recordings from local files
+STATEMENT: Octant shall open a recording stored as a CSV file on the local file system.
+
+[REQUIREMENT]
+UID: SYS-002
+STATUS: Active
+VERIFICATION: Test
+PRIORITY: Must
+SPEC: D4
+TITLE: One time axis
+STATEMENT: Octant shall place the samples of every open recording on one absolute time axis.
+RATIONALE: Recordings made at the same time by different devices can then be compared moment by moment.
+
+[REQUIREMENT]
+UID: SYS-003
+STATUS: Active
+VERIFICATION: Demonstration
+PRIORITY: Must
+TITLE: Channels plotted over time
+STATEMENT: Octant shall plot the values of any loaded numeric, on/off or state channel against time.
+
+[REQUIREMENT]
+UID: SYS-004
+STATUS: Active
+VERIFICATION: Demonstration
+PRIORITY: Must
+TITLE: Several plots arranged by the user
+STATEMENT: Octant shall show several plots at once, in panels the user arranges.
+
+[REQUIREMENT]
+UID: SYS-005
+STATUS: Active
+VERIFICATION: Test
+PRIORITY: Must
+TITLE: Independent plot time ranges
+STATEMENT: >>>
+Octant shall let each plot either show the time range shared by the other plots or keep a time range of its own.
+<<<
+
+[REQUIREMENT]
+UID: SYS-006
+STATUS: Active
+VERIFICATION: Test
+PRIORITY: Must
+TITLE: Two-cursor measurement
+STATEMENT: >>>
+Octant shall show, for two cursors the user places in a plot, each channel's value at each cursor and the time between the cursors.
+<<<
+
+[REQUIREMENT]
+UID: SYS-007
+STATUS: Active
+VERIFICATION: Test
+PRIORITY: Must
+SPEC: D5
+TITLE: States over time
+STATEMENT: Octant shall show an on/off or state channel as the named state it holds at each time.
+
+[REQUIREMENT]
+UID: SYS-008
+STATUS: Active
+VERIFICATION: Test
+PRIORITY: Must
+TITLE: Missing data shown
+STATEMENT: >>>
+Octant shall show the stretches where an on/off or state channel has no samples as distinct from every state of the channel.
+<<<
+
+[REQUIREMENT]
+UID: SYS-009
+STATUS: Active
+VERIFICATION: Test
+PRIORITY: Must
+TITLE: Read problems reported
+STATEMENT: >>>
+When Octant opens a recording with rows or cells it cannot read, Octant shall tell the user how many rows it skipped and how many cells it could not read.
+<<<
+
+[REQUIREMENT]
+UID: SYS-010
+STATUS: Active
+VERIFICATION: Test
+PRIORITY: Must
+TITLE: Refusals explained
+STATEMENT: >>>
+If Octant does not open a file the user asked it to open, then Octant shall tell the user the reason.
+<<<
+
+[REQUIREMENT]
+UID: SYS-011
+STATUS: Active
+VERIFICATION: Test
+PRIORITY: Must
+SPEC: D8
+TITLE: Workspaces saved
+STATEMENT: Octant shall save its open recordings, its plots and their settings to a workspace file.
+
+[REQUIREMENT]
+UID: SYS-012
+STATUS: Active
+VERIFICATION: Test
+PRIORITY: Must
+SPEC: D8
+TITLE: Workspaces restored
+STATEMENT: >>>
+When the user opens a workspace file, Octant shall restore the recordings, plots and settings the file holds.
+<<<
+
+[REQUIREMENT]
+UID: SYS-013
+STATUS: Active
+VERIFICATION: Test
+PRIORITY: Must
+TITLE: Several recordings at once
+STATEMENT: Octant shall hold up to 256 recordings open at once.
+
+[REQUIREMENT]
+UID: SYS-014
+STATUS: Active
+VERIFICATION: Demonstration
+PRIORITY: Should
+TITLE: Sample recording
+STATEMENT: Octant shall open a built-in sample recording without a file from the user.
+
+[REQUIREMENT]
+UID: SYS-015
+STATUS: Active
+VERIFICATION: Demonstration
+PRIORITY: Must
+TITLE: No network
+STATEMENT: Octant shall work without a network connection.
+
+[REQUIREMENT]
+UID: SYS-016
+STATUS: Active
+VERIFICATION: Test
+PRIORITY: Must
+TITLE: Robust to file content
+STATEMENT: Octant shall keep running whatever bytes a recording or workspace file it is asked to open contains.
+
+[REQUIREMENT]
+UID: SYS-017
+STATUS: Active
+VERIFICATION: Demonstration
+PRIORITY: Should
+TITLE: Color schemes
+STATEMENT: Octant shall offer a dark and a light color scheme.
+
+[REQUIREMENT]
+UID: SYS-018
+STATUS: Active
+VERIFICATION: Test
+PRIORITY: Must
+TITLE: Interactive with large data
+STATEMENT: Octant shall draw a frame of a plot holding 1 000 000 state transitions in view within 16.7 ms.
+COMMENT: >>>
+Measured by an ignored release-mode test with a headless renderer; GPU drawing is not included. A 1 GB recording has not been measured.
+<<<
+
+[REQUIREMENT]
+UID: SYS-019
+STATUS: Active
+VERIFICATION: Test
+PRIORITY: Must
+TITLE: Interactive with wide files
+STATEMENT: Octant shall draw a frame of a workbench holding a recording of 4 000 columns within 16.7 ms.
+COMMENT: Measured by an ignored release-mode test with a headless renderer; GPU drawing is not included.
+
+[REQUIREMENT]
+UID: SYS-020
+STATUS: Active
+VERIFICATION: Test
+PRIORITY: Should
+TITLE: Channel appearance
+STATEMENT: Octant shall let the user choose each channel's color and line width.
+
+[REQUIREMENT]
+UID: SYS-021
+STATUS: Active
+VERIFICATION: Test
+PRIORITY: Should
+TITLE: Started from a command line
+STATEMENT: Octant shall start from a command line and print its usage when asked.
+
+[REQUIREMENT]
+UID: SYS-022
+STATUS: Active
+VERIFICATION: Demonstration
+PRIORITY: Must
+TITLE: Live data from a device
+STATEMENT: Octant shall plot the data a device streams to it while the data arrives.
+
+[REQUIREMENT]
+UID: SYS-023
+STATUS: Active
+VERIFICATION: Test
+PRIORITY: Should
+TITLE: A recording keeps who ran it and what was marked on it
+STATEMENT: >>>
+Octant shall keep, with a recording, who ran it, which device file described the device, and the moments the user marked while recording.
+<<<
+
+[REQUIREMENT]
+UID: SYS-024
+STATUS: Active
+VERIFICATION: Test
+PRIORITY: Should
+TITLE: Octant measures any range of a channel
+STATEMENT: >>>
+Octant shall give the statistics of a channel over any time range the user chooses, whatever the size of the recording.
+<<<
+
+[REQUIREMENT]
+UID: SYS-025
+STATUS: Active
+VERIFICATION: Test
+PRIORITY: Should
+TITLE: Octant lines up the runs of different sources in time
+STATEMENT: >>>
+Octant shall let the user line up in time the runs of different sources, such as two recordings of one test started at different moments, without changing the data.
+<<<
+
+[REQUIREMENT]
+UID: SYS-026
+STATUS: Active
+VERIFICATION: Test
+PRIORITY: Should
+TITLE: Octant compares two runs of one test
+STATEMENT: >>>
+Octant shall let the user compare two runs in one step: their channels in common drawn together, and what separates one from the other shown as a channel of its own.
+<<<
+
+[REQUIREMENT]
+UID: SYS-027
+STATUS: Active
+VERIFICATION: Test
+PRIORITY: Should
+TITLE: Octant remembers how the user set it up
+STATEMENT: >>>
+Octant shall remember the user's theme, live memory budget, window and dialog folders between launches, without putting them in a workspace.
+<<<
+
+[REQUIREMENT]
+UID: SYS-028
+STATUS: Active
+VERIFICATION: Demonstration
+PRIORITY: Must
+TITLE: Installed like any Windows program
+STATEMENT: >>>
+Octant shall come with an installer that puts it on a 64-bit Windows computer without administrator rights and without any other download.
+<<<
+
+[REQUIREMENT]
+UID: SYS-029
+STATUS: Active
+VERIFICATION: Test
+PRIORITY: Should
+TITLE: Plots as pictures
+STATEMENT: Octant shall write what a plot shows to a picture file for use in a report.
+
+[REQUIREMENT]
+UID: SYS-030
+STATUS: Active
+VERIFICATION: Test
+PRIORITY: Must
+TITLE: Data shown on a 3D model
+STATEMENT: Octant shall show the data of one or more devices as the movement of a 3D model.
+
+[REQUIREMENT]
+UID: SYS-031
+STATUS: Active
+VERIFICATION: Test
+PRIORITY: Must
+TITLE: Positions shown on a map
+STATEMENT: Octant shall show on a map of the Earth where the vehicles of its data are and have been.
+
+[REQUIREMENT]
+UID: SYS-032
+STATUS: Active
+VERIFICATION: Test
+PRIORITY: Must
+TITLE: Alerts
+STATEMENT: >>>
+Octant shall tell the user when a channel was outside its limits, how far and for how long, and when a source or some of its channels stopped sending, the same for live data as for its recording.
+<<<

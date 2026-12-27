@@ -1,0 +1,292 @@
+[DOCUMENT]
+TITLE: Low-level requirements: ui connect
+UID: OCTANT-LLR-UI-CONNECT
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-444
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/connect.rs
+TITLE: Open the form
+STATEMENT: >>>
+The welcome page's Connect… button, the Connect… item of the Sources panel's + menu and Ctrl L shall each open the Connect form.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/form.rs: the_connect_form_opens_checks_and_connects, ctrl_l_opens_the_form; app/src/tests/live/add_menu.rs: the_plus_menu_is_reachable_with_a_live_source_open.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-445
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/connect/form.rs
+TITLE: Simulator limits
+STATEMENT: >>>
+The Connect form shall refuse a simulator rate outside 1 to 20 000 Hz or a channel count outside 1 to 16, with a sentence that says what is wrong.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/connect/form/tests.rs: the_simulator_limits_are_the_form_limits, an_invalid_value_says_what_is_wrong.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-446
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/connect/form.rs
+TITLE: UDP limits
+STATEMENT: >>>
+The Connect form shall refuse a UDP port outside 1 to 65 535, with a sentence that says what is wrong.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/connect/form/tests.rs: a_udp_port_is_one_to_65535_on_all_interfaces, an_invalid_value_says_what_is_wrong.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-447
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/connect/settings.rs
+TITLE: UDP listens everywhere
+STATEMENT: >>>
+The Connect form shall say that a UDP source listens on all network interfaces and accepts the first sender only, and bind it to all of them.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/connect/form/tests.rs: a_udp_port_is_one_to_65535_on_all_interfaces.
+app/src/tests/live/form.rs: the_connect_form_opens_checks_and_connects.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-448
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/connect/form.rs
+TITLE: Connect needs valid values
+STATEMENT: While a value of the Connect form is invalid, the form's Connect button shall be disabled.
+VERIFIED_BY: app/src/tests/live/form.rs: the_connect_form_opens_checks_and_connects.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-449
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/connect.rs
+TITLE: Connect starts the source
+STATEMENT: When the user presses Connect with valid values, the form shall start that connection and close.
+VERIFIED_BY: >>>
+app/src/tests/live/form.rs: the_connect_form_opens_checks_and_connects.
+app/src/ui/regions/connect/form/tests.rs: the_defaults_connect_the_simulator.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-450
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/connect.rs
+TITLE: Close the form
+STATEMENT: The form's Cancel button and the Escape key shall close it without starting a connection.
+VERIFIED_BY: app/src/tests/live/form.rs: cancel_and_escape_close_the_form.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-451
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/connect.rs
+TITLE: Inside the window
+STATEMENT: >>>
+At the smallest window, the Connect form shall be fully inside the window and under 760 pt wide; settings that do not fit shall scroll while its title and buttons stay in view.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/form.rs: the_form_is_centred_and_inside_the_smallest_window.
+app/src/tests/snapshots/connect.rs: the_connect_form_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-452
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/connect.rs
+TITLE: The form does not depend on a panel
+STATEMENT: The Connect form shall show whichever panels are hidden.
+VERIFIED_BY: >>>
+app/src/tests/live/form.rs: the_form_is_centred_and_inside_the_smallest_window; app/src/tests/live/add_menu.rs: ctrl_l_opens_the_form_with_a_source_open_and_the_panel_hidden.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-486
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/connect.rs
+TITLE: The form opens in the middle of the window
+STATEMENT: >>>
+The Connect form shall open centred from left to right, whatever opened it, and its top shall stay in place while its height changes and it fits below.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/form.rs: the_form_is_centred_and_inside_the_smallest_window; app/src/tests/live/add_menu.rs: the_plus_menu_is_reachable_with_a_file_open_and_connects.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-544
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/connect/settings.rs
+TITLE: The form offers Serial
+STATEMENT: >>>
+The Connect form shall offer a Serial choice with the listed ports, a port, a baud rate from 50 to 4 000 000 defaulting to 115200, parity None, Even or Odd, and one or two stop bits, and shall show the data bits: 8, or those of the chosen device file.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/connect/lists.rs: a_listed_port_says_its_name_once.
+app/src/ui/regions/connect/form/tests.rs: the_serial_defaults_are_115200_8n1_and_a_port_is_needed.
+app/src/tests/live/form.rs: the_serial_form_lists_the_ports_and_connects_with_its_defaults, the_connect_form_fills_its_settings_from_a_chosen_device_file_and_lists_a_refused_one_muted.
+app/src/live/request/tests.rs: every_serial_setting_reaches_the_port.
+app/src/tests/snapshots/connect.rs: the_serial_connect_form_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-545
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/connect/form.rs
+TITLE: Serial needs a port
+STATEMENT: >>>
+If the Serial choice has no port or a baud rate outside its range, then the Connect form shall disable Connect and say what is wrong.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/connect/form/tests.rs: the_serial_defaults_are_115200_8n1_and_a_port_is_needed.
+app/src/tests/live/form.rs: the_serial_form_lists_the_ports_and_connects_with_its_defaults.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-551
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/connect/settings.rs
+TITLE: The form chooses where time comes from
+STATEMENT: >>>
+The Connect form shall let a UDP, TCP or serial connection take time from the arrival of the data, by default, or from the first column of each line in ms, s, µs or ns, and shall offer no such choice for the simulator.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/form.rs: first_column_time_with_a_unit_is_what_the_udp_and_serial_forms_ask_for.
+app/src/tests/snapshots/connect.rs: the_serial_connect_form_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-617
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/connect/form.rs
+TITLE: The Connect form connects from a device file
+STATEMENT: >>>
+For UDP, TCP and serial the Connect form shall list None and each device file, a refused file muted with its error on hover and not choosable; choosing a file shall fill the baud rate, data bits, parity, stop bits, UDP port or serial port and time source from it and make the request carry the device, whose framing, decoder and channel names the reader then uses; the live source's hover shall name the device and its file.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/form.rs: the_connect_form_fills_its_settings_from_a_chosen_device_file_and_lists_a_refused_one_muted. app/src/tests/snapshots/connect.rs: the_connect_form_with_a_device_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-099
+
+[REQUIREMENT]
+UID: LLR-621
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/connect/lists.rs
+TITLE: A known port connects from its row
+STATEMENT: >>>
+The Connect form shall list a serial port that a device file matches by the device's name and then the port, connect it at once with the file's settings when it is chosen and close, offer a button after it that fills the form from the file instead, and say in the hover which other files matched; a device file that matches a UDP port shall be an item of the Sources menu by name that listens on that port; the device files shall be read again each time the form or the menu opens.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/form.rs: a_known_port_in_the_connect_form_connects_at_once_with_its_files_settings. app/src/tests/snapshots/connect.rs: the_port_list_with_a_known_device_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-100
+
+[REQUIREMENT]
+UID: LLR-1045
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live/recording.rs
+TITLE: Record from the first sample
+STATEMENT: >>>
+When the Connect form connects with Record from the first sample ticked, Octant shall record the source to one Octant recording that begins with the first sample its reader decoded.
+<<<
+VERIFIED_BY: >>>
+app/src/live/recording/tests.rs: a_source_connected_to_be_recorded_is_recorded_from_its_first_sample.
+app/src/tests/live/form.rs: the_ticked_box_connects_and_records.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-1046
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/widgets/chrome.rs
+TITLE: The window waits for a dialog
+STATEMENT: >>>
+While the Connect form or the Settings dialog is open, the window behind it shall be darkened and take no clicks.
+<<<
+VERIFIED_BY: app/src/tests/live/form.rs: the_window_behind_the_form_takes_no_clicks.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-1208
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/connect/form.rs
+TITLE: Connecting to a device over TCP
+STATEMENT: >>>
+The Connect form shall connect to a device over TCP by its host and port, and shall say what is wrong with an address that cannot be one. A connection that fails or that the device closes shall give a notice with the reason, and connecting to the same address again shall continue the same source. A device file shall match a TCP address, and one that does shall be an item of the + menu.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/connect/form/tests.rs: a_tcp_address_is_a_host_and_a_port. app/src/tests/live/tcp.rs: a_tcp_device_is_read_and_a_reconnect_continues_its_source, a_tcp_port_nobody_listens_on_says_so. app/src/devices/folder/tests.rs: network_devices_are_listed_by_file_name_with_their_address. app/src/devices/remember/tests.rs: a_tcp_device_is_remembered_by_its_address.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088

@@ -1,0 +1,88 @@
+[DOCUMENT]
+TITLE: Low-level requirements: core watch
+UID: OCTANT-LLR-CORE-WATCH
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-1130
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/watch.rs
+TITLE: Stretches outside the limits
+STATEMENT: >>>
+Two samples outside the limits shall belong to one stretch when no sample between them is inside or they are less than the settling time apart, and a stretch shall be over with the first sample inside that is the settling time or more after its last one outside. A stretch shall say its first and last sample outside, the most severe level it reached and when, and the value farthest outside the limits of that level. `NaN` shall neither begin a stretch nor end one. Reading the samples in batches of any size, with the oldest let go of after they were read, shall give what reading them at once gives. A watch given a hold time shall leave out a stretch whose last sample outside is less than that after its first.
+<<<
+VERIFIED_BY: >>>
+origin/src/watch.rs: a_value_that_chatters_at_its_limit_is_one_excursion, a_warning_that_becomes_an_alarm_is_one_excursion_at_alarm, a_value_outside_for_less_than_the_hold_time_is_left_out, no_reading_neither_begins_an_excursion_nor_ends_one, the_same_samples_give_the_same_excursions_however_they_arrive, what_the_live_memory_lets_go_of_changes_nothing_that_was_read, a_channel_without_numbers_or_limits_has_no_excursions.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-135
+
+[REQUIREMENT]
+UID: LLR-1131
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/watch.rs
+TITLE: Samples inside the limits are passed over
+STATEMENT: >>>
+While no stretch is open, the samples inside the limits shall be passed over by the channel's min/max index. A call shall do no more work than it is allowed, and say whether there is more to read.
+<<<
+VERIFIED_BY: >>>
+origin/src/watch.rs: a_long_recording_is_passed_over_and_its_one_sample_outside_found, the_same_samples_give_the_same_excursions_however_they_arrive.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-135
+
+[REQUIREMENT]
+UID: LLR-1142
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/silence.rs
+TITLE: What a silence is
+STATEMENT: >>>
+A channel shall be silent when it has no sample for more than 2 s and for more than five of the intervals it had before, the longest one in sixteen of the last 64 left out, and never with fewer than eight of them known. When no channel of a source has a sample that shall be one silence, the source's. A channel shall have one of its own only when it was silent for as long in the time in which others were not, and channels that were silent from and until the same samples shall have it together. A silence shall last until the next sample or, when that came over another connection, until the end of the one before.
+<<<
+VERIFIED_BY: >>>
+origin/src/silence.rs: a_source_that_stops_is_silent_after_two_seconds, a_slow_source_is_silent_after_five_of_its_intervals, nothing_is_expected_of_a_channel_that_has_hardly_begun, a_silence_does_not_hide_the_next_and_pauses_that_are_usual_are_none, a_message_that_stops_while_others_come_is_silent_on_its_own, a_board_that_stops_is_one_silence_however_many_messages_it_sends, what_is_between_two_connections_was_not_listened_to.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-138
+
+[REQUIREMENT]
+UID: LLR-1143
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/silence.rs
+TITLE: Silences are found alike live and at once, in few steps
+STATEMENT: >>>
+Reading the samples in batches of any size, with the oldest let go of after they were read, shall give the silences that reading them at once gives. Samples near together shall be passed over in growing steps, and channels that share their times shall be read once. A call shall do about as many steps as it is allowed, and say whether there is more to read.
+<<<
+VERIFIED_BY: >>>
+origin/src/silence.rs: the_same_samples_give_the_same_silences_however_they_arrive, what_the_live_memory_lets_go_of_changes_nothing_that_was_read, a_long_recording_is_read_in_a_few_steps, channels_that_share_their_times_are_read_once. origin/src/column/tests/views.rs: partition_point_finds_the_same_place_as_a_slice_does.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-138
+
+[REQUIREMENT]
+UID: LLR-1200
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/watch/states.rs
+TITLE: Stretches in a state
+STATEMENT: >>>
+For an on/off or state channel and a level for each of its states, the core shall find each stretch in a state whose level is not normal: from the sample that set it until the next change or the newest sample, the first state of the channel among them, two states with a level one after the other as two stretches. A state that a later sample of the same time replaced shall not count. Reading in batches of any size, with the oldest samples let go of after they were read, shall give what reading them at once gives.
+<<<
+VERIFIED_BY: >>>
+origin/src/watch/states.rs: each_time_in_a_state_with_a_level_is_a_stretch, a_number_channel_is_in_no_state, a_state_put_back_at_the_same_time_was_never_entered, the_same_samples_give_the_same_stretches_however_they_arrive.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-135

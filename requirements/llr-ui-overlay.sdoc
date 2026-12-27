@@ -1,0 +1,324 @@
+[DOCUMENT]
+TITLE: Low-level requirements: ui overlay
+UID: OCTANT-LLR-UI-OVERLAY
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-193
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/overlay.rs
+TITLE: Overlay traces
+STATEMENT: >>>
+The overlay plot shall draw a numeric channel as a line in its color and an on/off or state channel as steps, with a vertical bar from minimum to maximum in each decimated column.
+<<<
+VERIFIED_BY: app/src/tests/snapshots/plots.rs: an_overlay_matches_baseline.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043
+
+[REQUIREMENT]
+UID: LLR-194
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/trace.rs
+TITLE: Sample dots
+STATEMENT: >>>
+While Show samples is on and a channel has fewer than 200 points in view, the overlay plot shall draw a dot on each of its samples.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/snapshots/plots.rs: the_plot_samples_match_baseline; app/src/tests/plot_style.rs: the_selection_panel_switches_samples_on_and_the_menu_too.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043
+
+[REQUIREMENT]
+UID: LLR-195
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/frame.rs
+TITLE: Automatic value range
+STATEMENT: >>>
+While its value range is automatic, the overlay plot shall show the visible data's range padded by 6 % on each side, and ±1 around a flat line.
+<<<
+VERIFIED_BY: app/src/ui/views/plot/frame.rs: the_automatic_range_pads_the_data_and_handles_flat_lines_and_none.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043
+
+[REQUIREMENT]
+UID: LLR-196
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/overlay.rs
+TITLE: Value axis gestures
+STATEMENT: >>>
+The overlay plot shall pan its value axis on a vertical drag and zoom it on Shift with the wheel, making its value range manual.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/plot_style.rs: a_vertical_drag_pans_the_value_axis_into_a_manual_range, shift_scroll_zooms_the_value_axis_and_a_double_click_resets_it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043
+
+[REQUIREMENT]
+UID: LLR-197
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/overlay.rs
+TITLE: Double-click resets the values
+STATEMENT: When the overlay plot is double-clicked, it shall make its value range automatic.
+VERIFIED_BY: app/src/tests/plot_style.rs: shift_scroll_zooms_the_value_axis_and_a_double_click_resets_it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043
+
+[REQUIREMENT]
+UID: LLR-198
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/overlay/entries.rs
+TITLE: Overlay legend line
+STATEMENT: >>>
+The overlay plot shall draw its legend above its area, line by line, in at most a quarter of the panel's height, ending with +n more for entries that do not fit.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/overlay/entries.rs: the_legend_takes_a_quarter_of_the_height_at_most.
+app/src/ui/views/plot/legend_grid.rs: a_legend_that_does_not_fit_counts_the_rest_and_keeps_room_to_say_so.
+app/src/tests/overlay.rs: a_new_plot_overlays_and_the_legend_shows_a_value_and_a_unit.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-052
+
+[REQUIREMENT]
+UID: LLR-199
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/prepared.rs
+TITLE: Legend value time
+STATEMENT: >>>
+A legend entry shall show its channel's value and unit at the hovered time, else at cursor A, else at the end of the visible range; where the channel has no value at the hovered time or at cursor A (inside one of its gaps, before its first sample or after its last) the entry shall say no data.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/prepared.rs: the_legend_value_is_at_the_hover_then_at_a_then_the_last_visible_sample.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-052
+
+[REQUIREMENT]
+UID: LLR-200
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/overlay/entries.rs
+TITLE: Legend click hides
+STATEMENT: >>>
+When a legend entry is clicked, the plot shall hide its channel in that plot if shown and show it if hidden.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/plot_style.rs: clicking_a_legend_entry_hides_and_shows_its_channel; app/src/tests/lanes.rs: a_legend_click_hides_one_channel_of_a_shared_lane.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-052
+
+[REQUIREMENT]
+UID: LLR-201
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/overlay.rs
+TITLE: Crosshair
+STATEMENT: >>>
+While the pointer is over the overlay plot's area, the overlay plot shall draw a crosshair through the pointer and a dot on each trace at the hovered time where the channel has a value (not in a gap, before its first sample or after its last), and the hover box shall show no data, in the muted color, for a channel that has none there, and the legend's value at the hover time shall follow the same rule.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/snapshots/plots.rs: the_plot_hover_matches_baseline.
+app/src/tests/snapshots/plots.rs: a_hover_inside_a_gap_says_no_data_for_the_channel_that_has_none.
+origin/src/channel/tests/gaps.rs: a_channel_has_a_value_except_in_a_gap_before_its_first_sample_and_after_its_last.
+app/src/ui/views/plot/prepared.rs: the_legend_value_is_at_the_hover_then_at_a_then_the_last_visible_sample.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-051
+
+[REQUIREMENT]
+UID: LLR-202
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/overlay.rs
+TITLE: One cursor
+STATEMENT: >>>
+While exactly one cursor is placed, the plot shall draw it as a solid line in the text color with its letter in a tag above the area.
+<<<
+VERIFIED_BY: app/src/tests/snapshots/plots.rs: cursors_match_baseline.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-049
+
+[REQUIREMENT]
+UID: LLR-203
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/marks.rs
+TITLE: Two cursors
+STATEMENT: While both cursors are placed, the plot shall draw A and B each in its own measurement color.
+VERIFIED_BY: app/src/tests/snapshots/plots.rs: the_plot_hover_matches_baseline.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-049
+
+[REQUIREMENT]
+UID: LLR-204
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/measure.rs
+TITLE: Values at both cursors
+STATEMENT: >>>
+While both cursors of a plot are placed, its measurement table, the only one there, shall have for each shown number and on/off channel its value at A and at B in its first columns, also where no sample lies between them, and shall say of each state a state channel is in at a cursor at which one.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/plot_style.rs: two_cursors_show_one_table_with_the_values_at_both. app/src/ui/views/plot/measure/tests.rs: a_value_held_between_two_samples_is_there_though_no_sample_is, on_off_and_state_rows_say_what_they_are_at_the_cursors.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-050
+
+[REQUIREMENT]
+UID: LLR-205
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/measure.rs
+TITLE: Change written as the values
+STATEMENT: >>>
+The measurement table shall write a numeric change with a sign and the decimals of the values, and whole numbers and their change without decimals, to the last digit; where a channel has no value at a cursor (inside one of its gaps, before its first sample or after its last) its cell shall say no data and its change shall be a dash.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/measure/tests.rs: whole_numbers_are_whole_and_a_change_has_its_sign, a_cursor_in_a_gap_has_no_data_and_no_change.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-050
+
+[REQUIREMENT]
+UID: LLR-206
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/menu.rs
+TITLE: Overlay menu
+STATEMENT: >>>
+The overlay plot's right-click menu shall offer Place cursor A here, Place cursor B here, Clear cursors, Automatic value axis, Show samples, Legend and hover, Remove channel and Close plot.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/plot_style.rs: the_menu_places_a_cursor_where_it_was_opened, the_menu_removes_a_channel_and_offers_the_automatic_axis_only_when_manual.
+app/src/tests/plot_style.rs: the_automatic_axis_entry_is_enabled_once_the_range_is_manual.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-049
+
+[REQUIREMENT]
+UID: LLR-572
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/trace.rs
+TITLE: A number line is not drawn across a gap
+STATEMENT: >>>
+A number trace in an overlaid plot or a lane shall end its line before each break of its VisibleTrace and begin a new one after it, so that no line joins the two samples of a gap.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/gaps.rs: a_gap_of_one_channel_breaks_its_line_and_shades_nothing, a_gap_both_channels_share_breaks_both_lines_and_is_shaded; app/src/tests/snapshots/plots.rs: gaps_break_lines_and_are_shaded_in_overlay_and_lanes; app/src/tests/snapshots/live.rs: a_reconnected_source_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-046
+
+[REQUIREMENT]
+UID: LLR-573
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/gaps.rs
+TITLE: A gap every channel shares is hatched
+STATEMENT: >>>
+An overlaid plot shall hatch under its lines, as a row does, each visible stretch in which every channel shown in it has a gap, and a lane the stretches in which every channel shown in that lane has a gap; where only some of the channels have a gap their lines break and nothing is hatched; time before a channel's first sample or after its last is not hatched; a stretch narrower than one point is not hatched.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/gaps.rs: shared_gaps_are_the_intersection_of_every_channels_gaps, a_gap_both_channels_share_breaks_both_lines_and_is_shaded, a_gap_of_one_channel_breaks_its_line_and_shades_nothing, lanes_shade_per_lane_from_the_channels_of_that_lane; app/src/tests/snapshots/plots.rs: gaps_break_lines_and_are_shaded_in_overlay_and_lanes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-046
+
+[REQUIREMENT]
+UID: LLR-574
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/gaps.rs
+TITLE: Spread live data draws one unbroken line
+STATEMENT: >>>
+Live data whose lines arrive in bursts shall draw as one unbroken line, because the reader spreads the lines of a read (LLR-568 to LLR-570) and no gap is found in a steady stream.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/gaps.rs: clumped_live_data_spread_by_the_reader_is_one_unbroken_line; origin/src/ingest/live/tests/udp.rs: host_time_lines_of_one_datagram_are_spread_and_leave_no_gaps.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-046
+
+[REQUIREMENT]
+UID: LLR-1034
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/trace.rs
+TITLE: A trace does not draw over its own columns
+STATEMENT: >>>
+In a decimated column a trace's line shall go from the first value to the nearer extreme, to the other extreme and to the last value, leaving out each point within a tenth of a pixel of the one before.
+<<<
+RATIONALE: >>>
+A line that goes back over a column looks wider than it is, by up to twice on a slope, and costs twice the triangles.
+<<<
+VERIFIED_BY: app/src/ui/views/plot/trace.rs: a_column_on_a_slope_is_two_points_and_no_column_loses_an_extreme.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043
+
+[REQUIREMENT]
+UID: LLR-1043
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/strip.rs
+TITLE: A decimated trace is a strip
+STATEMENT: >>>
+A solid number trace with decimated columns shall be drawn as one strip for each stretch without a gap, which spans in each column the smallest to the largest value and reaches the last value of the column before, with half the line's width above and below. A column that reaches far out of its neighbor shall be a pixel wide at its full height, so that a peak is seen whole and a jump without breaks wherever they lie in a pixel; a stretch of one column shall be a bar as wide as the line.
+<<<
+RATIONALE: >>>
+The line tessellator gives each turn of a line that goes up and down in every column its own joins: about 12 vertices a column against 4, and 12.7 ms a frame against 3.7 ms with 64 channels at 2560 x 1440.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/strip.rs: a_strip_holds_every_extreme_closes_jumps_and_draws_a_lone_column, a_spike_is_seen_whole_and_a_jump_has_no_breaks_wherever_they_lie_in_a_pixel.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043
+
+[REQUIREMENT]
+UID: LLR-1095
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/overlay/entries.rs
+TITLE: Room for the count of hidden entries
+STATEMENT: >>>
+When entries do not fit in the legend, the overlay plot shall leave 56 pt free at the end of the legend's last line for the +n more text.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/legend_grid.rs: a_legend_that_does_not_fit_counts_the_rest_and_keeps_room_to_say_so.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-052

@@ -1,0 +1,118 @@
+[DOCUMENT]
+TITLE: Low-level requirements: app picture
+UID: OCTANT-LLR-APP-PICTURE
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-1062
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/dock/tabs.rs
+TITLE: Export from the panel menu
+STATEMENT: When the active view of a panel is a plot, the panel menu shall offer "Export as a picture…".
+VERIFIED_BY: app/src/tests/picture.rs: the_panel_menu_exports_the_plot_as_a_png.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-128
+
+[REQUIREMENT]
+UID: LLR-1063
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/picture.rs
+TITLE: The extension chooses the format
+STATEMENT: >>>
+Format::of shall return SVG for a path ending in .svg and PNG for one ending in .png, in any letter case, and nothing for any other path.
+<<<
+VERIFIED_BY: app/src/picture.rs: a_format_is_read_from_the_extension.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-128
+
+[REQUIREMENT]
+UID: LLR-1064
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/files/exports.rs
+TITLE: A name without a picture extension
+STATEMENT: If the chosen name ends in neither .png nor .svg, then the app shall add .png to it and write a PNG.
+VERIFIED_BY: app/src/tests/picture.rs: a_name_without_a_picture_extension_gets_png.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-128
+
+[REQUIREMENT]
+UID: LLR-1065
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/picture.rs
+TITLE: The picture holds the plot alone
+STATEMENT: The picture shall hold the shapes the plot painted without a hover line, hover box, notice or menu.
+VERIFIED_BY: app/src/tests/picture.rs: a_picture_shows_neither_the_pointer_nor_what_it_hovers.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-128
+
+[REQUIREMENT]
+UID: LLR-1066
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/picture.rs
+TITLE: Text as outlines
+STATEMENT: The SVG shall hold every letter as an outline and name no font.
+VERIFIED_BY: app/src/tests/picture.rs: an_svg_holds_the_traces_in_their_colors_and_no_font.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-128
+
+[REQUIREMENT]
+UID: LLR-1067
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/picture.rs
+TITLE: PNG at twice the size
+STATEMENT: The PNG shall have 2 pixels for each point of the plot's width and height.
+VERIFIED_BY: app/src/picture.rs: a_picture_starts_at_the_plots_corner_and_keeps_the_clipping.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-128
+
+[REQUIREMENT]
+UID: LLR-1068
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/picture.rs
+TITLE: A dense trace is one outline a stretch
+STATEMENT: The SVG shall hold a decimated trace as one closed outline for each stretch between two gaps.
+VERIFIED_BY: app/src/tests/picture.rs: a_dense_trace_is_one_outline_on_each_side_of_a_gap.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-128
+
+[REQUIREMENT]
+UID: LLR-1069
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: app/src/files/exports.rs
+TITLE: Written off the interface thread
+STATEMENT: The app shall make and write the picture on a worker thread.
+VERIFIED_BY: app/src/files/exports.rs: write_picture.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-128
+
+[REQUIREMENT]
+UID: LLR-1070
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/files/exports.rs
+TITLE: A picture that cannot be written
+STATEMENT: If the picture cannot be written, then the app shall show a notice naming the file and the reason.
+VERIFIED_BY: app/src/tests/picture.rs: a_picture_that_cannot_be_written_is_a_notice.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-128

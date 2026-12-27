@@ -1,0 +1,140 @@
+[DOCUMENT]
+TITLE: Low-level requirements: tools sim
+UID: OCTANT-LLR-TOOLS-SIM
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-953
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: tools/octant-sim/src/args.rs
+TITLE: octant-sim reads its command line by hand
+STATEMENT: >>>
+The octant-sim command line shall take udp with an address, or serial with a port and a baud rate, with the options rate, seed, lines, profile and binary in any place, shall print its usage for help, and shall refuse any other input with one sentence that names what is wrong.
+<<<
+VERIFIED_BY: >>>
+tools/octant-sim/src/args.rs: udp_with_only_an_address_takes_the_defaults, serial_takes_a_port_a_baud_rate_and_options_in_any_place, help_wins_wherever_it_is, each_mistake_is_one_sentence_naming_it, the_usage_names_the_reference_device_file.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-122
+
+[REQUIREMENT]
+UID: LLR-954
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: tools/octant-sim/src/main.rs
+TITLE: octant-sim streams whole lines and ends with a status
+STATEMENT: >>>
+octant-sim shall send the simulator's bytes to its UDP address in datagrams of whole lines, or to its serial port as they come, shall end with status 0 after the last line, with status 2 on a bad command line and with status 1 and one line on standard error when the address, the port or the rate cannot be used.
+<<<
+VERIFIED_BY: >>>
+tools/octant-sim/src/main.rs: lines_are_cut_whole_and_within_the_limit, a_rest_without_a_line_end_is_kept. tools/octant-sim/tests/cli.rs: help_prints_the_usage_and_names_the_device_file, a_bad_command_line_exits_non_zero_with_one_line, an_address_that_cannot_be_used_exits_non_zero_with_one_line, a_short_reference_stream_arrives_over_udp_as_the_boards_lines.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-122
+
+[REQUIREMENT]
+UID: LLR-955
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: firmware/reference/reference.toml
+TITLE: The reference device file names the profile's columns
+STATEMENT: >>>
+The reference device file shall read with the app's device parser and name, after the time column, the columns of the reference profile in their order, with the four on/off signals as booleans, mode as a state of IDLE, MASKED and BUSY, and warning and alarm limits on irq_lat_max_ns and cpu_load_pct that the profile crosses as it says.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/sim.rs: the_reference_device_file_names_the_profiles_columns_in_order, the_profile_crosses_the_device_files_limits_as_it_says.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-122
+
+[REQUIREMENT]
+UID: LLR-956
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/tests/sim.rs
+TITLE: octant-sim drives the app end to end over UDP
+STATEMENT: >>>
+When octant-sim is run with the reference profile into the app's UDP connection read with the reference device file, the app shall show mode as a state with its three labels, the buttons and LEDs as on/off channels, every line sent, and a card of irq_lat_max_ns in the warning colour while button A is held.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/sim.rs: octant_sim_into_the_app_gives_a_state_on_off_buttons_and_an_amber_card_while_a_is_held.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-122
+
+[REQUIREMENT]
+UID: LLR-957
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: firmware/reference/app/telemetry.c
+TITLE: The firmware sends a mode column that follows the buttons
+STATEMENT: >>>
+The reference firmware shall send mode as the last column of each line with no decimals, 0 while no button is held, 1 while button A is held and 2 while button B is held, from the same reading of the buttons as btn_a and btn_b of that line, and shall keep its header, its column table and its line buffer in step with the 14 columns.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/sim.rs: the_firmwares_column_table_the_device_file_and_the_profile_hold_the_same_columns (the table, the header and the mode values). The behaviour on the board is the checklist in firmware/reference/README.md.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-123
+
+[REQUIREMENT]
+UID: LLR-958
+STATUS: Active
+VERIFICATION: Demonstration
+COMPONENT: firmware/reference/README.md
+TITLE: The reference setup is checked on the board
+STATEMENT: >>>
+The README of the reference firmware shall give the toolchain versions, the build and flash steps, the serial link and a checklist by which a user sees mode as a state timeline, irq_lat_max_ns turn amber and mode MASKED while button A is held, and BUSY while button B is held.
+<<<
+VERIFIED_BY: >>>
+firmware/reference/README.md: the checklist under What to expect in Octant. Run by hand with the board, not by the build.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-123
+
+[REQUIREMENT]
+UID: LLR-1203
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: tools/flight-sim/src/petrel.rs
+TITLE: An uncrewed aircraft flies from runway to runway
+STATEMENT: >>>
+The flight simulator shall fly a fixed-wing uncrewed aircraft as a rigid body, steered only by its surfaces, throttle, gear, wingtips and brakes: take-off, climb, a run through waypoints above Mach 2.7, descent and a landing on the runway it left, upright, within 10 m of its middle line and sinking less than 1.5 m/s, in the gusts of any of three seeds. It shall send its attitude and moving parts 50 times a second, and its place, air data, engine and fuel 10 times a second, as the device file flight/octant/petrel.toml describes them.
+<<<
+VERIFIED_BY: >>>
+tools/flight-sim/src/petrel.rs: it_flies_its_route_and_lands_on_the_runway_in_any_gusts, the_attitude_sent_is_that_of_the_aircraft, its_messages_are_as_long_as_the_device_file_says.
+tools/flight-sim/src/air.rs: the_air_is_that_of_the_standard_atmosphere.
+app/src/devices/read/tests.rs: the_demo_missions_device_files_are_valid.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-122
+
+[REQUIREMENT]
+UID: LLR-1213
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: tools/flight-sim/src/kestrel.rs
+TITLE: A small rocket flies and lands on its engine
+STATEMENT: >>>
+The flight simulator shall fly a small rocket as a rigid body, steered only by its throttle, nozzle, fins and thrusters: ignition, ascent, coast to between 76 and 82 km, fall and a landing on its engine, on its legs, within 8 m of the middle of the other pad, leaning less than 3 degrees and sinking less than 2 m/s, in the wind of any of eight seeds. It shall send its attitude and moving parts 50 times a second, and its place, air data, engine and propellant 10 times a second, as the device file flight/octant/kestrel.toml describes them.
+<<<
+VERIFIED_BY: >>>
+tools/flight-sim/src/kestrel.rs: it_flies_to_the_edge_of_space_and_lands_on_its_pad_in_any_wind, its_messages_are_as_long_as_the_device_file_says.
+tools/flight-sim/src/air.rs: the_air_is_that_of_the_standard_atmosphere.
+app/src/devices/read/tests.rs: the_demo_missions_device_files_are_valid.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-122

@@ -1,0 +1,731 @@
+[DOCUMENT]
+TITLE: Low-level requirements: app live
+UID: OCTANT-LLR-APP-LIVE
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-434
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live.rs
+TITLE: Frame budget
+STATEMENT: >>>
+Live::poll shall hand the state at most 64 messages of each connection in one frame and request a repaint while more are waiting.
+<<<
+VERIFIED_BY: >>>
+app/src/live/tests.rs: a_burst_gets_at_most_the_budget_a_frame_and_a_repaint; app/src/live/link.rs: a_burst_is_taken_in_slices_of_the_budget.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-089
+
+[REQUIREMENT]
+UID: LLR-435
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live.rs
+TITLE: Join when finished
+STATEMENT: >>>
+Live::poll shall join a connection only when its thread has finished and its queue is empty, then report its final counters, if the report has any, and its end.
+<<<
+VERIFIED_BY: >>>
+app/src/live/tests.rs: a_connection_whose_thread_finished_is_joined_and_reported_after_its_queue, an_idle_connection_stays_open_and_is_not_stopped.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-089
+
+[REQUIREMENT]
+UID: LLR-436
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live.rs
+TITLE: Disconnect does not wait
+STATEMENT: Live::run shall stop a connection without waiting for its thread.
+VERIFIED_BY: app/src/live/tests.rs: disconnect_only_stops_and_connect_over_the_limit_says_why.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-089
+
+[REQUIREMENT]
+UID: LLR-437
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live.rs
+TITLE: Shutdown
+STATEMENT: Dropping Live shall stop every connection before it waits for any of them.
+VERIFIED_BY: >>>
+app/src/live/tests.rs: dropping_the_runtime_stops_every_connection.
+app/src/tests/live/connection.rs: dropping_the_app_joins_every_connection.
+The drop returning is every thread joined; a drop that never returns ends the test run after the 60 s watchdog, and no time bound is asserted.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-089
+
+[REQUIREMENT]
+UID: LLR-438
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live.rs
+TITLE: At most 16 connections
+STATEMENT: Live::run shall refuse a connection when 16 are open, with a notice.
+VERIFIED_BY: app/src/live/tests.rs: disconnect_only_stops_and_connect_over_the_limit_says_why.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-089
+
+[REQUIREMENT]
+UID: LLR-439
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live.rs
+TITLE: A forgotten connection stops
+STATEMENT: Live::poll shall stop a connection that the state no longer knows or that the state refused.
+VERIFIED_BY: >>>
+app/src/live/tests.rs: a_connection_the_state_forgot_is_stopped, a_refusal_by_the_state_stops_the_connection.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-089
+
+[REQUIREMENT]
+UID: LLR-440
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live.rs
+TITLE: The simulator in the app
+STATEMENT: >>>
+A simulator connection shall deliver every line it makes to the plot's channels, with each value equal to the simulator's function, and end with its final counters.
+<<<
+VERIFIED_BY: app/src/tests/live/connection.rs: the_simulator_fills_four_channels_exactly_and_ends.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-441
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live/request.rs
+TITLE: UDP in the app
+STATEMENT: >>>
+A UDP connection shall deliver the lines sent to its port to channels of a source named after the port.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/udp.rs: udp_lines_arrive_as_a_channel.
+app/src/live/request/tests.rs: a_requests_words_name_its_source.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-442
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live.rs
+TITLE: A taken port
+STATEMENT: >>>
+If the UDP port is taken, then the app shall show a notice that says it could not listen on the port and add no source.
+<<<
+VERIFIED_BY: app/src/tests/live/udp.rs: listening_on_a_port_that_is_taken_says_so_and_adds_no_source.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-443
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live.rs
+TITLE: Disconnect keeps the data
+STATEMENT: >>>
+When the user disconnects a live source, the app shall stop its thread, keep its data and show it as disconnected.
+<<<
+VERIFIED_BY: app/src/tests/live/connection.rs: disconnect_stops_the_thread_and_keeps_the_data.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-468
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live/tracker.rs
+TITLE: Connecting, receiving, stale
+STATEMENT: >>>
+A link shall be Connecting before its first samples, Receiving while they arrive and Stale after 2 s without them, or five times the median interval between samples when that is longer, but never after more than 10 s.
+<<<
+VERIFIED_BY: >>>
+app/src/live/tracker/tests.rs: a_link_with_no_sample_is_connecting_with_a_zero_rate, silence_makes_a_link_stale_after_two_seconds_and_a_batch_revives_it, a_slow_source_is_stale_after_five_of_its_intervals, the_stale_time_is_capped_at_ten_seconds.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-092
+
+[REQUIREMENT]
+UID: LLR-469
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live/tracker.rs
+TITLE: The clock is injected
+STATEMENT: >>>
+The link tracker shall take the time as an argument and read a clock that goes backwards as no time passing.
+<<<
+VERIFIED_BY: app/src/live/tracker/tests.rs: hostile_clocks_and_batches_give_no_panic_and_no_negative_rate.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-092
+
+[REQUIREMENT]
+UID: LLR-470
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live/tracker.rs
+TITLE: The rate
+STATEMENT: >>>
+The link tracker shall estimate the rate as the lines per channel that arrived in the last second, and zero when none did.
+<<<
+VERIFIED_BY: >>>
+app/src/live/tracker/tests.rs: a_thousand_samples_a_second_read_as_one_kilohertz, a_link_with_no_sample_is_connecting_with_a_zero_rate.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-092
+
+[REQUIREMENT]
+UID: LLR-471
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live.rs
+TITLE: Frames wanted
+STATEMENT: >>>
+Live shall ask for a frame every 30 ms while a link receives and every 250 ms while connections are open and quiet, and for none while no connection, recording or terminal is open.
+<<<
+VERIFIED_BY: >>>
+app/src/live/tests.rs: the_next_frame_is_wanted_soon_when_receiving_later_when_idle_and_never_when_closed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-093
+
+[REQUIREMENT]
+UID: LLR-482
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live.rs
+TITLE: The last batch of a link is kept
+STATEMENT: >>>
+When a reader thread finishes during a frame after queueing its last batch, Live::poll shall hand the state that batch before it reports the connection's end.
+<<<
+VERIFIED_BY: app/src/live/tests.rs: a_link_that_finishes_right_now_keeps_its_last_batch_and_ends_after_it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-089
+
+[REQUIREMENT]
+UID: LLR-510
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live.rs
+TITLE: A panicked reader keeps the counters
+STATEMENT: >>>
+If a connection's report has no counters, then Live::poll shall end the connection without changing the counters its source holds.
+<<<
+VERIFIED_BY: app/src/live/tests.rs: a_reader_that_panicked_leaves_the_last_counters_and_shows_failed.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-089
+
+[REQUIREMENT]
+UID: LLR-542
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live/request.rs
+TITLE: A serial source is named after its port
+STATEMENT: >>>
+A serial connection shall ask for the source name serial_ followed by its port name with every character that is not a letter or digit as an underscore, so that a reconnect of the same port continues its source.
+<<<
+VERIFIED_BY: >>>
+app/src/live/request/tests.rs: a_serial_request_names_its_source_after_its_port_so_a_reconnect_continues_it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-089
+
+[REQUIREMENT]
+UID: LLR-543
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live/request.rs
+TITLE: The port list is asked for off the UI thread
+STATEMENT: >>>
+The app shall ask the system for its serial ports on a thread of its own that sends its answer through a channel, return at once, and show the answer when the frame drains it; no lock is held by the UI thread.
+<<<
+VERIFIED_BY: >>>
+app/src/live/request/tests.rs: asking_for_the_ports_returns_at_once_and_the_answer_arrives_on_its_own.
+app/src/worker.rs: a_list_is_loading_until_its_answer_and_is_asked_for_once_at_a_time, a_list_that_cannot_be_read_says_why.
+app/src/tests/live/form.rs: the_serial_form_lists_the_ports_and_connects_with_its_defaults.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-089
+
+[REQUIREMENT]
+UID: LLR-553
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live.rs
+TITLE: A restart keeps every sample
+STATEMENT: >>>
+When the device of a UDP or serial connection is reset, the app shall append every sample after the reset after those before it and leave none out as out of order.
+<<<
+VERIFIED_BY: app/src/tests/live/udp.rs: a_device_restart_keeps_every_sample_and_the_hover_counts_it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-089
+
+[REQUIREMENT]
+UID: LLR-588
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live/recording.rs
+TITLE: A recording follows its source across reconnects
+STATEMENT: >>>
+The app shall keep one recorder for each recorded source, hand its tap to each new connection that continues the source, the recording holding every sample of that connection from its first (LLR-693), and end it only when the user stops it, the source is removed or the app closes, each with a notice that names the file, given once the file is durable, which no frame waits for; a recording asked for while a connection may still continue a source shall start once the connection's channels say which source it feeds, and be of that source; a closing app shall leave the file ended cleanly. A file that is being recorded shall not be opened as a source, and the refusal shall say why.
+<<<
+VERIFIED_BY: >>>
+app/src/live/recording/tests.rs: a_recording_follows_its_source_across_a_reconnect_into_one_file, a_recording_asked_for_while_a_source_reconnects_is_of_the_source_that_comes, closing_the_app_while_recording_leaves_a_clean_file, removing_the_source_ends_its_recording_with_a_notice_and_a_running_file_is_not_opened, stopping_a_recording_waits_for_no_disk_and_its_file_counts_as_recorded_until_it_is_whole. app/src/tests/live/recording.rs: the_record_button_records_and_stop_ends_the_file_and_says_where_it_is.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-094
+
+[REQUIREMENT]
+UID: LLR-589
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/recordings.rs
+TITLE: A recording goes in Documents/Octant/Recordings, named by source and time
+STATEMENT: >>>
+The app shall write a recording to the file <source>_<YYYY-MM-DD_HH-MM-SS>.octrec, the time in UTC and any character of the source name that a file name should not have replaced by an underscore, under the Documents folder of the user in Octant/Recordings, which it shall create; with no Documents folder it shall use the working folder and say so in a notice; when that name is taken it shall use the name with _2, _3 and so on before the extension, opening the file so that it cannot replace one that is there.
+<<<
+VERIFIED_BY: >>>
+app/src/recordings.rs: a_recording_is_named_after_its_source_and_the_utc_time, the_civil_date_is_right_across_the_centuries, two_recordings_in_the_same_second_get_two_files.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-094
+
+[REQUIREMENT]
+UID: LLR-614
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/devices/read.rs
+TITLE: A device file is read with its errors placed
+STATEMENT: >>>
+read_device shall read the format version first and refuse a version above 1 as made by a newer Octant, shall refuse an unknown key, a value of the wrong type or out of range and a rule of the core the device breaks, each with the line and column of the key at fault (a duplicate channel at the second name), and shall read a file with no octant-device line as not a device file.
+<<<
+VERIFIED_BY: >>>
+app/src/devices/read/tests.rs: a_file_is_refused_with_its_line_and_column, the_board_file_reads_into_its_spec, the_match_needs_exactly_one_way.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-099
+
+[REQUIREMENT]
+UID: LLR-615
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/devices/write.rs
+TITLE: A written device file reads back as the same device
+STATEMENT: >>>
+write_device shall write every setting of a device explicitly, with a comment for each section, so that read_device of the written text gives the same spec for every valid spec, a frame delimiter that is not text being written as a list of bytes.
+<<<
+VERIFIED_BY: >>>
+app/src/devices/write/tests.rs: every_valid_spec_round_trips, a_written_file_reads_back_as_the_same_spec.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-099
+
+[REQUIREMENT]
+UID: LLR-616
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/devices/folder.rs
+TITLE: The devices folder is listed off the UI thread
+STATEMENT: >>>
+The files of Documents/Octant/Devices (the working folder when there is no Documents folder) with the extension toml, of at most 1 MiB, shall be read on a thread of its own and listed by file name, a valid one by the device's name and an invalid one with its error.
+<<<
+VERIFIED_BY: app/src/devices/folder/tests.rs: the_listing_reads_valid_and_invalid_files_by_name.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-099
+
+[REQUIREMENT]
+UID: LLR-620
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/devices/folder.rs
+TITLE: Of several device files for one port, a serial number wins
+STATEMENT: >>>
+rank_matches shall order the valid device files that match a port with a file whose match names a serial number before one that does not, and those by file name, so that two boards of one vendor and product each match their own file; udp_devices shall list the files that match a UDP port by file name.
+<<<
+VERIFIED_BY: >>>
+app/src/devices/folder/tests.rs: a_port_is_the_device_whose_match_fits_and_a_serial_number_wins_a_tie, network_devices_are_listed_by_file_name_with_their_address.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-100
+
+[REQUIREMENT]
+UID: LLR-622
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/devices/remember.rs
+TITLE: A source is remembered as a device file
+STATEMENT: >>>
+Remember this device shall write, on a worker thread, a device file from a serial, UDP or TCP source: the match (the port's USB identity, else the port name; the UDP port and accepted sender; the TCP address), the serial settings, framing, field delimiter, time source and the channels' names, labels and units as they are, named after the USB product or the port, in a file named by the naming rule that does not replace an existing one, and say where in an Info notice; Update device file shall, after a confirmation naming the file, rewrite the file the source is read as, keeping its name and match, writing beside it and renaming over it, and shall write nothing and say which file could not be read and why when that file cannot be read as a device file; a remembered device shall give its channel names at the first sample of a new session with no header sent.
+<<<
+VERIFIED_BY: >>>
+app/src/devices/remember/tests.rs: a_remembered_serial_board_is_matched_by_usb_identity_and_reads_back_as_itself, updating_a_device_file_rewrites_it_and_keeps_its_name_and_match, updating_a_file_that_cannot_be_read_writes_nothing_and_names_it. app/src/tests/live/devices.rs: a_remembered_device_names_its_channels_at_the_first_sample_of_a_new_session. app/src/tests/snapshots/live.rs: the_source_menu_offers_to_remember_a_serial_device_and_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-100
+
+[REQUIREMENT]
+UID: LLR-627
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/devices/binary.rs
+TITLE: A device file holds a binary message
+STATEMENT: >>>
+read_device shall read a [[message]] table (endian, length, time, checksum and fields of values, bits and skips) into the binary spec with the line and column of the key at fault, refuse a file that has both [lines] and [[message]], and write_device shall write a binary spec so that it reads back as the same spec; the example of docs/DEVICE-FORMAT.md shall read, validate and decode its frame.
+<<<
+VERIFIED_BY: >>>
+app/src/devices/write/tests.rs: every_valid_binary_spec_round_trips; app/src/devices/read/tests.rs: a_binary_file_is_refused_with_the_place_of_the_key_at_fault; app/src/devices/read/tests.rs: the_documented_binary_example_reads_and_decodes_its_frame.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-101
+
+[REQUIREMENT]
+UID: LLR-631
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/devices/read.rs
+TITLE: A device file holds several messages by id
+STATEMENT: >>>
+read_device shall read mode marker-by-id with a marker and an id_offset (the marker's length by default) and several [[message]] tables with ids, taking the id table from the messages, and write_device shall write it without the table, so that a file reads back as the same device.
+<<<
+VERIFIED_BY: >>>
+app/src/devices/write/tests.rs: the_example_file_is_the_binary_simulators_device_and_reads_back_as_it; app/src/devices/read/tests.rs: the_documented_two_message_example_is_the_example_file.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-101
+
+[REQUIREMENT]
+UID: LLR-673
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/devices/remember.rs
+TITLE: A remembered device never replaces a device file
+STATEMENT: >>>
+When it remembers a device as a new file, the app shall create the file so that it cannot replace one that is there, and take the next free name (_2, _3 and so on) when the name is taken, even a moment after it was looked at; it shall rewrite an updated file by writing the file's whole name and .part and renaming it.
+<<<
+VERIFIED_BY: >>>
+app/src/devices/remember/tests.rs: a_new_device_file_never_replaces_one_that_is_there, updating_a_device_file_rewrites_it_and_keeps_its_name_and_match.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-099
+
+[REQUIREMENT]
+UID: LLR-693
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live/recording.rs
+TITLE: A connection that continues a recorded source holds for the recording
+STATEMENT: >>>
+The app shall set hold_for_tap only on a connection whose source name is one of a source that is being recorded, shall send it Control::Record once the state has checked its layout to be the source's, and shall send it Control::Release when its layout is not the source's or the source is no longer recorded, so that the continued recording holds every sample of the reconnect from its first.
+<<<
+VERIFIED_BY: >>>
+app/src/live/recording/tests.rs: a_continued_recording_holds_every_sample_of_the_reconnect_from_its_first; app/src/live/tests.rs: a_connection_that_does_not_continue_a_recorded_source_lets_go_of_what_it_held.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-094
+
+[REQUIREMENT]
+UID: LLR-710
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live/capture.rs
+TITLE: A capture starts a file in the captures folder
+STATEMENT: >>>
+When Capture is pressed, the app shall start a capture of the open terminal to the file Documents/Octant/Captures/<source>_<YYYY-MM-DD_HH-MM-SS>.txt, the time in UTC and any character of the source name that a file name should not have replaced by an underscore, with _2, _3 and so on before the extension when that name is taken, opening the file so that it cannot replace one that is there, and shall say where in a notice; with no Documents folder it shall use the working folder and say so.
+<<<
+VERIFIED_BY: >>>
+app/src/live/capture/tests.rs: two_captures_in_one_second_make_two_files, a_capture_writes_every_line_it_was_given_in_order_while_the_view_keeps_the_last_ten_thousand.
+The capture test waits until the reader has ended and its feed is drained, then checks that the file has every delivered line, in order, and that delivered plus dropped is everything framed after the lines sent before the feed opened.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-711
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/terminal_capture.rs
+TITLE: A capture file holds the lines as Save does
+STATEMENT: >>>
+A capture shall write each line the terminal receives, in the order it receives them, as the arrival in nanoseconds since 1970, a tab, refused or nothing, a tab, the text with bytes that are not text as xNN escapes, and a line end, and shall write # <k> lines dropped by the feed where the raw feed's dropped count rose by k.
+<<<
+VERIFIED_BY: >>>
+app/src/terminal_capture.rs: finish_writes_what_was_offered_closes_the_file_and_joins_the_thread.
+app/src/live/capture/tests.rs: a_capture_writes_every_line_it_was_given_in_order_while_the_view_keeps_the_last_ten_thousand.
+The capture test checks the file against the view and the dropped notes against the feed's dropped count, after the reader has ended and its feed is drained; it asserts no time.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-712
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/terminal_capture.rs
+TITLE: A capture writes on a thread of its own and never blocks
+STATEMENT: >>>
+A capture shall write on a thread of its own, fed by a queue of at most 16 384 lines, buffered and flushed at least once a second; the interface shall never write to the file or wait on it, and a line the queue has no room for shall be counted as not captured.
+<<<
+VERIFIED_BY: app/src/terminal_capture.rs: a_full_queue_counts_the_line_instead_of_waiting.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-714
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live/capture.rs
+TITLE: A capture ends whole, and a write error ends it with a notice
+STATEMENT: >>>
+The app shall end a capture when the user presses Stop capture, closes the terminal, the source goes or the app closes, its writer flushing and closing the file while the frames go on, with a notice once the file is whole, and shall end a capture whose write failed with a Warning notice that names the file and the error, leaving the connection and the terminal as they were; a capture shall go on across a reconnect of its source.
+<<<
+VERIFIED_BY: >>>
+app/src/live/capture/tests.rs: closing_the_terminal_while_capturing_leaves_a_whole_and_closed_file, ending_a_capture_waits_for_no_disk_and_is_said_once_its_file_is_whole, a_write_failure_stops_the_capture_with_a_notice_and_the_app_goes_on.
+app/src/terminal_capture.rs: a_write_error_ends_the_writer_and_is_reported.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-097
+
+[REQUIREMENT]
+UID: LLR-772
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/devices/read.rs
+TITLE: A device file gives a channel its kind, states, limits and range
+STATEMENT: >>>
+read_device shall read the keys kind, states, limits and range of a channel under [lines] and of a binary value field into the channel's kind, states, limits and range.
+<<<
+VERIFIED_BY: >>>
+app/src/devices/write/tests.rs: a_channel_that_says_what_it_is_reads_and_writes_back; app/src/devices/read/tests.rs: the_reference_board_example_reads_and_gives_its_kinds.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-773
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/devices/read.rs
+TITLE: A wrong kind, level, bound or range in a device file is refused at its key
+STATEMENT: >>>
+If a channel's kind, limits or range is of the wrong shape, then read_device shall refuse the file with a sentence and the place of the key, and if the channel breaks a rule of the core, with the place of the channel.
+<<<
+VERIFIED_BY: app/src/devices/read/tests.rs: a_wrong_kind_limits_or_range_is_refused_at_its_key.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-774
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/devices/write.rs
+TITLE: A device file is written with these keys only when they are set
+STATEMENT: >>>
+write_device shall write the keys kind, states, limits and range of a channel only when the channel sets them, so that read_device of the written text gives the same spec.
+<<<
+VERIFIED_BY: >>>
+app/src/devices/write/tests.rs: a_file_with_no_new_keys_is_written_without_them, every_valid_spec_round_trips, every_valid_binary_spec_round_trips.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: LLR-794
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/files/import.rs
+TITLE: A recorded typed session reopens the same
+STATEMENT: >>>
+When a recording of a live session with a device file is opened, the app shall show each channel as the live one was, of the same kind, labels, limits and samples, and draw the same plot.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/recording.rs: a_recorded_typed_udp_session_reopens_as_the_same_typed_channels.
+app/src/tests/snapshots/replay.rs: a_typed_replay_draws_the_plot_the_typed_live_session_drew.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-107
+
+[REQUIREMENT]
+UID: LLR-819
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live/recording.rs
+TITLE: A recording starts with its run
+STATEMENT: >>>
+When the user starts recording a live source, the app shall give the recording a new run id, the operator's name and the device file as read at connection.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/recording.rs: a_recording_holds_its_run_and_the_details_set_while_it_runs_go_beside_it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-109
+
+[REQUIREMENT]
+UID: LLR-820
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live/recording.rs
+TITLE: A recording source holds its run
+STATEMENT: >>>
+When the user starts recording a live source, the app shall give the source the run of the recording.
+<<<
+VERIFIED_BY: app/src/state/app_state/run_door/tests.rs: a_live_run_event_gives_the_source_its_recorded_run.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-109
+
+[REQUIREMENT]
+UID: LLR-829
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live/recording.rs
+TITLE: A mark never waits
+STATEMENT: >>>
+When the user marks a source that is recording, the app shall hand the event to its recorder without waiting.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/recording.rs: two_marks_while_recording_are_two_event_frames_and_come_back_without_a_run_file.
+origin/src/ingest/recorder/tests/frames.rs: a_mark_on_a_full_queue_returns_false_at_once_and_the_report_counts_it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-110
+
+[REQUIREMENT]
+UID: LLR-830
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live/recording.rs
+TITLE: A mark the recorder cannot take is reported
+STATEMENT: >>>
+If the recorder cannot take a mark, then the app shall show a Warning notice that the mark was not recorded.
+<<<
+VERIFIED_BY: >>>
+origin/src/ingest/recorder/tests/frames.rs: a_mark_on_a_full_queue_returns_false_at_once_and_the_report_counts_it (the false it returns is what the app turns into the notice).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-110
+
+[REQUIREMENT]
+UID: LLR-831
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live/recording.rs
+TITLE: A recorded mark is an event of the run
+STATEMENT: When the recorder takes a mark, the app shall make it an event of the source's run.
+VERIFIED_BY: >>>
+app/src/state/app_state/run_door/tests.rs: a_recorded_mark_becomes_an_event_of_the_run.
+app/src/tests/live/recording.rs: two_marks_while_recording_are_two_event_frames_and_come_back_without_a_run_file.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-110
+
+[REQUIREMENT]
+UID: LLR-967
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live/recording.rs
+TITLE: Closing the app leaves every sample the interface took in the recording
+STATEMENT: >>>
+When the app closes while a source is being recorded, the app shall end the recording cleanly and leave in it every sample of the source that the interface took in before the close.
+<<<
+RATIONALE: >>>
+A recording that is shorter than what the user saw on screen loses data the user trusted it to keep (LLR-588 ends the file cleanly; this says what is in it).
+<<<
+VERIFIED_BY: app/src/live/recording/tests.rs: closing_the_app_leaves_every_sample_the_interface_took_in_the_file.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-094
+
+[REQUIREMENT]
+UID: LLR-969
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live/recording.rs
+TITLE: A recording holds the device file as it was at the connection
+STATEMENT: >>>
+When a connection that a device file describes is recorded, the app shall write into the recording the text of that device file that the connection decoded with, as it was when the connection was made, and not what the file on disk holds when Record is pressed.
+<<<
+VERIFIED_BY: app/src/tests/live/recording.rs: a_recording_holds_the_device_file_text_as_it_was_at_connection.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-094
+
+[REQUIREMENT]
+UID: LLR-1185
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live/recording.rs
+TITLE: A recording that does not start leaves no file
+STATEMENT: >>>
+If the reader of a source cannot take the recording it is asked for, then the app shall say so in a notice and remove the file it had made for that recording.
+<<<
+VERIFIED_BY: app/src/live/recording/tests.rs: a_recording_that_does_not_start_leaves_no_file_behind.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-094
+
+[REQUIREMENT]
+UID: LLR-1193
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/live/remember.rs, app/src/worker.rs
+TITLE: A device file being written is waited for at the exit
+STATEMENT: >>>
+When the app closes while a device file is being written, it shall wait for the file for at most two seconds, and log one that was not written.
+<<<
+VERIFIED_BY: app/src/live/remember.rs: a_device_file_still_being_written_when_the_app_closes_is_written.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-100

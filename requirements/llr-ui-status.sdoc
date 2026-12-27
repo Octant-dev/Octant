@@ -1,0 +1,210 @@
+[DOCUMENT]
+TITLE: Low-level requirements: ui status
+UID: OCTANT-LLR-UI-STATUS
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-161
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/status.rs
+TITLE: Status text
+STATEMENT: >>>
+While Octant opens or exports files, the top bar shall say so beside the logo (Opening n files… while n load), and nothing while it is ready.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/status.rs: an_empty_workspace_is_ready_with_no_sources, loads_and_totals_are_shown.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-055
+
+[REQUIREMENT]
+UID: LLR-162
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/status.rs
+TITLE: Totals
+STATEMENT: >>>
+The hover of the top bar's logo shall show the number of recordings, channels and rows open, the numbers grouped by thousands.
+<<<
+VERIFIED_BY: app/src/ui/regions/status.rs: loads_and_totals_are_shown.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-055
+
+[REQUIREMENT]
+UID: LLR-163
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/status.rs
+TITLE: Version
+STATEMENT: The hover of the top bar's logo shall show Octant and the version of the octant crate.
+VERIFIED_BY: app/src/ui/regions/status.rs: the_version_comes_from_the_crate.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-055
+
+[REQUIREMENT]
+UID: LLR-323
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/status.rs
+TITLE: Frame-time readout
+STATEMENT: >>>
+While --frame-time is on, the top bar shall show the mean and the longest of the last 60 frames' interface time; without it the top bar shall show no such readout.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/frame_time.rs: the_readout_shows_only_when_asked_for; app/src/frame_time.rs: nothing_is_shown_before_the_first_frame, the_readout_is_the_mean_and_the_longest, only_the_last_window_of_frames_counts.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-055
+
+[REQUIREMENT]
+UID: LLR-477
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/status.rs
+TITLE: The live item
+STATEMENT: >>>
+While a live source exists, the top bar shall show a dot in the link state's color and the worst state of the live sources that have not ended, Ended only when every live source has ended, a failure counting as a problem though its link is closed, and, when that is Receiving, the highest estimated rate; its hover shall list every live source, ended ones included.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/status.rs: the_live_item_shows_the_worst_state_the_rate_when_receiving_and_the_drops, an_ended_source_does_not_hide_a_link_that_works, there_is_no_live_item_without_a_live_source.
+app/src/tests/live/rows.rs: a_stale_source_says_stale_in_its_row_and_the_status_bar_shows_the_worst_of_three.
+app/src/tests/snapshots/live.rs: a_following_live_plot_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-092
+
+[REQUIREMENT]
+UID: LLR-478
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/status.rs
+TITLE: Drops are told
+STATEMENT: >>>
+When samples were dropped or refused, the top bar's live item shall add their number after the state.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/status.rs: the_live_item_counts_every_drop_and_refusal.
+app/src/tests/live/rows.rs: the_status_bar_shows_the_rate_and_what_was_dropped.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-092
+
+[REQUIREMENT]
+UID: LLR-479
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/status.rs
+TITLE: Hover lists the sources
+STATEMENT: >>>
+Hovering the top bar's live item shall list each live source's state, estimated rate, dropped samples, bad lines and out-of-order samples.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/status.rs: the_live_item_shows_the_worst_state_the_rate_when_receiving_and_the_drops.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-092
+
+[REQUIREMENT]
+UID: LLR-480
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/status.rs
+TITLE: The item stays inside
+STATEMENT: >>>
+At the smallest window, the top bar's live item shall lie inside the window, cut with an ellipsis when it does not fit.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/rows.rs: a_stale_source_says_stale_in_its_row_and_the_status_bar_shows_the_worst_of_three.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-092
+
+[REQUIREMENT]
+UID: LLR-498
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/status.rs
+TITLE: Pending counts as connecting
+STATEMENT: >>>
+The top bar's live item shall count a connection with no source yet as Connecting when it picks the worst state.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/status.rs: a_connection_with_no_source_counts_as_connecting.
+app/src/tests/live/rows.rs: a_pending_connection_hides_the_welcome_page_and_shows_connecting_in_the_status_bar.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-092
+
+[REQUIREMENT]
+UID: LLR-519
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/status.rs
+TITLE: Lines too long in the top bar
+STATEMENT: >>>
+When a live source's framer has dropped lines as too long, the top bar's hover line for it shall end with how many.
+<<<
+VERIFIED_BY: app/src/ui/regions/status.rs: a_live_details_line_says_lines_too_long_only_when_there_are_some.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-092
+
+[REQUIREMENT]
+UID: LLR-534
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/status.rs
+TITLE: Ignored datagrams in the top bar
+STATEMENT: >>>
+When datagrams from other senders were ignored, the top bar's hover line for the live source shall end with how many.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/status.rs: a_live_details_line_says_the_ignored_datagrams_only_when_there_are_some.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-092
+
+[REQUIREMENT]
+UID: LLR-1042
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/status.rs
+TITLE: Where the user is
+STATEMENT: >>>
+With something open, the top bar shall show the name of the workspace file, or Unsaved workspace, and the title of the active view.
+<<<
+VERIFIED_BY: app/src/ui/regions/status.rs: the_place_is_the_workspace_and_the_active_view.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-034
+
+[REQUIREMENT]
+UID: LLR-1138
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/status.rs
+TITLE: The top bar counts the alerts
+STATEMENT: >>>
+While an alert waits the top bar shall say how many do, in the color of the most severe, and a click shall show the list that is open, or a new one.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/alerts.rs: the_top_bar_counts_the_alerts_and_opens_their_list, an_acknowledged_alert_no_longer_waits.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-137

@@ -1,0 +1,730 @@
+<!--
+  File tree for the generated documentation (see docs/DOCUMENTATION.md).
+
+  Rustdoc's sidebar shows only the page you are on. This adds a "Files" tree
+  of every module, with a filter box, at the top of that sidebar on every page.
+  Each row links to the module's page; "src" links to its source.
+
+  The entries between BEGIN and END are written by
+  app/tests/docs_navigation.rs from the source files. Do not edit them by hand:
+  run `UPDATE_DOCS_NAVIGATION=true cargo test -p octant --test docs_navigation`.
+-->
+<style>
+  #octant-tree { margin-bottom: 1.2em; }
+  #octant-tree h3 { margin: 0 0 6px; }
+  #octant-tree input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 4px 6px;
+    font: inherit;
+    color: var(--main-color);
+    background: var(--main-background-color);
+    border: 1px solid var(--sidebar-border-color);
+    border-radius: 4px;
+  }
+  #octant-tree ul { list-style: none; margin: 6px 0 0; padding: 0; }
+  #octant-tree ul ul {
+    margin: 0 0 0 7px;
+    padding-left: 5px;
+    border-left: 1px solid var(--sidebar-border-color);
+  }
+  #octant-tree li { margin: 0; padding: 0; }
+  #octant-tree [hidden] { display: none; }
+  /* Own disclosure arrows: the browser's marker lands on the names in some
+     themes. Every row has the same 14px gutter, so names line up. */
+  #octant-tree summary { display: block; list-style: none; cursor: pointer; margin: 0; }
+  #octant-tree summary::-webkit-details-marker { display: none; }
+  #octant-tree summary::marker { content: ""; }
+  /* Rustdoc gives sidebar links a negative left margin; reset it. */
+  #octant-tree a { margin: 0; padding: 2px 0; line-height: 1.35; }
+  #octant-tree .rt-row {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding-left: 14px;
+  }
+  #octant-tree summary .rt-row::before {
+    content: "\25B8";
+    position: absolute;
+    left: 0;
+    top: 3px;
+    width: 14px;
+    font-size: 0.85em;
+    line-height: 1.35;
+    text-align: center;
+    opacity: 0.7;
+  }
+  #octant-tree details[open] > summary .rt-row::before { content: "\25BE"; }
+  #octant-tree .rt-row a:first-child { min-width: 0; overflow-wrap: anywhere; }
+  #octant-tree .rt-src { flex: none; font-size: 0.8em; opacity: 0.7; align-self: center; }
+  #octant-tree a.current {
+    background: var(--sidebar-current-link-background-color);
+    font-weight: 600;
+  }
+</style>
+<script>
+/* BEGIN GENERATED: app/tests/docs_navigation.rs */
+window.OCTANT_FILES = [
+  {"crate":"octant","file":"lib.rs","module":"","summary":"A desktop workbench for time-series data","title":"Octant"},
+  {"crate":"octant","file":"app.rs","module":"app","summary":"Defines OctantApp, the eframe application: it owns all state, lays the regions out each frame, and applies the intents they emit","title":"Application"},
+  {"crate":"octant","file":"app/keys.rs","module":"app::keys","summary":"The keys and the dropped files that mean the same wherever the pointer is","title":"Application: Keys"},
+  {"crate":"octant","file":"app/layout.rs","module":"app::layout","summary":"Lays the regions out for one frame","title":"Application: Layout"},
+  {"crate":"octant","file":"app/placement.rs","module":"app::placement","summary":"Watches where the window is, for what is remembered of it","title":"Application: Placement"},
+  {"crate":"octant","file":"app/reader.rs","module":"app::reader","summary":"Says how often the window is described to the programs that read it aloud or drive it, through the system's accessibility interface","title":"Screen Readers"},
+  {"crate":"octant","file":"app/remember.rs","module":"app::remember","summary":"Starts the app from the settings of the last launch, and writes what changed among them: the theme, the welcome picture, the live memory,…","title":"Application: What Is Remembered"},
+  {"crate":"octant","file":"app/testing.rs","module":"app::testing","summary":"What the tests in app/src/tests/ reach of the app beside its state: commands run as a frame runs them, folders of their own, and what the…","title":"Application: Doors for Tests"},
+  {"crate":"octant","file":"app/window.rs","module":"app::window","summary":"Opens the window Octant runs in, and says what it draws with","title":"Application: Window"},
+  {"crate":"octant","file":"app_icon.rs","module":"app_icon","summary":"Octant's icon for the native window and the taskbar: on a white rounded square, Octant's mark in black with two bands fading in behind its…","title":"App Icon"},
+  {"crate":"octant","file":"cli.rs","module":"cli","summary":"Parses Octant's command-line arguments into a Command","title":"Command Line"},
+  {"crate":"octant","file":"crash.rs","module":"crash","summary":"What a panic says, kept in a file","title":"Crash Report"},
+  {"crate":"octant","file":"devices.rs","module":"devices","summary":"Reads and writes the device file: one TOML file per device in the user's Documents/Octant/Devices folder that says how to find a device,…","title":"Device files"},
+  {"crate":"octant","file":"devices/binary.rs","module":"devices::binary","summary":"The message tables of a device file: one fixed-length binary message with its byte order, time, checksum and fields…","title":"Binary messages in a device file"},
+  {"crate":"octant","file":"devices/detail.rs","module":"devices::detail","summary":"Reads and writes the keys that say what a channel is beyond its name: kind, states, limits and range","title":"Device file: what a channel is"},
+  {"crate":"octant","file":"devices/folder.rs","module":"devices::folder","summary":"The user's device files, read from Documents/Octant/Devices on a worker, and which of them a port or a socket is","title":"Devices: Folder"},
+  {"crate":"octant","file":"devices/folder/tests.rs","module":"devices::folder::tests","summary":"What the folder lists, and which device a port is","title":"Devices: Tests of the Folder"},
+  {"crate":"octant","file":"devices/read.rs","module":"devices::read","summary":"Reads the text of a device file into the device it describes","title":"Devices: Reading"},
+  {"crate":"octant","file":"devices/read/tests.rs","module":"devices::read::tests","summary":"What a device file reads into, and what a wrong one is told","title":"Devices: Tests of Reading"},
+  {"crate":"octant","file":"devices/remember.rs","module":"devices::remember","summary":"Writes a device file from what a connection knew","title":"Devices: Remembering"},
+  {"crate":"octant","file":"devices/remember/tests.rs","module":"devices::remember::tests","summary":"What Remember this device writes, and what it never overwrites","title":"Devices: Tests of Remembering"},
+  {"crate":"octant","file":"devices/testing.rs","module":"devices::testing","summary":"What the tests of the device files share","title":"Devices: Test Helpers"},
+  {"crate":"octant","file":"devices/write.rs","module":"devices::write","summary":"Writes a device as a commented file","title":"Devices: Writing"},
+  {"crate":"octant","file":"devices/write/tests.rs","module":"devices::write::tests","summary":"A device written to a file reads back as itself","title":"Devices: Tests of Writing"},
+  {"crate":"octant","file":"differences.rs","module":"differences","summary":"Computes the differences of the comparisons the user asked for, each on a worker: the state queues a job when a channel of either side…","title":"Differences"},
+  {"crate":"octant","file":"disk.rs","module":"disk","summary":"How Octant writes a file the user cares about: whole or not at all","title":"Disk"},
+  {"crate":"octant","file":"drawing.rs","module":"drawing","summary":"Lets a thread draw pictures for views: a view asks for one, the thread draws the latest asked for, and the view takes it when it is done","title":"Drawing"},
+  {"crate":"octant","file":"export.rs","module":"export","summary":"Writes a source's channels to a CSV file on a worker thread (D16): the channels are a snapshot taken when the export starts, so a live…","title":"Export"},
+  {"crate":"octant","file":"files.rs","module":"files","summary":"Carries out what the user asks to be done with files (FileCommand): shows the dialogs, opens recordings, workspaces and scenes, and writes…","title":"Files"},
+  {"crate":"octant","file":"files/dialogs.rs","module":"files::dialogs","summary":"The system's Open and Save dialogs","title":"File Dialogs"},
+  {"crate":"octant","file":"files/exports.rs","module":"files::exports","summary":"What the user writes out of Octant: a source as CSV, a plot as a picture, the terminal's lines","title":"Exports"},
+  {"crate":"octant","file":"files/import.rs","module":"files::import","summary":"What a worker does to open a recording: checks the path, makes sure the memory it needs can be had, reads the file, and builds the source…","title":"Import"},
+  {"crate":"octant","file":"files/import/tests.rs","module":"files::import::tests","summary":"What the worker does to open a recording: the memory it asks for, the sample, and the name a file gives its source","title":"Import Tests"},
+  {"crate":"octant","file":"files/loads.rs","module":"files::loads","summary":"Opening files: each is given a name no other source has, and is looked for, checked and loaded on a worker of its own, so several open at…","title":"Loads"},
+  {"crate":"octant","file":"files/loads/tests.rs","module":"files::loads::tests","summary":"Files opened from a dialog or a path: taken, refused, named, and never opened twice","title":"Loads Tests"},
+  {"crate":"octant","file":"files/run_files.rs","module":"files::run_files","summary":"Writes the run files the state asks for (a source's operator, notes and events), each on a worker: one write of a file at a time, the…","title":"Run Files"},
+  {"crate":"octant","file":"files/testing.rs","module":"files::testing","summary":"How a test runs file commands: with paths it chooses, no dialog of the system's, and workers it can hold","title":"Files Testing"},
+  {"crate":"octant","file":"files/workspaces.rs","module":"files::workspaces","summary":"Opening and saving the workspace file, .octant","title":"Workspaces"},
+  {"crate":"octant","file":"files/workspaces/tests.rs","module":"files::workspaces::tests","summary":"A workspace read on a worker, what waits behind it, what a refusal leaves, and a save that fails","title":"Workspaces Tests"},
+  {"crate":"octant","file":"files/writes.rs","module":"files::writes","summary":"Files being written on workers, one write of a file at a time","title":"Writes"},
+  {"crate":"octant","file":"frame_time.rs","module":"frame_time","summary":"The time the interface takes to build a frame, averaged over the last WINDOW frames, as the top bar's readout shows it (--frame-time)","title":"Frame Time"},
+  {"crate":"octant","file":"live.rs","module":"live","summary":"Runs the app's live connections beside crate::files: Live owns each connection's reader (link::Link, a thread of octant_origin::ingest),…","title":"Live connections"},
+  {"crate":"octant","file":"live/capture.rs","module":"live::capture","summary":"Starts and ends the capture of the open terminal's lines to a file in the captures folder","title":"Terminal Capture Control"},
+  {"crate":"octant","file":"live/capture/tests.rs","module":"live::capture::tests","summary":"A capture has every line it was given, wherever its terminal is, and ends whole","title":"Terminal Capture Control Tests"},
+  {"crate":"octant","file":"live/folders.rs","module":"live::folders","summary":"Where what the live connections write goes: recordings, terminal captures and device files, each in the user's own folder under…","title":"Live Folders"},
+  {"crate":"octant","file":"live/link.rs","module":"live::link","summary":"One open connection: its reader, and what the app keeps beside it","title":"Link"},
+  {"crate":"octant","file":"live/recording.rs","module":"live::recording","summary":"The recordings of live sources","title":"Recording"},
+  {"crate":"octant","file":"live/recording/tests.rs","module":"live::recording::tests","summary":"A recording follows its source, holds every sample, and ends cleanly however it ends","title":"Recording Tests"},
+  {"crate":"octant","file":"live/remember.rs","module":"live::remember","summary":"\"Remember this device\": writes a device file from a source connected in this session, or rewrites the one it is read as, on a worker, since…","title":"Remembered Devices"},
+  {"crate":"octant","file":"live/request.rs","module":"live::request","summary":"What a connection is asked for: the transport and how its data is read","title":"Connect Request"},
+  {"crate":"octant","file":"live/request/tests.rs","module":"live::request::tests","summary":"The names, words and reader settings of each transport, and the list of ports","title":"Connect Request Tests"},
+  {"crate":"octant","file":"live/terminal.rs","module":"live::terminal","summary":"The terminal of a live source: its raw feed is open only while the terminal is, and follows the source across a reconnect","title":"Terminal Feed"},
+  {"crate":"octant","file":"live/terminal/tests.rs","module":"live::terminal::tests","summary":"What the terminal asks of a connection, and what may be sent","title":"Terminal Feed Tests"},
+  {"crate":"octant","file":"live/testing.rs","module":"live::testing","summary":"A live runtime for the tests of its parts: with a scripted reader, a reader that only notes what it is asked, or the real simulator writing…","title":"Live Testing"},
+  {"crate":"octant","file":"live/tests.rs","module":"live::tests","summary":"What one poll hands to the state, how connections end, and what a connection that continues a source is handed","title":"Live Tests"},
+  {"crate":"octant","file":"live/tracker.rs","module":"live::tracker","summary":"Measures one link from what arrived on it: whether it is connecting, receiving or stale, and its rate","title":"Link Tracker"},
+  {"crate":"octant","file":"live/tracker/tests.rs","module":"live::tracker::tests","summary":"When a link is connecting, receiving and stale, and the rate it shows","title":"Link Tracker Tests"},
+  {"crate":"octant","file":"logging.rs","module":"logging","summary":"Structured logging with tracing, off unless OCTANT_LOG is set","title":"Logging"},
+  {"crate":"octant","file":"map_host.rs","module":"map_host","summary":"Draws the Earth under the maps away from the interface: one thread draws for every map that is open","title":"Map Host"},
+  {"crate":"octant","file":"numbers.rs","module":"numbers","summary":"How counts, sizes and durations read as text: counts with thin-space thousands (1 000 000), file sizes (12.4 MB), durations (3 min 20 s),…","title":"Numbers"},
+  {"crate":"octant","file":"parallel.rs","module":"parallel","summary":"Runs one function over many items on the machine's cores and waits for all of them: for work inside a frame that is too long for the…","title":"Parallel Map"},
+  {"crate":"octant","file":"paths.rs","module":"paths","summary":"The one place that reads a resolved Windows path the way a person does: the extended-length prefixes that resolving adds are removed","title":"Paths"},
+  {"crate":"octant","file":"picture.rs","module":"picture","summary":"A plot as a picture file, SVG or PNG","title":"Picture"},
+  {"crate":"octant","file":"recordings.rs","module":"recordings","summary":"Where a live source's recording goes and what it is called: the user's Documents/Octant/Recordings folder (the working folder when there is…","title":"Recordings"},
+  {"crate":"octant","file":"requests.rs","module":"requests","summary":"What one frame of the interface asks for","title":"Requests"},
+  {"crate":"octant","file":"run_file.rs","module":"run_file","summary":"The .octrun file beside a data file: a small JSON that holds what a person added to a run after it was recorded (the operator, notes,…","title":"Run file"},
+  {"crate":"octant","file":"scene_host.rs","module":"scene_host","summary":"Draws the 3D views away from the interface: each view has a thread that reads its scene file, puts the scene on the graphics device and…","title":"Scene Host"},
+  {"crate":"octant","file":"settings.rs","module":"settings","summary":"What Octant remembers between launches: the theme, the welcome page's picture, the memory live sources share, the window's rectangle, the…","title":"Settings"},
+  {"crate":"octant","file":"settings/memory.rs","module":"settings::memory","summary":"The memory of the machine, and the most of it live sources may be given","title":"Settings: Memory"},
+  {"crate":"octant","file":"settings/place.rs","module":"settings::place","summary":"Where settings.toml is: the folder each system keeps such files in, found from the environment","title":"Settings: Place"},
+  {"crate":"octant","file":"settings/read.rs","module":"settings::read","summary":"Reads the text of a settings file, which is untrusted input: every known key is checked, a number outside its range is brought into it, and…","title":"Settings: Reading"},
+  {"crate":"octant","file":"settings/store.rs","module":"settings::store","summary":"The settings file of one window: reads it when the window opens, and writes what the window changed","title":"Settings: Store"},
+  {"crate":"octant","file":"settings/store/tests.rs","module":"settings::store::tests","summary":"The file through a whole session: read, written, damaged, newer, and shared by two windows","title":"Settings: Store Tests"},
+  {"crate":"octant","file":"settings/write.rs","module":"settings::write","summary":"What a write changes: the keys whose value is another than when this window last read or wrote the file, each put into the file's own…","title":"Settings: Writing"},
+  {"crate":"octant","file":"state/mod.rs","module":"state","summary":"The application state, free of egui: what the user has chosen, and the only code allowed to change it","title":"Application State"},
+  {"crate":"octant","file":"state/alerts.rs","module":"state::alerts","summary":"When the channels of the open data were outside their limits or in a state that is to be told of and when a source stopped sending, and…","title":"Alerts"},
+  {"crate":"octant","file":"state/alerts/silences.rs","module":"state::alerts::silences","summary":"When a source that was listened to sent nothing, or some of its channels had no sample while others had: what was found in one source, for…","title":"Silences"},
+  {"crate":"octant","file":"state/align.rs","module":"state::align","summary":"The one place a source's time offset is added or taken away","title":"Alignment"},
+  {"crate":"octant","file":"state/app_state.rs","module":"state::app_state","summary":"Defines AppState, everything the user has chosen and opened, and its two main doors: AppState::apply for what the user asks (Intents) and…","title":"App State and Reducer"},
+  {"crate":"octant","file":"state/app_state/alerts_door.rs","module":"state::app_state::alerts_door","summary":"The state's side of the alerts: reading what is new, against the limits and for silences, and the intents about an alert","title":"Alerts door"},
+  {"crate":"octant","file":"state/app_state/alerts_door/tests.rs","module":"state::app_state::alerts_door::tests","summary":"Alerts through the reducer: the same from a live source as from a file, a way to an alert's time, limits set by the user, and what a…","title":"Alerts Door Tests"},
+  {"crate":"octant","file":"state/app_state/align_door.rs","module":"state::app_state::align_door","summary":"The state's side of a source's time offset: the intent SetOffset, and the lookups the views use to find where a source sits","title":"Align door"},
+  {"crate":"octant","file":"state/app_state/align_door/tests.rs","module":"state::app_state::align_door::tests","summary":"The intent SetOffset in the reducer: an offset set and reset, a live source and an offset past the limits of time refused, the extent that…","title":"Align Door Tests"},
+  {"crate":"octant","file":"state/app_state/compare_door.rs","module":"state::app_state::compare_door","summary":"The state's side of comparing two sources: the intent Compare, which opens plots that overlay the channels the two have in common and a…","title":"Compare door"},
+  {"crate":"octant","file":"state/app_state/compare_door/tests.rs","module":"state::app_state::compare_door::tests","summary":"The intent Compare in the reducer: the plots it opens, the dashed trace of the second source, the derived source and its differences, the…","title":"Compare Door Tests"},
+  {"crate":"octant","file":"state/app_state/flights_door.rs","module":"state::app_state::flights_door","summary":"The state's side of the flights shown and compared: the intent SetFlight, and whose flight a source is","title":"Flights door"},
+  {"crate":"octant","file":"state/app_state/live_door.rs","module":"state::app_state::live_door","summary":"AppState::receive_live: the state's third door, for what live connections deliver","title":"Live door"},
+  {"crate":"octant","file":"state/app_state/live_door/follow.rs","module":"state::app_state::live_door::follow","summary":"The part of the live door about following: the shared window that moves with the newest data, at a length the user chose or whole, and what…","title":"Live Door: Following"},
+  {"crate":"octant","file":"state/app_state/live_door/follow/tests.rs","module":"state::app_state::live_door::follow::tests","summary":"The shared window that follows the newest data, and what each gesture does to it","title":"Live Door: Following Tests"},
+  {"crate":"octant","file":"state/app_state/live_door/layout.rs","module":"state::app_state::live_door::layout","summary":"The part of the live door about a connection's channels: their names, units and kinds, given to a new source, or checked against the source…","title":"Live Door: Layouts"},
+  {"crate":"octant","file":"state/app_state/live_door/layout/tests.rs","module":"state::app_state::live_door::layout::tests","summary":"The channels of a connection: taken, refused, named late, and checked against the source it continues","title":"Live Door: Layouts Tests"},
+  {"crate":"octant","file":"state/app_state/live_door/memory.rs","module":"state::app_state::live_door::memory","summary":"The part of the live door about memory: one budget shared by every live channel, the window of samples it leaves each, and the trim that…","title":"Live Door: Memory"},
+  {"crate":"octant","file":"state/app_state/live_door/memory/tests.rs","module":"state::app_state::live_door::memory::tests","summary":"What a live sample costs, the window the budget leaves each channel, and the trim","title":"Live Door: Memory Tests"},
+  {"crate":"octant","file":"state/app_state/live_door/samples.rs","module":"state::app_state::live_door::samples","summary":"The part of the live door about samples: the first of a connection make its source, with its channels in plots as a file's are; later ones…","title":"Live Door: Samples"},
+  {"crate":"octant","file":"state/app_state/live_door/samples/tests.rs","module":"state::app_state::live_door::samples::tests","summary":"The source the first samples make, the batches after them, and typed channels","title":"Live Door: Samples Tests"},
+  {"crate":"octant","file":"state/app_state/live_door/tests.rs","module":"state::app_state::live_door::tests","summary":"Feeds live events straight to the reducer, with no threads: sources made from the first samples, in-place growth, the window, refused…","title":"Live Door Tests"},
+  {"crate":"octant","file":"state/app_state/load_door.rs","module":"state::app_state::load_door","summary":"The part of AppState that takes what loads deliver (LoadEvents): a file that starts to open, the source it becomes, in the order the loads…","title":"Load Door"},
+  {"crate":"octant","file":"state/app_state/load_door/tests.rs","module":"state::app_state::load_door::tests","summary":"Loads that start, end in any order, fail or are refused, and what a workspace's own loads leave alone","title":"Load Door Tests"},
+  {"crate":"octant","file":"state/app_state/look_door.rs","module":"state::app_state::look_door","summary":"The part of AppState that changes how a view or a channel looks, not what it holds: a plot's stacking, ranges, rows, legend and hover, the…","title":"Look Door"},
+  {"crate":"octant","file":"state/app_state/look_door/tests.rs","module":"state::app_state::look_door::tests","summary":"Colors, widths, ranges, highlights, the legend and the hover, each where it was asked for and nowhere else","title":"Look Door Tests"},
+  {"crate":"octant","file":"state/app_state/mark.rs","module":"state::app_state::mark","summary":"What the Mark button and the M key do, decided from the state: which source is marked, where, and by which road","title":"Mark"},
+  {"crate":"octant","file":"state/app_state/notices.rs","module":"state::app_state::notices","summary":"The messages the state has for the user: added, kept to the newest few, closed by themselves after a while when they only inform, and gone…","title":"Notices"},
+  {"crate":"octant","file":"state/app_state/notices/tests.rs","module":"state::app_state::notices::tests","summary":"Notices dismissed, capped, closing by themselves, and held open by the pointer","title":"Notices Tests"},
+  {"crate":"octant","file":"state/app_state/page_door.rs","module":"state::app_state::page_door","summary":"The state's side of the pages of views: the intents TurnPage and MoveToPage, and which view is active on the page shown","title":"Page door"},
+  {"crate":"octant","file":"state/app_state/placing.rs","module":"state::app_state::placing","summary":"Where the numeric channels of a new source go: into the plots grouping::plan chooses, one for each unit, with the starting empty plot taken…","title":"Channel Placing"},
+  {"crate":"octant","file":"state/app_state/placing/tests.rs","module":"state::app_state::placing::tests","summary":"Files whose channels join the plot of their unit, fill it, and open further plots","title":"Channel Placing Tests"},
+  {"crate":"octant","file":"state/app_state/replay.rs","module":"state::app_state::replay","summary":"The playhead: replay is follow mode on a time of its own","title":"Replay"},
+  {"crate":"octant","file":"state/app_state/reuse_door.rs","module":"state::app_state::reuse_door","summary":"The views, pages, colors and limits of a saved workspace, used for the data that is open in place of the workspace's own","title":"Application State: Reused Layouts"},
+  {"crate":"octant","file":"state/app_state/reuse_door/tests.rs","module":"state::app_state::reuse_door::tests","summary":"Tests of a workspace's layout used for other data","title":"Application State: Reused Layouts Tests"},
+  {"crate":"octant","file":"state/app_state/run_door.rs","module":"state::app_state::run_door","summary":"The state's side of a source's run: the intent SetRunDetails, the queue of run files the state wants written, and the notice a run file…","title":"Run door"},
+  {"crate":"octant","file":"state/app_state/run_door/tests.rs","module":"state::app_state::run_door::tests","summary":"The intent SetRunDetails in the reducer: what it keeps, what it queues for the app to write, what it refuses, and the notices of a run file…","title":"Run Door Tests"},
+  {"crate":"octant","file":"state/app_state/source_door.rs","module":"state::app_state::source_door","summary":"The state's side of removing a source: the intents RemoveSource and RemoveDisconnectedSources","title":"Source door"},
+  {"crate":"octant","file":"state/app_state/source_door/tests.rs","module":"state::app_state::source_door::tests","summary":"Removing sources in the reducer: what is forgotten, what is refused, the memory given back and the name freed","title":"Source Door Tests"},
+  {"crate":"octant","file":"state/app_state/terminal_door.rs","module":"state::app_state::terminal_door","summary":"The state's side of a live source's terminal: opening it for a source, feeding it the raw lines and the count of those dropped, keeping the…","title":"Terminal door"},
+  {"crate":"octant","file":"state/app_state/testing.rs","module":"state::app_state::testing","summary":"What the tests of the state's doors share: files opened through the load events as crate::files sends them, and a workspace document","title":"State Test Sources"},
+  {"crate":"octant","file":"state/app_state/testing/live.rs","module":"state::app_state::testing::live","summary":"What the tests of the state's doors share about live connections: one that starts, gives its layout and delivers batches, as crate::live…","title":"State Test Connections"},
+  {"crate":"octant","file":"state/app_state/views_door.rs","module":"state::app_state::views_door","summary":"The part of AppState that adds, moves and removes views, keeping the views and the layout in step, and that puts channels in a view and…","title":"Views Door"},
+  {"crate":"octant","file":"state/app_state/views_door/tests.rs","module":"state::app_state::views_door::tests","summary":"Views added, moved and removed with the layout in step, and the channels that join and leave them","title":"Views Door Tests"},
+  {"crate":"octant","file":"state/app_state/window_door.rs","module":"state::app_state::window_door","summary":"The part of AppState that changes the time shown: the shared window and a plot's own range (show all, zoom, pan, a chosen range), linking a…","title":"Time and Cursors Door"},
+  {"crate":"octant","file":"state/app_state/window_door/tests.rs","module":"state::app_state::window_door::tests","summary":"The shared window over the recordings, its zoom and pan, a plot with its own range, and the cursors","title":"Time and Cursors Door Tests"},
+  {"crate":"octant","file":"state/app_state/workspace_door.rs","module":"state::app_state::workspace_door","summary":"The part of AppState that opens a workspace: everything the user had goes and what the file says takes its place, with its recordings still…","title":"Workspace Door"},
+  {"crate":"octant","file":"state/app_state/workspace_door/tests.rs","module":"state::app_state::workspace_door::tests","summary":"What an opened workspace replaces and restores, and when its saved time range is applied","title":"Workspace Door Tests"},
+  {"crate":"octant","file":"state/color_scheme.rs","module":"state::color_scheme","summary":"Defines ColorScheme, whether the workbench is shown dark or light","title":"Color Scheme"},
+  {"crate":"octant","file":"state/cursors.rs","module":"state::cursors","summary":"Defines Cursors, the two measurement cursors A and B, and CursorId","title":"Measurement Cursors"},
+  {"crate":"octant","file":"state/difference.rs","module":"state::difference","summary":"What the state keeps of a difference between two channels: its definition (the two channels and where the result is shown), whether it is…","title":"Difference"},
+  {"crate":"octant","file":"state/display.rs","module":"state::display","summary":"Defines ChannelDisplay, how one numeric channel is shown: which trace color it draws in and how thick its line is","title":"Channel Display"},
+  {"crate":"octant","file":"state/flights.rs","module":"state::flights","summary":"Which sources belong to one flight, and which two flights are compared","title":"Flights"},
+  {"crate":"octant","file":"state/grouping.rs","module":"state::grouping","summary":"Decides where the channels of a file that was just opened go: one plot per unit, so a plot has one value axis by default, and one plot (in…","title":"Grouping"},
+  {"crate":"octant","file":"state/intent.rs","module":"state::intent","summary":"Defines Intent, every state change a region can request","title":"Intents"},
+  {"crate":"octant","file":"state/layout.rs","module":"state::layout","summary":"Defines Layout, where each view sits: one or more pages, shown one at a time, each a tree of splits and tab groups over ViewId","title":"Layout"},
+  {"crate":"octant","file":"state/layout/tests.rs","module":"state::layout::tests","summary":"The invariants of the layout, for each change and for long random sequences of them","title":"Layout: Tests"},
+  {"crate":"octant","file":"state/layout/tree.rs","module":"state::layout::tree","summary":"The panels of one page as a tree: tab groups, and splits that share their area between their children","title":"Layout Tree"},
+  {"crate":"octant","file":"state/limits.rs","module":"state::limits","summary":"What a numeric channel's limits and range are: the warning and alarm limits, how long a value has to be outside them for an alert, and the…","title":"Limits"},
+  {"crate":"octant","file":"state/limits/tests.rs","module":"state::limits::tests","summary":"The range rule, the checks of a set, the level of a value and the text of the six fields, without a window","title":"Limits Tests"},
+  {"crate":"octant","file":"state/live.rs","module":"state::live","summary":"The third door into the state: a live source's data as plain values","title":"Live events"},
+  {"crate":"octant","file":"state/loading.rs","module":"state::loading","summary":"What happens while files open, as plain data: LoadEvents report a load starting, finishing or being refused; Opening is a load still…","title":"Loading"},
+  {"crate":"octant","file":"state/names.rs","module":"state::names","summary":"What a view calls the channels it shows: each by its label, and by its label and its source where two of them have one label, as the same…","title":"Channel Names"},
+  {"crate":"octant","file":"state/positions.rs","module":"state::positions","summary":"Finds the positions in the data: channels named latitude and longitude that belong together, and the altitude beside them","title":"Positions"},
+  {"crate":"octant","file":"state/recent.rs","module":"state::recent","summary":"The recordings and workspaces opened last, the newest first, for the list on the welcome page","title":"Recent Files"},
+  {"crate":"octant","file":"state/run.rs","module":"state::run","summary":"What the state knows of a source as a run: the facts a recording holds (who ran it, the device file, how many samples came before Record,…","title":"Run"},
+  {"crate":"octant","file":"state/source.rs","module":"state::source","summary":"Defines Source, one opened recording: where it came from, its channels, and what the import found","title":"Source"},
+  {"crate":"octant","file":"state/state_levels.rs","module":"state::state_levels","summary":"Which states of an on/off or state channel are to be told of, and how severe each is, as the user set them in the workspace; and what a…","title":"State Levels"},
+  {"crate":"octant","file":"state/terminal.rs","module":"state::terminal","summary":"The model of a live source's terminal: the raw lines the framer cut, as text with the bytes that are not text shown as \\xNN, the last 10…","title":"Terminal"},
+  {"crate":"octant","file":"state/views/mod.rs","module":"state::views","summary":"Defines the views of the workbench: Views, the list of Views and which one is active; a View is an id, a title and a ViewKind, an enum with…","title":"Views"},
+  {"crate":"octant","file":"state/views/alerts.rs","module":"state::views::alerts","summary":"Defines AlertsView, the state of a list of alerts: which of them it lists","title":"Alerts View"},
+  {"crate":"octant","file":"state/views/map.rs","module":"state::views::map","summary":"Defines MapView, the state of a map: what part of the Earth it shows, how it looks and which positions are left out","title":"Map View"},
+  {"crate":"octant","file":"state/views/plot.rs","module":"state::views::plot","summary":"Defines PlotView, the state of one plot: which channels it shows and the manual value range of any lane (ValueRange)","title":"Plot View"},
+  {"crate":"octant","file":"state/views/readouts.rs","module":"state::views::readouts","summary":"Defines ReadoutsView, the state of one readouts view: the channels it shows as cards or as one bar chart, in order","title":"Readouts View"},
+  {"crate":"octant","file":"state/views/scene.rs","module":"state::views::scene","summary":"Defines SceneView, the state of a 3D view: which scene file it draws and where its camera is","title":"3D View"},
+  {"crate":"octant","file":"state/views/table.rs","module":"state::views::table","summary":"Defines TableView, the state of one table view: the channels it holds as columns, in column order","title":"Table View"},
+  {"crate":"octant","file":"state/views/terminal.rs","module":"state::views::terminal","summary":"Defines TerminalView, the state of the terminal's view in the dock","title":"Terminal View"},
+  {"crate":"octant","file":"state/views/xy.rs","module":"state::views::xy","summary":"Defines XyView, the state of one XY view: an X channel and up to MAX_Y Y channels drawn against it, over the time the view shows (the…","title":"XY View"},
+  {"crate":"octant","file":"state/welcome_picture.rs","module":"state::welcome_picture","summary":"Defines WelcomePicture, which picture lies behind the welcome page","title":"Welcome Picture"},
+  {"crate":"octant","file":"terminal_capture.rs","module":"terminal_capture","summary":"Writes every line a terminal receives to a file until stopped, so a long session loses nothing to the view's limit of 10 000 lines","title":"Terminal Capture"},
+  {"crate":"octant","file":"terminal_window.rs","module":"terminal_window","summary":"What a popped-out terminal shares between the main window and its own: one cell, Shared, holding the terminal model, the feed (the raw…","title":"Terminal Window"},
+  {"crate":"octant","file":"terrain.rs","module":"terrain","summary":"The real ground under a flight, from the elevation files the user has in Documents/Octant/Terrain","title":"Terrain"},
+  {"crate":"octant","file":"theme/mod.rs","module":"theme","summary":"Octant's visual language as named tokens, in a dark and a light color scheme, and the code that installs them into egui","title":"Theme"},
+  {"crate":"octant","file":"theme/palette.rs","module":"theme::palette","summary":"Every color Octant paints with, in a dark and a light variant","title":"Palette"},
+  {"crate":"octant","file":"theme/sizing.rs","module":"theme::sizing","summary":"Layout dimensions shared across regions, in logical points: the size of every shell region, and the rows and icons inside them","title":"Sizing"},
+  {"crate":"octant","file":"theme/typography.rs","module":"theme::typography","summary":"The type scale, the font families, and the bundled fonts","title":"Typography"},
+  {"crate":"octant","file":"ui/mod.rs","module":"ui","summary":"Everything egui draws: regions (the shell's areas) and the views they host, which read AppState and emit Intent(crate::state::Intent)s,…","title":"User Interface"},
+  {"crate":"octant","file":"ui/dock/mod.rs","module":"ui::dock","summary":"Draws the layout tree (crate::state::Layout) in the central area: splits with draggable dividers, and tab groups, each a panel with a tab…","title":"Dock"},
+  {"crate":"octant","file":"ui/dock/divider.rs","module":"ui::dock::divider","summary":"The divider between two children of a split: a 6 pt hit band with a 1 pt line, a resize cursor, and dragging that moves share from one…","title":"Dock Divider"},
+  {"crate":"octant","file":"ui/dock/drag.rs","module":"ui::dock::drag","summary":"Moving a view by dragging its tab","title":"Dock Drag and Drop"},
+  {"crate":"octant","file":"ui/dock/tabs.rs","module":"ui::dock::tabs","summary":"A panel's tab bar, 28 pt high: one square, icon-less tab per view (the shown one marked), a + that adds a tab, and at the right a maximize…","title":"Dock Tab Bar"},
+  {"crate":"octant","file":"ui/format.rs","module":"ui::format","summary":"How values read on screen","title":"Display Formats"},
+  {"crate":"octant","file":"ui/regions/mod.rs","module":"ui::regions","summary":"The areas of the shell","title":"Regions"},
+  {"crate":"octant","file":"ui/regions/align_form.rs","module":"ui::regions::align_form","summary":"The small popup of the Sources panel where the user moves a source in time so that it lines up with another: on an event of each, or by a…","title":"Align form"},
+  {"crate":"octant","file":"ui/regions/connect.rs","module":"ui::regions::connect","summary":"The dialog where the user chooses a live source and connects: the simulator (a rate and a number of channels), a UDP port or a serial port","title":"Connect form"},
+  {"crate":"octant","file":"ui/regions/connect/form.rs","module":"ui::regions::connect::form","summary":"What the Connect dialog holds between frames: the transport chosen and the values as they were typed, so that one that is not valid can be…","title":"Connect Form: Values"},
+  {"crate":"octant","file":"ui/regions/connect/form/tests.rs","module":"ui::regions::connect::form::tests","summary":"What the form asks for with its defaults, at its limits and past them","title":"Connect Form: Tests"},
+  {"crate":"octant","file":"ui/regions/connect/lists.rs","module":"ui::regions::connect::lists","summary":"The two lists of the dialog: the serial ports the system has, and the device files of the devices folder","title":"Connect Form: Lists"},
+  {"crate":"octant","file":"ui/regions/connect/settings.rs","module":"ui::regions::connect::settings","summary":"The settings of the transport chosen: the simulator's rate and channels, a UDP port, or a serial port with its line settings; and where the…","title":"Connect Form: Settings"},
+  {"crate":"octant","file":"ui/regions/drop_overlay.rs","module":"ui::regions::drop_overlay","summary":"While files are dragged over the window, covers it with a dimmed layer and a dashed frame saying what a drop will do: \"Drop to open\" and…","title":"Drop Overlay"},
+  {"crate":"octant","file":"ui/regions/find.rs","module":"ui::regions::find","summary":"One box that finds a channel, a view or a command by name: the top bar's search field, or Ctrl K","title":"Find"},
+  {"crate":"octant","file":"ui/regions/inspector.rs","module":"ui::regions::inspector","summary":"The Selection panel on the right: shows and edits the active view","title":"Selection"},
+  {"crate":"octant","file":"ui/regions/overview.rs","module":"ui::regions::overview","summary":"The canvas under the Timeline panel's rows: everything that is open on one time axis, with a ruler, a lane for each source (and, opened, a…","title":"Timeline overview"},
+  {"crate":"octant","file":"ui/regions/overview/tests.rs","module":"ui::regions::overview::tests","summary":"The overview's parts without a window: what a lane has in each pixel column (data, gaps, nothing), the runs those make, the offset that…","title":"Timeline Overview Tests"},
+  {"crate":"octant","file":"ui/regions/pages.rs","module":"ui::regions::pages","summary":"The controls of the pages of views, in the top bar: the page before, which page is shown of how many, the page after, and a new page","title":"Pages"},
+  {"crate":"octant","file":"ui/regions/record.rs","module":"ui::regions::record","summary":"Starts and stops recording a live source","title":"Record Button"},
+  {"crate":"octant","file":"ui/regions/run_details.rs","module":"ui::regions::run_details","summary":"The small popup of the Sources panel where the user sets who ran a source and what to remember about it: an operator and notes","title":"Run details form"},
+  {"crate":"octant","file":"ui/regions/settings_dialog.rs","module":"ui::regions::settings_dialog","summary":"The small dialog the top bar's **Settings** button opens: the theme, the picture of the welcome page and the memory live sources share, and…","title":"Settings dialog"},
+  {"crate":"octant","file":"ui/regions/shortcuts_dialog.rs","module":"ui::regions::shortcuts_dialog","summary":"The list of what the keyboard does, in the middle of the window: F1 opens and closes it, and Settings and the Find box lead to it","title":"Shortcuts dialog"},
+  {"crate":"octant","file":"ui/regions/source_explorer.rs","module":"ui::regions::source_explorer","summary":"The Sources panel on the left: the open recordings and their channels","title":"Sources"},
+  {"crate":"octant","file":"ui/regions/source_explorer/add_menu.rs","module":"ui::regions::source_explorer::add_menu","summary":"The + button of the Sources panel and the menu it opens: open a file, connect a live source, or connect at once to a device file that names…","title":"Sources: Add Menu"},
+  {"crate":"octant","file":"ui/regions/source_explorer/channel_row.rs","module":"ui::regions::source_explorer::channel_row","summary":"The row of one channel under its source: the swatch that shows it in the active view, its name, its last value with a small trace, and its…","title":"Sources: Channel Rows"},
+  {"crate":"octant","file":"ui/regions/source_explorer/details.rs","module":"ui::regions::source_explorer::details","summary":"What the hover of a source tells of it: a file's place, size and time, what a recording says of itself, and every counter of a live source…","title":"Sources: Details"},
+  {"crate":"octant","file":"ui/regions/source_explorer/events.rs","module":"ui::regions::source_explorer::events","summary":"The collapsible list of a run's events under a source in the Sources panel: newest first, each with its label and time","title":"Events list"},
+  {"crate":"octant","file":"ui/regions/source_explorer/header.rs","module":"ui::regions::source_explorer::header","summary":"The name row of a source: a file, the source of differences, a live source, and a connection that has no source yet","title":"Sources: Headers"},
+  {"crate":"octant","file":"ui/regions/source_explorer/link_block.rs","module":"ui::regions::source_explorer::link_block","summary":"How the link of one live source is doing, always in view at the foot of the Sources panel; the source's hover tells the rest","title":"Link Block"},
+  {"crate":"octant","file":"ui/regions/source_explorer/menu.rs","module":"ui::regions::source_explorer::menu","summary":"The menu a right-click on a name opens","title":"Sources: Menus"},
+  {"crate":"octant","file":"ui/regions/source_explorer/transitions.rs","module":"ui::regions::source_explorer::transitions","summary":"The small popup of the Sources panel that marks every change of an on/off or state channel into one value as an event: the user picks the…","title":"Mark transitions form"},
+  {"crate":"octant","file":"ui/regions/status.rs","module":"ui::regions::status","summary":"What the top bar says about the workspace: the logo and running work at its left end, the state of the live links before its buttons","title":"Status"},
+  {"crate":"octant","file":"ui/regions/timeline.rs","module":"ui::regions::timeline","summary":"The Timeline panel along the bottom, spanning under both side panels: where time navigation lives","title":"Timeline"},
+  {"crate":"octant","file":"ui/regions/top_bar.rs","module":"ui::regions::top_bar","summary":"The application bar: where the user is, the search field, the live links, Record and Mark, the Settings and theme buttons, the pages of…","title":"Top Bar"},
+  {"crate":"octant","file":"ui/regions/window_frame.rs","module":"ui::regions::window_frame","summary":"What the system's title bar did, now that the window has none: the minimize, maximize and close buttons at the right end of the top bar,…","title":"Window Frame"},
+  {"crate":"octant","file":"ui/regions/workspace/mod.rs","module":"ui::regions::workspace","summary":"The central area: whatever space the edge panels leave","title":"Workspace"},
+  {"crate":"octant","file":"ui/regions/workspace/notices.rs","module":"ui::regions::workspace::notices","summary":"Messages for the user, such as why a file did not open: one framed row each, with an icon in its level's color, the text, and a close…","title":"Notices"},
+  {"crate":"octant","file":"ui/regions/workspace/picture.rs","module":"ui::regions::workspace::picture","summary":"The picture of the welcome page: the light of a scene(super::scenes) in square dots on a grid, thinning out to the left where the page's…","title":"Picture"},
+  {"crate":"octant","file":"ui/regions/workspace/scenes.rs","module":"ui::regions::workspace::scenes","summary":"What the welcome pictures show: for each WelcomePicture, how much light there is at a point of the page, and how hot it is","title":"Scenes"},
+  {"crate":"octant","file":"ui/regions/workspace/welcome.rs","module":"ui::regions::workspace::welcome","summary":"What the window shows under the top bar while nothing is open: the title and the tagline; a button that opens a recording, one that…","title":"Welcome Page"},
+  {"crate":"octant","file":"ui/shortcuts.rs","module":"ui::shortcuts","summary":"The keyboard shortcuts of the app, each written once: the frame loop takes them, and every button, menu and hint that names one asks here…","title":"Shortcuts"},
+  {"crate":"octant","file":"ui/theme_transition.rs","module":"ui::theme_transition","summary":"Cross-fades the whole window from the old color scheme to the new one, so a theme switch is smooth instead of a hard cut","title":"Theme Transition"},
+  {"crate":"octant","file":"ui/traces.rs","module":"ui::traces","summary":"The points of the channels a drawing shows, chosen together: a live channel keeps the columns its points are read from between the frames,…","title":"Traces"},
+  {"crate":"octant","file":"ui/views/mod.rs","module":"ui::views","summary":"How each kind of view is drawn","title":"Views"},
+  {"crate":"octant","file":"ui/views/alerts.rs","module":"ui::views::alerts","summary":"Draws a list of alerts: when a channel was outside its limits, how far and for how long, and when a source sent nothing, the newest at the…","title":"Alerts View"},
+  {"crate":"octant","file":"ui/views/limits_editor.rs","module":"ui::views::limits_editor","summary":"The Limits section of the Selection panel, for a plot or a readouts view: pick a channel of the view","title":"Limits editor"},
+  {"crate":"octant","file":"ui/views/map/mod.rs","module":"ui::views::map","summary":"Draws a map: the Earth from above, the way every vehicle in the data went, and where each is at the moment shown","title":"Map Panel"},
+  {"crate":"octant","file":"ui/views/map/alerts.rs","module":"ui::views::map::alerts","summary":"Where on its way a vehicle was when a channel of its went past its limits, or had no samples: the stretches marked on its track, and the…","title":"Map Alerts"},
+  {"crate":"octant","file":"ui/views/map/eye.rs","module":"ui::views::map::eye","summary":"What a map shows from one frame to the next: the place the user set, the vehicle it follows, or all of the tracks; and the way there","title":"Map Eye"},
+  {"crate":"octant","file":"ui/views/map/frame.rs","module":"ui::views::map::frame","summary":"Lays the Earth over an area: a degree of latitude is as high everywhere, and seen from near a degree of longitude is as wide as it truly is…","title":"Map Frame"},
+  {"crate":"octant","file":"ui/views/map/ground.rs","module":"ui::views::map::ground","summary":"Puts the Earth under a map: asks for a picture somewhat larger than the panel, and lays the last one drawn where it belongs","title":"Map Ground"},
+  {"crate":"octant","file":"ui/views/map/marks.rs","module":"ui::views::map::marks","summary":"What is written on a map: the lines of latitude and longitude, the scale, and the vehicles with their names","title":"Map Marks"},
+  {"crate":"octant","file":"ui/views/map/trail.rs","module":"ui::views::map::trail","summary":"A track on the screen: its lines in sight, the part that was bright and the part to come dim, and the moment that is nearest to the pointer","title":"Map Trail"},
+  {"crate":"octant","file":"ui/views/moment.rs","module":"ui::views::moment","summary":"Which moment a view that shows one moment is at, and the values then: the 3D view and the map","title":"Moment Shown"},
+  {"crate":"octant","file":"ui/views/plot/mod.rs","module":"ui::views::plot","summary":"The plot kind of view: channels over the shared (or the plot's own) time range, drawn overlaid on one axis or in grouped lanes","title":"Plot"},
+  {"crate":"octant","file":"ui/views/plot/alert_marks.rs","module":"ui::views::plot::alert_marks","summary":"Marks on a plot, and on a lane of the timeline, when its channels were outside their limits or had no samples: a line along the lower edge…","title":"Alert Marks"},
+  {"crate":"octant","file":"ui/views/plot/area.rs","module":"ui::views::plot::area","summary":"Fills what lies between a number trace and zero: for a trace that says how far two things are apart, so that how much it is reads at a…","title":"Area Under a Curve"},
+  {"crate":"octant","file":"ui/views/plot/axes.rs","module":"ui::views::plot::axes","summary":"The grid and the labels of a plot, the same in both ways of drawing: time down the whole area with its labels under it, and values across…","title":"Plot Axes"},
+  {"crate":"octant","file":"ui/views/plot/events.rs","module":"ui::views::plot::events","summary":"The one drawing of a run's events that both ways of drawing a plot share: a vertical line at an event's time across the plot area (a shaded…","title":"Plot Events"},
+  {"crate":"octant","file":"ui/views/plot/frame.rs","module":"ui::views::plot::frame","summary":"Where a value is in a plot's area: the area, time over it and the values from its bottom to its top; and which values those are: the plot's…","title":"Plot Frame"},
+  {"crate":"octant","file":"ui/views/plot/gaps.rs","module":"ui::views::plot::gaps","summary":"The stretches of a plot's area where nothing it draws has data, hatched and named no data: found as the intersection of the gaps of every…","title":"Plot Gaps"},
+  {"crate":"octant","file":"ui/views/plot/grouped.rs","module":"ui::views::plot::grouped","summary":"The lanes way of drawing a plot: a lane is a group of channels, not one channel","title":"Plot Grouped Lanes"},
+  {"crate":"octant","file":"ui/views/plot/grouped/absent.rs","module":"ui::views::plot::grouped::absent","summary":"The rows of the channels that are not in the recordings, and how many channels a panel is too low for","title":"What a Plot in Lanes Does Not Show"},
+  {"crate":"octant","file":"ui/views/plot/grouped/entries.rs","module":"ui::views::plot::grouped::entries","summary":"The column at the left of the lanes: per channel its marker, its name with its source and its chip, and its value, each clipped to a column…","title":"Legend of a Plot in Lanes"},
+  {"crate":"octant","file":"ui/views/plot/grouped/lanes.rs","module":"ui::views::plot::grouped::lanes","summary":"What a lane is: the channels that share it, the height it needs, and the values a number lane shows from its foot to its top","title":"Lanes of a Plot"},
+  {"crate":"octant","file":"ui/views/plot/grouped/menu.rs","module":"ui::views::plot::grouped::menu","summary":"The right-click menu of a plot in lanes: that of every plot, with how its rows are drawn and the value range of the number lane under the…","title":"Menu of a Plot in Lanes"},
+  {"crate":"octant","file":"ui/views/plot/grouped/number.rs","module":"ui::views::plot::grouped::number","summary":"Draws a lane of numbers: its value grid and labels, a trace for each channel on the one axis of the lane, and a dot on each at the hover","title":"Number Lane"},
+  {"crate":"octant","file":"ui/views/plot/grouped/plan.rs","module":"ui::views::plot::grouped::plan","summary":"What a plot in lanes is made of and where all of it goes, worked out before anything is drawn","title":"Plan of a Plot in Lanes"},
+  {"crate":"octant","file":"ui/views/plot/grouped/space.rs","module":"ui::views::plot::grouped::space","summary":"Where the parts of a plot in lanes go: a band for each lane, a line for each entry of its legend, and the columns of the legend","title":"Space of a Plot in Lanes"},
+  {"crate":"octant","file":"ui/views/plot/grouped/titles.rs","module":"ui::views::plot::grouped::titles","summary":"A lane by channel holds the same channel of several sources","title":"Legend of a Plot by Channel"},
+  {"crate":"octant","file":"ui/views/plot/legend.rs","module":"ui::views::plot::legend","summary":"What both ways of drawing a plot share in their legends and their hover readout: the marker that shows a channel's color (a dash or a dot),…","title":"Plot Legend Parts"},
+  {"crate":"octant","file":"ui/views/plot/legend_grid.rs","module":"ui::views::plot::legend_grid","summary":"Where the entries of a plot's legend go: line by line, in columns that each are as wide as their widest name and value","title":"Plot Legend Grid"},
+  {"crate":"octant","file":"ui/views/plot/limits.rs","module":"ui::views::plot::limits","summary":"The dashed horizontal lines a plot draws at the warning and alarm limits of its number channels, in the colour of their level, in lanes and…","title":"Limit lines"},
+  {"crate":"octant","file":"ui/views/plot/marks.rs","module":"ui::views::plot::marks","summary":"The one drawing of the measurement cursors both ways of drawing a plot share: a solid 1 pt line for each placed cursor across the plot's…","title":"Plot Cursor Marks"},
+  {"crate":"octant","file":"ui/views/plot/measure.rs","module":"ui::views::plot::measure","summary":"The table under a plot while both its cursors are set: for each channel the plot shows, what the channel holds between cursor A and cursor B","title":"Measurement table"},
+  {"crate":"octant","file":"ui/views/plot/measure/tests.rs","module":"ui::views::plot::measure::tests","summary":"The table's own parts without a window: the room it takes, its text, the cells of a number row by time and by sample, and a range with no…","title":"Measurement Table Tests"},
+  {"crate":"octant","file":"ui/views/plot/menu.rs","module":"ui::views::plot::menu","summary":"A plot's right-click menu, the same for both ways of drawing it: cursor A or B where it was opened, Clear cursors, the event marks, the…","title":"Plot Menu"},
+  {"crate":"octant","file":"ui/views/plot/overlay.rs","module":"ui::views::plot::overlay","summary":"The overlay way of drawing a plot: every channel of the plot in one area, in the Instrument design","title":"Plot Overlay"},
+  {"crate":"octant","file":"ui/views/plot/overlay/entries.rs","module":"ui::views::plot::overlay::entries","summary":"The legend above an overlaid plot: what each entry says (a channel's name, with its source after it where two channels have one name, and…","title":"Overlay Legend"},
+  {"crate":"octant","file":"ui/views/plot/paint.rs","module":"ui::views::plot::paint","summary":"The strokes, sizes and shades every part of a plot draws with: a crisp line one pixel wide down or across, a color made faint, the size of…","title":"Plot Paint"},
+  {"crate":"octant","file":"ui/views/plot/panel.rs","module":"ui::views::plot::panel","summary":"One plot's panel in the dock: it hands the plot to the way of drawing its stacking asks for (super::overlay or super::grouped) and holds…","title":"Plot Panel"},
+  {"crate":"octant","file":"ui/views/plot/prepared.rs","module":"ui::views::plot::prepared","summary":"A plot's channels as they are drawn: each with its display, the points of its trace over the visible time at the plot's width, its source's…","title":"Plot Channels Made Ready"},
+  {"crate":"octant","file":"ui/views/plot/role.rs","module":"ui::views::plot::role","summary":"What a channel stands for in a plot, and so how it is drawn and called there: for itself, for one of the two flights compared, or for how…","title":"Roles"},
+  {"crate":"octant","file":"ui/views/plot/rows.rs","module":"ui::views::plot::rows","summary":"How the on/off and state channels of a plot in lanes are drawn: a row per channel that is never blank","title":"Plot On/Off And State Rows"},
+  {"crate":"octant","file":"ui/views/plot/rows/bars.rs","module":"ui::views::plot::rows::bars","summary":"Draws an on/off or state row as bands, one for each run","title":"Plot Rows: Bars"},
+  {"crate":"octant","file":"ui/views/plot/rows/menu.rs","module":"ui::views::plot::rows::menu","summary":"The part of a channel's legend menu that chooses which of its states a row highlights, in which colors, and how the others show","title":"Plot Rows: Menu"},
+  {"crate":"octant","file":"ui/views/plot/rows/pieces.rs","module":"ui::views::plot::rows::pieces","summary":"What there is to draw of an on/off or state channel over a range of time: its runs, the stretches too busy for runs, and those with no…","title":"Plot Rows: Pieces"},
+  {"crate":"octant","file":"ui/views/plot/rows/steps.rs","module":"ui::views::plot::rows::steps","summary":"Draws an on/off or state row as a line stepping between the levels of its states","title":"Plot Rows: Steps"},
+  {"crate":"octant","file":"ui/views/plot/scale.rs","module":"ui::views::plot::scale","summary":"The plot's time mapping, as a small value type: TimeScale maps time to screen x (and back) for the visible range, and says where the time…","title":"Plot Scales"},
+  {"crate":"octant","file":"ui/views/plot/selection.rs","module":"ui::views::plot::selection","summary":"What the Selection panel shows and edits for the active plot: the channel selected (its value now, and its least, greatest and mean value…","title":"Plot Selection"},
+  {"crate":"octant","file":"ui/views/plot/settings.rs","module":"ui::views::plot::settings","summary":"A plot's settings as sections, so the right-click menus and the Selection panel show the same bodies and cannot drift: the Color and Line…","title":"Plot Settings"},
+  {"crate":"octant","file":"ui/views/plot/strip.rs","module":"ui::views::plot::strip","summary":"A trace of many samples as triangles: a strip that covers each column of pixels from its least value to its greatest","title":"Plot Strips"},
+  {"crate":"octant","file":"ui/views/plot/testing.rs","module":"ui::views::plot::testing","summary":"What the tests of a plot's parts share: small channels with and without gaps, a channel made ready as a plot has it, and what is painted in…","title":"Plot Test Channels"},
+  {"crate":"octant","file":"ui/views/plot/text.rs","module":"ui::views::plot::text","summary":"How the plot writes numbers and times: values in a lane's gutter, the lowest and highest values of a short lane, times on the time axis and…","title":"Plot Text"},
+  {"crate":"octant","file":"ui/views/plot/trace.rs","module":"ui::views::plot::trace","summary":"A channel's trace in an area: a line through its samples, or, where many samples share a column of pixels, a strip that covers each column…","title":"Plot Traces"},
+  {"crate":"octant","file":"ui/views/readouts.rs","module":"ui::views::readouts","summary":"The readouts view: one card per channel of the view, in a flat grid of hairline-divided cells, each showing one value of its channel in…","title":"Readouts"},
+  {"crate":"octant","file":"ui/views/readouts/card.rs","module":"ui::views::readouts::card","summary":"What one card says: the value of its channel at a time as text, its unit, path and sample time, how far out of its limits it is, and the…","title":"Readouts: Card"},
+  {"crate":"octant","file":"ui/views/readouts/chart.rs","module":"ui::views::readouts::chart","summary":"The channels of a readouts view as one chart: a bar for each, from zero to its value","title":"Readouts: Bar Chart"},
+  {"crate":"octant","file":"ui/views/readouts/draw.rs","module":"ui::views::readouts::draw","summary":"Draws the cards of a view on the sheet they share: the hairlines between them and, in each, its header, its value with the ring or the bar,…","title":"Readouts: Drawing"},
+  {"crate":"octant","file":"ui/views/readouts/figure.rs","module":"ui::views::readouts::figure","summary":"How large the values of a view's cards are and where each goes: the number, its unit, and the ring or the bar with it","title":"Readouts Figure"},
+  {"crate":"octant","file":"ui/views/readouts/gauge.rs","module":"ui::views::readouts::gauge","summary":"What a readout card draws when it is a gauge or a bar: a track over the channel's range, filled to the value, with a tick at each limit","title":"Gauges and bars"},
+  {"crate":"octant","file":"ui/views/readouts/gauge/tests.rs","module":"ui::views::readouts::gauge::tests","summary":"The arc's points, the fill of a value, the ticks and the colour of a level, without a window","title":"Gauge Tests"},
+  {"crate":"octant","file":"ui/views/readouts/header.rs","module":"ui::views::readouts::header","summary":"The first line of a card: its icon and title and, while the pointer is over the card, the button of its menu, which removes the card and…","title":"Readouts: Header"},
+  {"crate":"octant","file":"ui/views/readouts/headline.rs","module":"ui::views::readouts::headline","summary":"A value as the large text of a card: short, with as many decimals as its size calls for","title":"Readouts: Headline"},
+  {"crate":"octant","file":"ui/views/readouts/hold.rs","module":"ui::views::readouts::hold","summary":"Holds the digits of a card for a quarter of a second, so that they can be read","title":"Readouts: Hold"},
+  {"crate":"octant","file":"ui/views/readouts/seen.rs","module":"ui::views::readouts::seen","summary":"What the cards of the last frames were drawn like, kept for the tests to look at","title":"Readouts: What a Test Sees"},
+  {"crate":"octant","file":"ui/views/readouts/sheet.rs","module":"ui::views::readouts::sheet","summary":"The one layout all cards of a readouts view share: how many stand side by side, how large each is, and where in it the title, the value,…","title":"Readouts Sheet"},
+  {"crate":"octant","file":"ui/views/readouts/tests.rs","module":"ui::views::readouts::tests","summary":"Tests of what a card says, of how short a number is, and of how long its digits hold","title":"Readouts: Tests"},
+  {"crate":"octant","file":"ui/views/scene/mod.rs","module":"ui::views::scene","summary":"Draws a 3D view: hands the scene the values at the moment shown, and puts its picture in the panel","title":"3D View Panel"},
+  {"crate":"octant","file":"ui/views/scene/camera.rs","module":"ui::views::scene::camera","summary":"Moves the camera: by hand, on to what it follows next, and back until the whole flight is in sight","title":"Camera of a 3D View"},
+  {"crate":"octant","file":"ui/views/scene/controls.rs","module":"ui::views::scene::controls","summary":"Turns and moves the camera of a 3D view by the pointer over the picture and by the buttons at its right","title":"3D View: Controls"},
+  {"crate":"octant","file":"ui/views/scene/devices.rs","module":"ui::views::scene::devices","summary":"Where a 3D view takes the values from that its scene file wants: of the sources read with a device the one that is meant, and what is said…","title":"The devices of a scene"},
+  {"crate":"octant","file":"ui/views/scene/frame.rs","module":"ui::views::scene::frame","summary":"One frame of a 3D view: works out the path flown, asks the scene for the picture of the moment shown, writes over the picture, and says…","title":"3D View: Frame"},
+  {"crate":"octant","file":"ui/views/scene/jump.rs","module":"ui::views::scene::jump","summary":"Darkens the picture around a jump of the data, and says over it how much was left out","title":"3D View: Jump"},
+  {"crate":"octant","file":"ui/views/scene/kept.rs","module":"ui::views::scene::kept","summary":"What a 3D view keeps from one frame to the next: its picture and how it was taken, the camera on its way, and the path as last drawn","title":"3D View: What It Keeps"},
+  {"crate":"octant","file":"ui/views/scene/marks.rs","module":"ui::views::scene::marks","summary":"What is written over the path flown: where a phase began, where each vehicle is, what the colors say, and what was at the place under the…","title":"Marks over a 3D View"},
+  {"crate":"octant","file":"ui/views/scene/path.rs","module":"ui::views::scene::path","summary":"The way each vehicle of a scene has flown, with the color of the wall along it at each moment, made for the 3D view to draw","title":"Path Flown"},
+  {"crate":"octant","file":"ui/views/scene/selection.rs","module":"ui::views::scene::selection","summary":"What the Selection panel has of a 3D view: which flights it compares, what its camera follows, whether the path flown is shown, which…","title":"3D View: Selection"},
+  {"crate":"octant","file":"ui/views/scene/versus.rs","module":"ui::views::scene::versus","summary":"What a 3D view says of two flights compared: a card with how high each is and how far they are apart, and a mark with its letter where each…","title":"Two Flights in a 3D View"},
+  {"crate":"octant","file":"ui/views/table.rs","module":"ui::views::table","summary":"Draws a table view: one row for each distinct time over its channels, the time first and a column for each channel, with an empty cell…","title":"Table View"},
+  {"crate":"octant","file":"ui/views/table/columns.rs","module":"ui::views::table::columns","summary":"How wide the columns of a table are: wide enough for their name, their unit and the longest value they have shown, so that nothing in a…","title":"Table Columns"},
+  {"crate":"octant","file":"ui/views/table/geometry.rs","module":"ui::views::table::geometry","summary":"Where the parts of a table are: its header, its rows, its scrollbar, and its columns from left to right","title":"Table Geometry"},
+  {"crate":"octant","file":"ui/views/table/grid.rs","module":"ui::views::table::grid","summary":"What a table holds in a frame: its columns, and their merge into rows","title":"Table Grid"},
+  {"crate":"octant","file":"ui/views/table/header.rs","module":"ui::views::table::header","summary":"The header of a table: the name of each column with its unit under it, read in full wherever there is room, and the menu that takes a…","title":"Table Header"},
+  {"crate":"octant","file":"ui/views/table/rows.rs","module":"ui::views::table::rows","summary":"Draws the rows of a table: the marked and the selected ones tinted, the values at the right of their cells in the color of their limit…","title":"Table Rows"},
+  {"crate":"octant","file":"ui/views/table/scroll.rs","module":"ui::views::table::scroll","summary":"Where a table is: its top row, moved by the wheel, the keys, the scrollbar, the marked row and live data","title":"Table Scrolling"},
+  {"crate":"octant","file":"ui/views/table/seen.rs","module":"ui::views::table::seen","summary":"What the last frame drew of a table, kept for the tests of the app","title":"What a Test Sees of a Table"},
+  {"crate":"octant","file":"ui/views/table/select.rs","module":"ui::views::table::select","summary":"The rows the user chose, and what copying them gives","title":"Table Selection"},
+  {"crate":"octant","file":"ui/views/table/tests.rs","module":"ui::views::table::tests","summary":"The parts of the table that need no window: a time as the first column writes it, the width of the columns and the text Ctrl C copies","title":"Table Drawing Tests"},
+  {"crate":"octant","file":"ui/views/terminal.rs","module":"ui::views::terminal","summary":"The terminal of a live source, a view in the dock: the raw lines the framer cut, each with its arrival time (the ones the decoder refused…","title":"Terminal"},
+  {"crate":"octant","file":"ui/views/track.rs","module":"ui::views::track","summary":"Where a vehicle has been, kept so that any part of it is drawn from few points however long the flight is and however near one looks","title":"Track"},
+  {"crate":"octant","file":"ui/views/tracks.rs","module":"ui::views::tracks","summary":"Reads the positions in the data into Tracks, a few milliseconds a frame, and says where a vehicle is at a moment","title":"Tracks"},
+  {"crate":"octant","file":"ui/views/xy.rs","module":"ui::views::xy","summary":"One channel against others: X along the bottom, each Y up the side in its channel's colour, a dot or a line for each pair of a sample of X…","title":"XY View"},
+  {"crate":"octant","file":"ui/views/xy/density.rs","module":"ui::views::xy::density","summary":"The pictures of the densities: how many pairs each pixel of the area has, as the strength of its channel's color","title":"XY View: Density"},
+  {"crate":"octant","file":"ui/views/xy/draw.rs","module":"ui::views::xy::draw","summary":"Draws an XY view: its axes, the limit lines of its channels, and the pairs of each Y as points, as a line or as the picture of a density","title":"XY View: Drawing"},
+  {"crate":"octant","file":"ui/views/xy/frame.rs","module":"ui::views::xy::frame","summary":"Where the values of an XY view are on the screen: the values at the edges of its area, and the way between a pair of values and a point","title":"XY View: Frame"},
+  {"crate":"octant","file":"ui/views/xy/hover.rs","module":"ui::views::xy::hover","summary":"What an XY view says of the pair under the pointer: over points the nearest one with its time, over a density how many pairs the cell has","title":"XY View: Hover"},
+  {"crate":"octant","file":"ui/views/xy/pairs.rs","module":"ui::views::xy::pairs","summary":"The pairs an XY view draws, worked out a few milliseconds at a time","title":"XY Pairs"},
+  {"crate":"octant","file":"ui/views/xy/seen.rs","module":"ui::views::xy::seen","summary":"What the last frame of an XY view drew, kept for the tests to look at","title":"XY View: What a Test Sees"},
+  {"crate":"octant","file":"ui/views/xy/selection.rs","module":"ui::views::xy::selection","summary":"What the Selection panel has of an XY view: its X channel, points or a line, equal aspect, the limit lines and the limits","title":"XY View: Selection"},
+  {"crate":"octant","file":"ui/views/xy/tests.rs","module":"ui::views::xy::tests","summary":"The XY view's pieces without a window: the fit of the axes, the frame's two directions, the cell a pair falls in, and the density of ten…","title":"XY View Unit Tests"},
+  {"crate":"octant","file":"ui/widgets/mod.rs","module":"ui::widgets","summary":"Reusable building blocks","title":"Widgets"},
+  {"crate":"octant","file":"ui/widgets/axis.rs","module":"ui::widgets::axis","summary":"Picks \"nice\" tick positions (1, 2 or 5 times a power of ten) for a value range and formats tick labels with just enough decimals to tell…","title":"Axis Ticks"},
+  {"crate":"octant","file":"ui/widgets/button.rs","module":"ui::widgets::button","summary":"The button shapes the shell uses beside the theme's own outlined button","title":"Buttons"},
+  {"crate":"octant","file":"ui/widgets/chrome.rs","module":"ui::widgets::chrome","summary":"The pieces panels and bars share: the content inset, the title row, a panel's sections, settings and values, the dialogs' frame, the top…","title":"Panel Chrome"},
+  {"crate":"octant","file":"ui/widgets/color.rs","module":"ui::widgets::color","summary":"A compact color control: a small rounded square in the current color that opens a popover with the theme's pale color sets and a custom…","title":"Color Picker"},
+  {"crate":"octant","file":"ui/widgets/field.rs","module":"ui::widgets::field","summary":"Text fields and list boxes that say what they are called to who cannot see the words beside them","title":"Named Fields"},
+  {"crate":"octant","file":"ui/widgets/icon.rs","module":"ui::widgets::icon","summary":"The embedded SVG icon catalog, painted aligned to the physical pixel grid","title":"Icons"},
+  {"crate":"octant","file":"ui/widgets/line.rs","module":"ui::widgets::line","summary":"One line of text in the room it has: how wide it is, and cut with … where it is wider, instead of running into its neighbor","title":"Line"},
+  {"crate":"octant","file":"ui/widgets/logo.rs","module":"ui::widgets::logo","summary":"Octant's mark: the frame of the instrument, an arm and its arc, with the index arm swung across them","title":"Logo"},
+  {"crate":"octant","file":"ui/widgets/note.rs","module":"ui::widgets::note","summary":"Words over a view, most often a picture: in the middle while there is nothing to show, in a corner beside what there is, and beside the…","title":"Notes over a View"},
+  {"crate":"octant","file":"ui/widgets/popup.rs","module":"ui::widgets::popup","summary":"A small form over a panel, for one thing the user pointed at: a menu asks for it, and the panel that owns it draws it from then on, until…","title":"Popup Forms"},
+  {"crate":"octant","file":"ui/widgets/scale.rs","module":"ui::widgets::scale","summary":"The values from the bottom to the top of a graph whose data goes on","title":"Steady Scale"},
+  {"crate":"octant","file":"ui/widgets/scroll.rs","module":"ui::widgets::scroll","summary":"The bars of egui's scroll areas have no name of their own, so a screen reader finds them without a word of what they scroll","title":"Names of Scroll Bars"},
+  {"crate":"octant","file":"ui/widgets/steady.rs","module":"ui::widgets::steady","summary":"Keeps text that changes from moving what is beside it","title":"Steady Room"},
+  {"crate":"octant","file":"worker.rs","module":"worker","summary":"One piece of work on a thread of its own, and where its answer arrives","title":"Worker"},
+  {"crate":"octant","file":"workspace_file.rs","module":"workspace_file","summary":"Describes a workspace as a versioned JSON document and back: which recordings are open (by the name their channels carry and by path), each…","title":"Workspace File"},
+  {"crate":"octant","file":"workspace_file/acknowledged.rs","module":"workspace_file::acknowledged","summary":"The alerts the user has acknowledged, as a workspace lists them","title":"Workspace File: Acknowledged Alerts"},
+  {"crate":"octant","file":"workspace_file/capture.rs","module":"workspace_file::capture","summary":"Describes what is open as a workspace document: the recordings by their paths, the views without the terminal, and how each channel is drawn","title":"Workspace File: Capture"},
+  {"crate":"octant","file":"workspace_file/capture/tests.rs","module":"workspace_file::capture::tests","summary":"What a workspace says of what is open: the paths, the differences and the offsets","title":"Workspace File: Tests of the Capture"},
+  {"crate":"octant","file":"workspace_file/check.rs","module":"workspace_file::check","summary":"What a workspace file is refused for, each with words that name what is wrong","title":"Workspace File: Checks"},
+  {"crate":"octant","file":"workspace_file/read.rs","module":"workspace_file::read","summary":"Reads a workspace document from its text, whatever build of Octant wrote it: a view of a kind this one does not know is skipped, and a…","title":"Workspace File: Read"},
+  {"crate":"octant","file":"workspace_file/saved.rs","module":"workspace_file::saved","summary":"The parts of a workspace document that differ from what the app holds, in the form the file has them","title":"Workspace File: Saved Parts"},
+  {"crate":"octant","file":"workspace_file/tests.rs","module":"workspace_file::tests","summary":"The golden file, and what goes out and comes back the same; the helpers the other tests share","title":"Workspace File: Tests"},
+  {"crate":"octant","file":"workspace_file/tests/layouts.rs","module":"workspace_file::tests::layouts","summary":"The panels and the pages in a file, and a layout that does not fit its views","title":"Workspace File: Tests of the Layout"},
+  {"crate":"octant","file":"workspace_file/tests/plots.rs","module":"workspace_file::tests::plots","summary":"What a file says of a plot: the ranges, the hidden channels, the rows, the colors, the stacking and its own time","title":"Workspace File: Tests of the Plots"},
+  {"crate":"octant","file":"workspace_file/tests/refusals.rs","module":"workspace_file::tests::refusals","summary":"The files that do not open, each with words that name what is wrong","title":"Workspace File: Tests of What Is Refused"},
+  {"crate":"octant_origin","file":"lib.rs","module":"","summary":"The core of Octant: channel data and time navigation, with no user-interface dependency","title":"Octant Origin"},
+  {"crate":"octant_origin","file":"channel.rs","module":"channel","summary":"Defines Channel: an identified, typed series of timestamped values, stored as columns (one time column, one value column) and queried by…","title":"Channels"},
+  {"crate":"octant_origin","file":"channel/build.rs","module":"channel::build","summary":"The ways to make a channel from columns or pairs, and to give it its label and metadata","title":"Building a Channel"},
+  {"crate":"octant_origin","file":"channel/bytes.rs","module":"channel::bytes","summary":"What a channel costs in memory: what its samples need, and what was allocated for them","title":"A Channel's Bytes"},
+  {"crate":"octant_origin","file":"channel/data.rs","module":"channel::data","summary":"The value column of a channel in its three forms: as it is handed over, as it is stored, and as it is read","title":"Channel Data"},
+  {"crate":"octant_origin","file":"channel/error.rs","module":"channel::error","summary":"Why a channel refuses columns, a batch or a list of labels, in words a user can read","title":"Channel Errors"},
+  {"crate":"octant_origin","file":"channel/gaps.rs","module":"channel::gaps","summary":"The stretches of a channel with no samples: what counts as one, and the list that a channel keeps while it grows and loses its front","title":"Channel Gaps"},
+  {"crate":"octant_origin","file":"channel/grow.rs","module":"channel::grow","summary":"How a channel that is fed live takes samples at its end and lets go of them at its front, with everything derived from them kept up to date…","title":"A Growing Channel"},
+  {"crate":"octant_origin","file":"channel/tests.rs","module":"channel::tests","summary":"Building a channel and asking it for its samples; what follows a channel that grows is tested beside, a file for each part","title":"Channel Tests"},
+  {"crate":"octant_origin","file":"channel/tests/append.rs","module":"channel::tests::append","summary":"A channel grown in batches answers as one built whole, a refused batch changes nothing, and a snapshot keeps what it had","title":"Channel Tests: Appending"},
+  {"crate":"octant_origin","file":"channel/tests/gaps.rs","module":"channel::tests::gaps","summary":"What counts as a gap, and how the list of them follows a channel that grows, loses its front or changes its rate","title":"Channel Tests: Gaps"},
+  {"crate":"octant_origin","file":"channel/tests/support.rs","module":"channel::tests::support","summary":"The channels that the tests of a growing and a trimmed channel start from, and the check that one answers as another","title":"Channel Tests: Support"},
+  {"crate":"octant_origin","file":"channel/tests/transitions.rs","module":"channel::tests::transitions","summary":"The changes and the runs of an on/off or state channel are its samples' own values","title":"Channel Tests: Transitions"},
+  {"crate":"octant_origin","file":"channel/tests/trim.rs","module":"channel::tests::trim","summary":"A channel that lost its front answers as one built from the samples that remain, and lets go of whole blocks or whole chunks only","title":"Channel Tests: Trimming"},
+  {"crate":"octant_origin","file":"channel/transitions.rs","module":"channel::transitions","summary":"Where an on/off or state channel changes its value: the changes themselves, the runs of one value between them, and how both follow a…","title":"Channel Transitions"},
+  {"crate":"octant_origin","file":"channel_id.rs","module":"channel_id","summary":"Defines ChannelId, the stable identity of a channel: a validated, /-separated path such as engine/turbine/rpm","title":"Channel Identity"},
+  {"crate":"octant_origin","file":"channel_meta.rs","module":"channel_meta","summary":"Defines ChannelMeta, what is known about a channel beyond its samples, Limits, a range of values, ChannelKind, what a channel's values…","title":"Channel Metadata"},
+  {"crate":"octant_origin","file":"channel_set.rs","module":"channel_set","summary":"Defines ChannelSet, the channels loaded into a workspace: unique by ChannelId, kept in insertion order, with the time extent they cover…","title":"Channel Sets"},
+  {"crate":"octant_origin","file":"column.rs","module":"column","summary":"A column of samples held in chunks of CHUNK samples, and Samples, the borrowed view that readers use to look at a column without caring how…","title":"Chunked Column"},
+  {"crate":"octant_origin","file":"column/iter.rs","module":"column::iter","summary":"The contiguous pieces of a view, and its samples one by one","title":"Iterators over a View"},
+  {"crate":"octant_origin","file":"column/samples.rs","module":"column::samples","summary":"What readers use to look at samples without caring how they are stored","title":"A View of a Column"},
+  {"crate":"octant_origin","file":"column/shared.rs","module":"column::shared","summary":"Gives readers of the same data one column of it, so that the channels sampled at the same instants hold their times once","title":"Shared Columns"},
+  {"crate":"octant_origin","file":"column/tests.rs","module":"column::tests","summary":"What the tests of a column share: the lengths beside the edges of a chunk, and the check of a view through every one of its readers","title":"Tests of the Chunked Column"},
+  {"crate":"octant_origin","file":"column/tests/live.rs","module":"column::tests::live","summary":"The memory a column asks for: exact for a file, whole chunks for a live source, and a freed chunk used again","title":"Tests of the Room of a Column"},
+  {"crate":"octant_origin","file":"column/tests/model.rs","module":"column::tests::model","summary":"Any run of appends, drops, reservations and snapshots reads as the vector it stands for","title":"Test of a Column against a Vector"},
+  {"crate":"octant_origin","file":"column/tests/snapshots.rs","module":"column::tests::snapshots","summary":"That a clone shares its chunks, and that a write to one never reaches the other","title":"Tests of Snapshots"},
+  {"crate":"octant_origin","file":"column/tests/stored.rs","module":"column::tests::stored","summary":"Appending, building from a vector, and dropping the front","title":"Tests of What a Column Stores"},
+  {"crate":"octant_origin","file":"column/tests/views.rs","module":"column::tests::views","summary":"That a view reads as the slice it stands for, wherever the chunks end","title":"Tests of the Views of a Column"},
+  {"crate":"octant_origin","file":"compute.rs","module":"compute","summary":"Statistics of a channel over any time range, read from the indexes the channel already keeps: statistics() for a number channel (count,…","title":"Compute"},
+  {"crate":"octant_origin","file":"compute/pairs.rs","module":"compute::pairs","summary":"Two number channels read at the sample times of the first: the one pairing a difference and an XY plot share","title":"Pairs of Two Channels"},
+  {"crate":"octant_origin","file":"compute/states.rs","module":"compute::states","summary":"How long a channel held each of its values over a time range, and how often it went into each","title":"Statistics of an On/Off or State Channel"},
+  {"crate":"octant_origin","file":"compute/statistics.rs","module":"compute::statistics","summary":"The count, extremes, mean, RMS and standard deviation of a float or integer channel over any time range","title":"Statistics of a Number Channel"},
+  {"crate":"octant_origin","file":"compute/tests.rs","module":"compute::tests","summary":"The channels and the tolerance the tests of the statistics and of the pairs share","title":"Compute: Tests"},
+  {"crate":"octant_origin","file":"compute/tests/pairs.rs","module":"compute::tests::pairs","summary":"The pairs of two channels, and their difference, equal an interpolation by the definition","title":"Pairs: Tests"},
+  {"crate":"octant_origin","file":"compute/tests/states.rs","module":"compute::tests::states","summary":"The time in each state equals a count of every nanosecond, and the edges are the entries","title":"State Statistics: Tests"},
+  {"crate":"octant_origin","file":"compute/tests/statistics.rs","module":"compute::tests::statistics","summary":"The statistics of a number channel equal a scan of its samples by the definition, over any range, on both sides of a chunk boundary, and…","title":"Statistics: Tests"},
+  {"crate":"octant_origin","file":"convert.rs","module":"convert","summary":"The one rule that turns the numbers a device sends into a channel's typed values, so that a live session and its recording give the same…","title":"Typed values"},
+  {"crate":"octant_origin","file":"csv.rs","module":"csv","summary":"Reads a delimited text recording into channels: finds the delimiter, the header, the time column and its format, infers each column's value…","title":"CSV Import"},
+  {"crate":"octant_origin","file":"csv/channels.rs","module":"csv::channels","summary":"Makes a channel of each column that was read","title":"The Channels of a CSV File"},
+  {"crate":"octant_origin","file":"csv/checks.rs","module":"csv::checks","summary":"What the tests and the fuzzer say of an import that is split over threads","title":"Checks of the CSV Import"},
+  {"crate":"octant_origin","file":"csv/exporting.rs","module":"csv::exporting","summary":"Writes channels to a CSV file that import(super::import) reads back to the same channels: a time ns column of integer nanoseconds, then one…","title":"CSV Export"},
+  {"crate":"octant_origin","file":"csv/iso8601.rs","module":"csv::iso8601","summary":"Reads a written date and time as a Timestamp","title":"ISO 8601 Date-Times"},
+  {"crate":"octant_origin","file":"csv/layout.rs","module":"csv::layout","summary":"What each column of the file is, told from the headers and the first rows","title":"The Layout of a CSV File"},
+  {"crate":"octant_origin","file":"csv/parse.rs","module":"csv::parse","summary":"Reads the rows into times and typed columns, on every core","title":"The Rows of a CSV File"},
+  {"crate":"octant_origin","file":"csv/tests.rs","module":"csv::tests","summary":"What the tests of the import share: importing a text, whole or on some threads","title":"Tests of the CSV Import"},
+  {"crate":"octant_origin","file":"csv/tests/cells.rs","module":"csv::tests::cells","summary":"The encodings, the header line, the delimiters, quotes and decimal commas of a file","title":"Tests of the Text and Its Cells"},
+  {"crate":"octant_origin","file":"csv/tests/channels.rs","module":"csv::tests::channels","summary":"The ids, labels, units and times of the channels made of a file","title":"Tests of the Channels of a File"},
+  {"crate":"octant_origin","file":"csv/tests/kinds.rs","module":"csv::tests::kinds","summary":"The kind of a column, told from its cells, and what happens to a cell that is not of it","title":"Tests of What the Columns Hold"},
+  {"crate":"octant_origin","file":"csv/tests/robust.rs","module":"csv::tests::robust","summary":"What an import says of a file it cannot read, and that no input makes it panic","title":"Tests of Files That Are Not CSV"},
+  {"crate":"octant_origin","file":"csv/tests/split.rs","module":"csv::tests::split","summary":"That a file read on several threads is the file read on one","title":"Tests of the Split Import"},
+  {"crate":"octant_origin","file":"csv/tests/times.rs","module":"csv::tests::times","summary":"Which column is the time, its unit, and the times written in it, as numbers and as dates","title":"Tests of the Time Column"},
+  {"crate":"octant_origin","file":"csv/text.rs","module":"csv::text","summary":"From the bytes of a file to its header, its rows and their cells","title":"The Text of a CSV File"},
+  {"crate":"octant_origin","file":"csv/times.rs","module":"csv::times","summary":"Which column holds the times of the rows, how they are written, and reading them","title":"The Time Column"},
+  {"crate":"octant_origin","file":"csv/values.rs","module":"csv::values","summary":"What the cells of a column hold, and the values read from them","title":"The Values of a Column"},
+  {"crate":"octant_origin","file":"elevation.rs","module":"elevation","summary":"The height of the ground, read from elevation files on disk","title":"Elevation"},
+  {"crate":"octant_origin","file":"elevation/stack.rs","module":"elevation::stack","summary":"A tile of the ground in ever coarser copies, and the ground between and around such tiles","title":"Stack"},
+  {"crate":"octant_origin","file":"ingest/mod.rs","module":"ingest","summary":"Turns the bytes of a live source into timestamped numeric samples","title":"Ingest"},
+  {"crate":"octant_origin","file":"ingest/binary_decoder.rs","module":"ingest::binary_decoder","summary":"Turns one fixed-length binary frame, as small firmware sends a packed struct, into timestamped samples with the same output as the…","title":"Binary decoder"},
+  {"crate":"octant_origin","file":"ingest/binary_decoder/checksum.rs","module":"ingest::binary_decoder::checksum","summary":"The checksums that small firmware puts on its frames","title":"Checksums"},
+  {"crate":"octant_origin","file":"ingest/binary_decoder/place.rs","module":"ingest::binary_decoder::place","summary":"Where each field of a binary message lies in its frame, how long the frame is and what its checksum covers, with every rule the fields must…","title":"Placing the Fields of a Message"},
+  {"crate":"octant_origin","file":"ingest/binary_decoder/plan.rs","module":"ingest::binary_decoder::plan","summary":"The messages of a binary device checked and laid out: what to read where in each frame, and the channels it gives","title":"Plan of a Binary Device"},
+  {"crate":"octant_origin","file":"ingest/binary_decoder/tests.rs","module":"ingest::binary_decoder::tests","summary":"A frame encoded from a spec decodes to the values it was made of, a damaged one gives nothing, and every rule of a message has its error","title":"Binary Decoder: Tests"},
+  {"crate":"octant_origin","file":"ingest/clock.rs","module":"ingest::clock","summary":"What the times of a live source are made with: the host clock, which stamps the arrival of data, and beside it what makes better times of…","title":"Clocks"},
+  {"crate":"octant_origin","file":"ingest/clock/device_time.rs","module":"ingest::clock::device_time","summary":"Maps the times a device sends onto the host clock","title":"The Clock of a Device"},
+  {"crate":"octant_origin","file":"ingest/clock/diagnostics.rs","module":"ingest::clock::diagnostics","summary":"Measures how far a clock drifts from the arrivals and how much the arrivals jitter, in memory that does not grow","title":"Clock Diagnostics"},
+  {"crate":"octant_origin","file":"ingest/clock/spread.rs","module":"ingest::clock::spread","summary":"Gives each line of one read its own time, at the interval learned from the reads","title":"The Lines of a Read, Spread"},
+  {"crate":"octant_origin","file":"ingest/clock/tests.rs","module":"ingest::clock::tests","summary":"What the tests of the clocks share: milliseconds, and a jitter that is the same each time","title":"Tests of the Clocks"},
+  {"crate":"octant_origin","file":"ingest/clock/tests/diagnostics.rs","module":"ingest::clock::tests::diagnostics","summary":"That a drift is found through jitter and stalls, and nothing is said too early","title":"Tests of the Clock Diagnostics"},
+  {"crate":"octant_origin","file":"ingest/clock/tests/host.rs","module":"ingest::clock::tests::host","summary":"That a stamp is the wall time at the anchor plus the time elapsed","title":"Tests of the Host Clock"},
+  {"crate":"octant_origin","file":"ingest/clock/tests/spread.rs","module":"ingest::clock::tests::spread","summary":"The interval learned from the reads and the times it gives to their lines","title":"Tests of the Lines of a Read"},
+  {"crate":"octant_origin","file":"ingest/clock/tests/timeline.rs","module":"ingest::clock::tests::timeline","summary":"That the times of a stream with jitter become steady, and never later than they arrived","title":"Tests of the Smoothed Timeline"},
+  {"crate":"octant_origin","file":"ingest/clock/timeline.rs","module":"ingest::clock::timeline","summary":"Smooths the times of host-timed lines to the lower envelope of their arrivals","title":"A Steady Timeline of Arrivals"},
+  {"crate":"octant_origin","file":"ingest/crc32.rs","module":"ingest::crc32","summary":"The checksum of the frames of a recording, and of a device whose file says crc32: IEEE 802.3, as in zip and PNG","title":"CRC-32"},
+  {"crate":"octant_origin","file":"ingest/decoded.rs","module":"ingest::decoded","summary":"The samples, the channels and the counters that the line decoder and the binary decoder have in common","title":"What a Decoder Gives"},
+  {"crate":"octant_origin","file":"ingest/decoder.rs","module":"ingest::decoder","summary":"One type for the two decoders the reader thread can hold: the LineDecoder of text devices and the BinaryDecoder of binary ones","title":"Frame decoder"},
+  {"crate":"octant_origin","file":"ingest/device.rs","module":"ingest::device","summary":"Describes one device the way a person would: how to recognise it, how to open it, how its bytes are cut and read, and what its channels are…","title":"Device model"},
+  {"crate":"octant_origin","file":"ingest/device/channel.rs","module":"ingest::device::channel","summary":"What a device file says of a channel, the rules it must keep, and what comes of it: an id, a label, a unit and a description","title":"Channels of a Device"},
+  {"crate":"octant_origin","file":"ingest/device/error.rs","module":"ingest::device::error","summary":"The rule a device spec broke, in a sentence a person can act on","title":"Device Errors"},
+  {"crate":"octant_origin","file":"ingest/device/message.rs","module":"ingest::device::message","summary":"What a device file says of a binary message, the rules it must keep, and the check of a device's messages against its framing","title":"Messages of a Binary Device"},
+  {"crate":"octant_origin","file":"ingest/device/tests.rs","module":"ingest::device::tests","summary":"Every rule a device spec can break has its error and its sentence, and a device that keeps them resolves its channels","title":"Device Model: Tests"},
+  {"crate":"octant_origin","file":"ingest/device/valid.rs","module":"ingest::device::valid","summary":"The one door from a device as described to a device the reader accepts","title":"A Checked Device"},
+  {"crate":"octant_origin","file":"ingest/framer.rs","module":"ingest::framer","summary":"Cuts a byte stream into frames, whatever the sizes of the chunks the bytes arrive in","title":"Framer"},
+  {"crate":"octant_origin","file":"ingest/framer/config.rs","module":"ingest::framer::config","summary":"How the frames of a stream end, and which settings can frame nothing","title":"Framer Settings"},
+  {"crate":"octant_origin","file":"ingest/framer/delimited.rs","module":"ingest::framer::delimited","summary":"Cuts a stream at a delimiter of one byte or more, a chunk at a time","title":"Frames That End With a Delimiter"},
+  {"crate":"octant_origin","file":"ingest/framer/marked.rs","module":"ingest::framer::marked","summary":"Cuts a stream into frames whose length is known from their start on","title":"Frames That Start With a Marker"},
+  {"crate":"octant_origin","file":"ingest/framer/tests.rs","module":"ingest::framer::tests","summary":"What the tests of the framer share","title":"Tests of the Framer"},
+  {"crate":"octant_origin","file":"ingest/framer/tests/chunking.rs","module":"ingest::framer::tests::chunking","summary":"A stream gives the same frames and counters however it is split","title":"Tests That Chunks Do Not Matter"},
+  {"crate":"octant_origin","file":"ingest/framer/tests/config.rs","module":"ingest::framer::tests::config","summary":"Settings that can frame nothing are refused, each with its reason","title":"Tests of the Framer Settings"},
+  {"crate":"octant_origin","file":"ingest/framer/tests/delimited.rs","module":"ingest::framer::tests::delimited","summary":"Lines and other delimited frames, the partial first line, and stretches too long to be a frame","title":"Tests of Frames That End With a Delimiter"},
+  {"crate":"octant_origin","file":"ingest/framer/tests/marked.rs","module":"ingest::framer::tests::marked","summary":"Frames of a fixed length, frames that start with a marker, and frames whose id says how long they are","title":"Tests of Frames Whose Length Is Known"},
+  {"crate":"octant_origin","file":"ingest/line_decoder.rs","module":"ingest::line_decoder","summary":"Turns one text frame, a line of delimited numbers as most microcontroller firmware prints, into timestamped samples","title":"Line decoder"},
+  {"crate":"octant_origin","file":"ingest/line_decoder/line.rs","module":"ingest::line_decoder::line","summary":"Cuts a line into fields and says what they are: a time, values, or the header of the channels","title":"A Line of Text Fields"},
+  {"crate":"octant_origin","file":"ingest/line_decoder/tests.rs","module":"ingest::line_decoder::tests","summary":"What the tests of the decoder share: decoding some lines, and reading the names, times and values that came of them","title":"Tests of the Line Decoder"},
+  {"crate":"octant_origin","file":"ingest/line_decoder/tests/headers.rs","module":"ingest::line_decoder::tests::headers","summary":"What a header line names, when it comes first, late, again, or differs from the one before","title":"Tests of the Headers of a Stream"},
+  {"crate":"octant_origin","file":"ingest/line_decoder/tests/layout.rs","module":"ingest::line_decoder::tests::layout","summary":"How many channels a stream has, learned from its first lines","title":"Tests of Learning the Layout"},
+  {"crate":"octant_origin","file":"ingest/line_decoder/tests/time.rs","module":"ingest::line_decoder::tests::time","summary":"How a device's time is mapped onto the host clock: its first line, its restarts, its corrupted times and its drift","title":"Tests of the Times of a Line"},
+  {"crate":"octant_origin","file":"ingest/line_decoder/tests/values.rs","module":"ingest::line_decoder::tests::values","summary":"What is a value, a missing one, a bad cell and a bad line","title":"Tests of the Values of a Line"},
+  {"crate":"octant_origin","file":"ingest/live.rs","module":"ingest::live","summary":"The runtime that turns a transport into messages: one reader thread per connection, blocking time-limited reads, the framer and the decoder…","title":"Live reader"},
+  {"crate":"octant_origin","file":"ingest/live/batch.rs","module":"ingest::live::batch","summary":"Samples that go out together, grouped per channel","title":"Batch"},
+  {"crate":"octant_origin","file":"ingest/live/config.rs","module":"ingest::live::config","summary":"Where the bytes of a live source come from and how they are read","title":"Settings of a Live Source"},
+  {"crate":"octant_origin","file":"ingest/live/frames.rs","module":"ingest::live::frames","summary":"The lines or binary frames that one read completed, each with its time","title":"Frames of a Read"},
+  {"crate":"octant_origin","file":"ingest/live/handle.rs","module":"ingest::live::handle","summary":"Starts a reader thread, and is the only hold on it: its queue, its requests, its stop and its report","title":"Handle of a Live Source"},
+  {"crate":"octant_origin","file":"ingest/live/message.rs","module":"ingest::live::message","summary":"What a reader thread says: to the consumer while it runs, and once when it ends","title":"Messages of a Live Source"},
+  {"crate":"octant_origin","file":"ingest/live/outbox.rs","module":"ingest::live::outbox","summary":"What waits for room in the queue to the consumer, so that the reader never does","title":"Outbox"},
+  {"crate":"octant_origin","file":"ingest/live/quiet.rs","module":"ingest::live::quiet","summary":"Notices that no sample comes, and by when none had","title":"Silence of a Source"},
+  {"crate":"octant_origin","file":"ingest/live/raw.rs","module":"ingest::live::raw","summary":"The lines a reader cuts, as they came, for a terminal: best effort, and nothing while no terminal is open","title":"Raw Feed"},
+  {"crate":"octant_origin","file":"ingest/live/reader.rs","module":"ingest::live::reader","summary":"Reads a source round by round: bytes into frames, frames into samples, samples to the consumer and to a recorder","title":"Reader Thread"},
+  {"crate":"octant_origin","file":"ingest/live/sends.rs","module":"ingest::live::sends","summary":"The bytes the consumer wants written to the source, a few at a time between the reads","title":"Sends"},
+  {"crate":"octant_origin","file":"ingest/live/tap.rs","module":"ingest::live::tap","summary":"What a reader hands a recorder, or keeps for one that may come","title":"Tap Feed"},
+  {"crate":"octant_origin","file":"ingest/live/tests.rs","module":"ingest::live::tests","summary":"What the tests of the reader share: settings, scripted sources, and a reader run on the test's own thread","title":"Tests of the Live Reader"},
+  {"crate":"octant_origin","file":"ingest/live/tests/channels.rs","module":"ingest::live::tests::channels","summary":"How a source's channels are named and described, and which time and order their samples have","title":"Tests of the Channels of a Source"},
+  {"crate":"octant_origin","file":"ingest/live/tests/queue.rs","module":"ingest::live::tests::queue","summary":"What a consumer gets, in which order, when it reads and when it does not","title":"Tests of the Queue to the Consumer"},
+  {"crate":"octant_origin","file":"ingest/live/tests/recording.rs","module":"ingest::live::tests::recording","summary":"What a recorder gets from a reader: every sample, or a note of how many it lacks","title":"Tests of the Recorder's Side"},
+  {"crate":"octant_origin","file":"ingest/live/tests/tcp.rs","module":"ingest::live::tests::tcp","summary":"A device on this machine that listens, sends lines and goes away","title":"Tests of a TCP Source"},
+  {"crate":"octant_origin","file":"ingest/live/tests/terminal.rs","module":"ingest::live::tests::terminal","summary":"The lines a terminal is shown, and the bytes it sends","title":"Tests of the Terminal's Side"},
+  {"crate":"octant_origin","file":"ingest/live/tests/thread.rs","module":"ingest::live::tests::thread","summary":"Starting, stopping and joining a reader thread, and how each way it can end is reported","title":"Tests of the Reader Thread"},
+  {"crate":"octant_origin","file":"ingest/live/tests/udp.rs","module":"ingest::live::tests::udp","summary":"What a datagram carries, whose datagrams are read, and what a hostile one can do","title":"Tests of a UDP Source"},
+  {"crate":"octant_origin","file":"ingest/recorder.rs","module":"ingest::recorder","summary":"Writes a live source to an Octant recording while it is viewed","title":"Recorder"},
+  {"crate":"octant_origin","file":"ingest/recorder/tap.rs","module":"ingest::recorder::tap","summary":"What the reader thread hands the recorder, and the end of the queue it hands it through","title":"The Tap of a Recorder"},
+  {"crate":"octant_origin","file":"ingest/recorder/testing.rs","module":"ingest::recorder::testing","summary":"What the tests of the recorder and of the live reader record from and to","title":"Sinks and Sources for Tests"},
+  {"crate":"octant_origin","file":"ingest/recorder/tests.rs","module":"ingest::recorder::tests","summary":"What the tests of the recorder share: the messages a reader would hand over","title":"Tests of the Recorder"},
+  {"crate":"octant_origin","file":"ingest/recorder/tests/batches.rs","module":"ingest::recorder::tests::batches","summary":"How samples are gathered into frames, and what order they keep with the rest","title":"Tests of the Samples of a Recording"},
+  {"crate":"octant_origin","file":"ingest/recorder/tests/endings.rs","module":"ingest::recorder::tests::endings","summary":"A stop, a disk that fails, and a file that cannot be made","title":"Tests of How a Recording Ends"},
+  {"crate":"octant_origin","file":"ingest/recorder/tests/frames.rs","module":"ingest::recorder::tests::frames","summary":"The layout, its names, the counters, the run and its marks","title":"Tests of the Other Frames of a Recording"},
+  {"crate":"octant_origin","file":"ingest/recorder/writing.rs","module":"ingest::recorder::writing","summary":"Writes what the reader hands over to the file, in order, until it is asked to stop","title":"The Recorder's Thread"},
+  {"crate":"octant_origin","file":"ingest/recording.rs","module":"ingest::recording","summary":"The Octant recording: a small, append-only binary file that holds what a live source delivered (its channels, labels, units, kinds,…","title":"Recording"},
+  {"crate":"octant_origin","file":"ingest/recording/channels.rs","module":"ingest::recording::channels","summary":"Makes channels of what a recording holds, so that a replay looks like the live session did","title":"The Channels of a Recording"},
+  {"crate":"octant_origin","file":"ingest/recording/data.rs","module":"ingest::recording::data","summary":"The facts, the channels and the marks of a recording as it is read, and where and why the reading stopped","title":"What a Recording Holds"},
+  {"crate":"octant_origin","file":"ingest/recording/format.rs","module":"ingest::recording::format","summary":"The magic, the version, the limits and the kind bytes of docs/RECORDING-FORMAT.md, each in one place for the writer and the reader","title":"The Numbers of the Format"},
+  {"crate":"octant_origin","file":"ingest/recording/frames.rs","module":"ingest::recording::frames","summary":"One pair of functions a kind: put_* appends the payload, take_* takes it back and refuses one that makes no sense by itself","title":"The Payload of Each Frame Kind"},
+  {"crate":"octant_origin","file":"ingest/recording/payload.rs","module":"ingest::recording::payload","summary":"The numbers, times, strings, optional values and lists that payloads are made of: each way to append one next to the way to take it back","title":"The Fields of a Payload"},
+  {"crate":"octant_origin","file":"ingest/recording/reader.rs","module":"ingest::recording::reader","summary":"Reads a recording as far as it goes: every good frame, then where and why it stopped","title":"Recording Reader"},
+  {"crate":"octant_origin","file":"ingest/recording/tests.rs","module":"ingest::recording::tests","summary":"What the tests of the writer and the reader share: small recordings, and files made frame by frame","title":"Tests of the Recording"},
+  {"crate":"octant_origin","file":"ingest/recording/tests/channels.rs","module":"ingest::recording::tests::channels","summary":"What the channels made of a recording are, and which samples and channels are left out","title":"Tests of the Channels of a Recording"},
+  {"crate":"octant_origin","file":"ingest/recording/tests/damage.rs","module":"ingest::recording::tests::damage","summary":"A file that is cut, changed, of another version or that makes no sense: read as far as it goes, or refused","title":"Tests of Damaged and Odd Files"},
+  {"crate":"octant_origin","file":"ingest/recording/tests/descriptions.rs","module":"ingest::recording::tests::descriptions","summary":"What each channel is, kept in a recording: its kind, its state labels, its limits and its range","title":"Tests of the Channels Frame"},
+  {"crate":"octant_origin","file":"ingest/recording/tests/round_trip.rs","module":"ingest::recording::tests::round_trip","summary":"Any session, any descriptions and any run, written in any batching, read back equal","title":"Round Trips of Recordings"},
+  {"crate":"octant_origin","file":"ingest/recording/tests/run.rs","module":"ingest::recording::tests::run","summary":"The Run and Event frames: written, read back, and refused when they break the rules","title":"Tests of the Run and Its Marks"},
+  {"crate":"octant_origin","file":"ingest/recording/tests/samples.rs","module":"ingest::recording::tests::samples","summary":"The source, the layout, the samples, the counters and the silences of a session, written and read back","title":"Tests of What a Session Writes"},
+  {"crate":"octant_origin","file":"ingest/recording/writer.rs","module":"ingest::recording::writer","summary":"Writes a recording frame by frame, and refuses a call that would make the file unreadable","title":"Recording Writer"},
+  {"crate":"octant_origin","file":"ingest/reference.rs","module":"ingest::reference","summary":"The lines of the reference board, made up: the same header, column order and decimals as the board's firmware (firmware/reference/), so the…","title":"Reference profile"},
+  {"crate":"octant_origin","file":"ingest/serial.rs","module":"ingest::serial","summary":"A ByteSource that reads a serial port: a byte stream, in any chunk sizes, for the reader thread's Framer(super::Framer)","title":"Serial source"},
+  {"crate":"octant_origin","file":"ingest/simulator.rs","module":"ingest::simulator","summary":"A ByteSource that makes up a device: comma-separated text lines of several channels at a steady rate, paced by the wall clock and handed…","title":"Simulator"},
+  {"crate":"octant_origin","file":"ingest/simulator/binary.rs","module":"ingest::simulator::binary","summary":"The frames a simulator makes up, and the device that reads them","title":"A Simulated Binary Device"},
+  {"crate":"octant_origin","file":"ingest/simulator/numbers.rs","module":"ingest::simulator::numbers","summary":"The lines of numbered channels a simulator makes up, each value a pure function of where it is","title":"Simulated Numbers"},
+  {"crate":"octant_origin","file":"ingest/simulator/tests.rs","module":"ingest::simulator::tests","summary":"What the tests of the simulator share","title":"Tests of the Simulator"},
+  {"crate":"octant_origin","file":"ingest/simulator/tests/binary.rs","module":"ingest::simulator::tests::binary","summary":"The device reads the frames whole, and one message never moves the times of the other","title":"Tests of the Simulated Binary Device"},
+  {"crate":"octant_origin","file":"ingest/simulator/tests/numbers.rs","module":"ingest::simulator::tests::numbers","summary":"Each value is what its seed, channel and line say, and the lines are those of the profile","title":"Tests of the Simulated Lines"},
+  {"crate":"octant_origin","file":"ingest/simulator/tests/pace.rs","module":"ingest::simulator::tests::pace","summary":"Lines come at the rate, a read never waits long, and settings out of range are refused","title":"Tests of the Pace of a Simulator"},
+  {"crate":"octant_origin","file":"ingest/source.rs","module":"ingest::source","summary":"What a live transport looks like to the reader thread: something that can be read with a time limit","title":"Byte sources"},
+  {"crate":"octant_origin","file":"ingest/tcp.rs","module":"ingest::tcp","summary":"A ByteSource that connects to a device's TCP port and reads what it sends as a stream of bytes, as from a serial port: the framer cuts it","title":"TCP source"},
+  {"crate":"octant_origin","file":"ingest/udp.rs","module":"ingest::udp","summary":"A ByteSource that listens on a UDP socket and hands over one datagram per read","title":"UDP source"},
+  {"crate":"octant_origin","file":"kept.rs","module":"kept","summary":"The drawable form of a channel that grows, kept from one frame to the next","title":"Kept Columns"},
+  {"crate":"octant_origin","file":"lod.rs","module":"lod","summary":"Answers \"what does this channel look like over this time range at this many pixels\" without touching every sample: a min/max index over…","title":"Level of Detail"},
+  {"crate":"octant_origin","file":"lod/codes.rs","module":"lod::codes","summary":"Which states are among any stretch of a channel's transitions, without scanning it: mipmaps of masks with a bit for each state","title":"Level of Detail: States"},
+  {"crate":"octant_origin","file":"lod/cursor.rs","module":"lod::cursor","summary":"Reads the columns of a trace from the chunks they lie in, going forward: the fast way, for the columns it can tell","title":"Level of Detail: Cursor"},
+  {"crate":"octant_origin","file":"lod/min_max.rs","module":"lod::min_max","summary":"The lowest and highest value of any range of a column, without reading all of it: a mipmap over blocks of samples, whose partial blocks at…","title":"Level of Detail: Minima and Maxima"},
+  {"crate":"octant_origin","file":"lod/numeric.rs","module":"lod::numeric","summary":"A channel's values as numbers, with the indexes that answer a range of them, in chunks that line up with the channel's own","title":"Level of Detail: Numbers"},
+  {"crate":"octant_origin","file":"lod/points.rs","module":"lod::points","summary":"What to draw of a channel of numbers over a range of time at a width in pixels: at most a few points for each pixel column","title":"Level of Detail: Points"},
+  {"crate":"octant_origin","file":"lod/reader.rs","module":"lod::reader","summary":"Reads any column of a trace through the views of a channel's values and times, whatever chunks it lies in","title":"Level of Detail: Reader"},
+  {"crate":"octant_origin","file":"lod/runs.rs","module":"lod::runs","summary":"What to draw of an on/off or state channel over a range of time at a width in pixels: its runs, and stretches too crowded for runs","title":"Level of Detail: Runs"},
+  {"crate":"octant_origin","file":"lod/tests.rs","module":"lod::tests","summary":"Tests of what is drawn of a channel at a width in pixels, against scans of its samples and against the same worked out another way","title":"Level of Detail: Tests"},
+  {"crate":"octant_origin","file":"naming.rs","module":"naming","summary":"One rule that turns the header texts of a source into channel-id segments and labels, for a file and for a live source alike, so that a…","title":"Naming"},
+  {"crate":"octant_origin","file":"pyramid.rs","module":"pyramid","summary":"A mipmap over a run of leaves that merge: the one structure under the min/max index, the sums index and the summaries over a column's chunks","title":"Pyramid"},
+  {"crate":"octant_origin","file":"run.rs","module":"run","summary":"What a run of a source is, apart from its data: a RunId that names it, the RunInfo known when acquisition began, and the Events marked on…","title":"Run"},
+  {"crate":"octant_origin","file":"silence.rs","module":"silence","summary":"Finds when a source stopped sending, or some of its channels did while the others went on: as the samples arrive, or over a whole recording…","title":"Silence Watch"},
+  {"crate":"octant_origin","file":"sums.rs","module":"sums","summary":"The sums that crate::compute answers range statistics from: for a block of samples, how many numbers it holds with their mean and sum of…","title":"Mergeable Sums"},
+  {"crate":"octant_origin","file":"table.rs","module":"table","summary":"The rows of a table of channels, read from any place in time without building the rows before it: one row for each distinct time over the…","title":"Table Rows"},
+  {"crate":"octant_origin","file":"text.rs","module":"text","summary":"Reads the text that a file or a device wrote, in UTF-8 or in the older encoding of Windows","title":"Text from Bytes"},
+  {"crate":"octant_origin","file":"time.rs","module":"time","summary":"Defines Timestamp, an absolute point in time, TimeRange, the inclusive range between two of them, and TimeUnit, the unit of a time written…","title":"Time"},
+  {"crate":"octant_origin","file":"time_window.rs","module":"time_window","summary":"Defines TimeWindow, the single owner of \"which time are we looking at\": the full extent, the visible range within it, and the cursor","title":"Time Window"},
+  {"crate":"octant_origin","file":"value.rs","module":"value","summary":"Defines ValueType, the kinds of value a channel can hold, and Value, a borrowed view of one sample's value","title":"Values"},
+  {"crate":"octant_origin","file":"watch.rs","module":"watch","summary":"Finds when a channel was outside its limits: as its samples arrive, or over a whole recording at once, with the same result","title":"Limit Watch"},
+  {"crate":"octant_origin","file":"watch/states.rs","module":"watch::states","summary":"Finds when an on/off or state channel was in a state that is to be told of: as its samples arrive, or over a whole recording at once","title":"State Watch"},
+];
+/* END GENERATED */
+</script>
+<script>
+(function () {
+  "use strict";
+
+  /** Strips a trailing "index.html" so both URL forms of a page compare equal. */
+  function normalize(path) {
+    return path.replace(/index\.html$/, "");
+  }
+
+  /** Builds the file tree in the sidebar, if this page has one. */
+  function build() {
+    var vars = document.querySelector('meta[name="rustdoc-vars"]');
+    var host = document.querySelector("nav.sidebar .sidebar-elems");
+    var files = window.OCTANT_FILES;
+    if (!vars || !host || !files || !files.length) {
+      return;
+    }
+    var root = vars.dataset.rootPath;
+    var here = normalize(location.pathname);
+
+    function docUrl(f) {
+      var path = f.module ? f.module.split("::").join("/") + "/" : "";
+      return root + f.crate + "/" + path + "index.html";
+    }
+    function sourceUrl(f) {
+      return root + "src/" + f.crate + "/" + f.file + ".html";
+    }
+    function label(f) {
+      if (f.module === "") {
+        return f.crate;
+      }
+      var name = f.module.split("::").pop();
+      return /(^|\/)mod\.rs$/.test(f.file) ? name + "/" : name + ".rs";
+    }
+    function parentOf(module) {
+      var cut = module.lastIndexOf("::");
+      return cut < 0 ? "" : module.slice(0, cut);
+    }
+
+    // Entries arrive sorted, so a module's parent is always seen first.
+    var byKey = {};
+    var roots = [];
+    files.forEach(function (f) {
+      var node = { f: f, kids: [] };
+      byKey[f.crate + "|" + f.module] = node;
+      var parent = f.module === "" ? null : byKey[f.crate + "|" + parentOf(f.module)];
+      (parent ? parent.kids : roots).push(node);
+    });
+
+    /** Creates the list item for a node and, recursively, its children. */
+    function render(node, depth) {
+      var f = node.f;
+      var li = document.createElement("li");
+      var row = document.createElement("div");
+      row.className = "rt-row";
+
+      var link = document.createElement("a");
+      link.href = docUrl(f);
+      // A zero-width space after each underscore lets long names wrap there.
+      link.textContent = label(f).replace(/_/g, "_​");
+      link.title = f.title + (f.summary ? ": " + f.summary : "");
+      var source = document.createElement("a");
+      source.className = "rt-src";
+      source.href = sourceUrl(f);
+      source.textContent = "src";
+      source.title = "Source of " + f.file;
+      row.appendChild(link);
+      row.appendChild(source);
+
+      var current = normalize(new URL(link.href).pathname) === here;
+      if (current) {
+        link.className = "current";
+      }
+      var item = {
+        li: li,
+        text: (label(f) + " " + f.title + " " + f.summary).toLowerCase(),
+        kids: [],
+        details: null,
+        open: false,
+        active: current
+      };
+
+      if (node.kids.length) {
+        var details = document.createElement("details");
+        var summary = document.createElement("summary");
+        var list = document.createElement("ul");
+        summary.appendChild(row);
+        details.appendChild(summary);
+        node.kids.forEach(function (kid) {
+          var child = render(kid, depth + 1);
+          item.kids.push(child);
+          list.appendChild(child.li);
+          item.active = item.active || child.active;
+        });
+        details.appendChild(list);
+        item.open = depth < 1 || item.active;
+        details.open = item.open;
+        item.details = details;
+        li.appendChild(details);
+      } else {
+        li.appendChild(row);
+      }
+      return item;
+    }
+
+    /** Shows an item when it or a descendant matches `query`; returns whether it is shown. */
+    function filter(item, query) {
+      var any = false;
+      item.kids.forEach(function (kid) {
+        if (filter(kid, query)) {
+          any = true;
+        }
+      });
+      var show = !query || any || item.text.indexOf(query) >= 0;
+      item.li.hidden = !show;
+      if (item.details) {
+        item.details.open = query ? any : item.open;
+      }
+      return show;
+    }
+
+    var items = roots.map(function (node) {
+      return render(node, 0);
+    });
+    var section = document.createElement("section");
+    section.id = "octant-tree";
+    var heading = document.createElement("h3");
+    heading.textContent = "Files";
+    var input = document.createElement("input");
+    input.type = "search";
+    input.placeholder = "Filter files";
+    input.setAttribute("aria-label", "Filter files");
+    var list = document.createElement("ul");
+    items.forEach(function (item) {
+      list.appendChild(item.li);
+    });
+    input.addEventListener("input", function () {
+      var query = input.value.trim().toLowerCase();
+      items.forEach(function (item) {
+        filter(item, query);
+      });
+    });
+    section.appendChild(heading);
+    section.appendChild(input);
+    section.appendChild(list);
+    host.insertBefore(section, host.firstChild);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", build);
+  } else {
+    build();
+  }
+})();
+</script>

@@ -1,0 +1,133 @@
+# An Octant device file. The format is described in docs/DEVICE-FORMAT.md.
+# The spaceplane: a passenger to orbit, then its own thrusters, wings, arrays and surfaces.
+# The messages are those of flight/computer/common/protocol.h.
+octant-device = 1
+name = "Dream Chaser computer"
+
+[match]
+udp = 9002
+
+[serial]
+baud = 115200
+
+[framing]
+mode = "marker-by-id"
+marker = [0xAA, 0x55]
+id_offset = 2
+
+# 50 Hz: phase, attitude and every command.
+[[message]]
+id = 0x30
+endian = "little"
+time = { field = "t_ms", unit = "ms" }
+checksum = { kind = "crc16-ccitt", over = "frame", at = "end" }
+fields = [
+  { skip = 3 },
+  { name = "t_ms", type = "u32" },
+  { name = "phase", type = "u8", label = "Phase", kind = "state", states = ["Riding", "Drift", "Deploy", "Surface check", "Orbit", "Deorbit", "Fall", "Entry", "Approach", "Flare", "Rollout", "Stopped"] },
+  { name = "att_w", type = "i16", label = "Attitude w", scale = 0.00003051850947599719 },
+  { name = "att_x", type = "i16", label = "Attitude x", scale = 0.00003051850947599719 },
+  { name = "att_y", type = "i16", label = "Attitude y", scale = 0.00003051850947599719 },
+  { name = "att_z", type = "i16", label = "Attitude z", scale = 0.00003051850947599719 },
+  { name = "elevon_l_cmd", type = "i16", label = "Elevon, left, command", unit = "deg", scale = 0.01, range = [-30, 30] },
+  { name = "elevon_r_cmd", type = "i16", label = "Elevon, right, command", unit = "deg", scale = 0.01, range = [-30, 30] },
+  { name = "flap_upper_l_cmd", type = "i16", label = "Upper body flap, left, command", unit = "deg", scale = 0.01, range = [-30, 0] },
+  { name = "flap_upper_r_cmd", type = "i16", label = "Upper body flap, right, command", unit = "deg", scale = 0.01, range = [-30, 0] },
+  { name = "flap_lower_l_cmd", type = "i16", label = "Lower body flap, left, command", unit = "deg", scale = 0.01, range = [0, 30] },
+  { name = "flap_lower_r_cmd", type = "i16", label = "Lower body flap, right, command", unit = "deg", scale = 0.01, range = [0, 30] },
+  { name = "rudder_cmd", type = "i16", label = "Rudder, command", unit = "deg", scale = 0.01, range = [-30, 30] },
+  { name = "wing_cmd", type = "i16", label = "Wing fold, command", unit = "deg", scale = 0.01, range = [0, 70] },
+  { name = "array_cmd", type = "i16", label = "Solar arrays, command", unit = "deg", scale = 0.01, range = [-180, 180] },
+  { name = "gear_cmd", type = "i16", label = "Landing gear, command", unit = "deg", scale = 0.01 },
+  { name = "thrusters", type = "u32", bits = { rcs_01 = 0, rcs_02 = 1, rcs_03 = 2, rcs_04 = 3, rcs_05 = 4, rcs_06 = 5, rcs_07 = 6, rcs_08 = 7, rcs_09 = 8, rcs_10 = 9, rcs_11 = 10, rcs_12 = 11, rcs_13 = 12, rcs_14 = 13, rcs_15 = 14, rcs_16 = 15, rcs_17 = 16, rcs_18 = 17, rcs_19 = 18, rcs_20 = 19, rcs_21 = 20, rcs_22 = 21, rcs_23 = 22, rcs_24 = 23, rcs_25 = 24, rcs_26 = 25 } },
+  { name = "discretes", type = "u8", bits = { cmd_burn = 0, cmd_module_separate = 1, cmd_wheel_brake = 2 } },
+]
+
+# 10 Hz: the way home, from the first air to the runway.
+[[message]]
+id = 0x32
+endian = "little"
+time = { field = "t_ms", unit = "ms" }
+checksum = { kind = "crc16-ccitt", over = "frame", at = "end" }
+fields = [
+  { skip = 3 },
+  { name = "t_ms", type = "u32" },
+  { name = "mach", type = "f32", label = "Mach number" },
+  { name = "attack_cmd", type = "i16", label = "Angle of attack, command", unit = "deg", scale = 0.01 },
+  { name = "attack", type = "i16", label = "Angle of attack", unit = "deg", scale = 0.01 },
+  { name = "bank_cmd", type = "i16", label = "Bank, command", unit = "deg", scale = 0.01 },
+  { name = "bank", type = "i16", label = "Bank", unit = "deg", scale = 0.01 },
+  { name = "runway_distance", type = "f32", label = "Way left to the runway", unit = "km" },
+  { name = "runway_aside", type = "f32", label = "Aside of the runway", unit = "m" },
+  { name = "air_pressure", type = "f32", label = "Pressure of the oncoming air", unit = "kPa", limits = { warning = { high = 33 }, alarm = { high = 40 } } },
+  { name = "radar_height", type = "f32", label = "Height by radar", unit = "m" },
+  { name = "nose_temp", type = "u16", label = "Nose temperature", unit = "K", limits = { warning = { high = 1980 }, alarm = { high = 2050 } } },
+  { name = "wing_temp", type = "u16", label = "Wing edge temperature", unit = "K" },
+  { name = "belly_temp", type = "u16", label = "Belly temperature", unit = "K" },
+  { name = "speed_brake", type = "u16", label = "Speed brake", unit = "%", scale = 0.01, range = [0, 100] },
+]
+
+# 25 Hz: where everything that moves really is.
+[[message]]
+id = 0x31
+endian = "little"
+time = { field = "t_ms", unit = "ms" }
+checksum = { kind = "crc16-ccitt", over = "frame", at = "end" }
+fields = [
+  { skip = 3 },
+  { name = "t_ms", type = "u32" },
+  { name = "elevon_l_meas", type = "i16", label = "Elevon, left, measured", unit = "deg", scale = 0.01, range = [-30, 30] },
+  { name = "elevon_r_meas", type = "i16", label = "Elevon, right, measured", unit = "deg", scale = 0.01, range = [-30, 30] },
+  { name = "flap_upper_l_meas", type = "i16", label = "Upper body flap, left, measured", unit = "deg", scale = 0.01, range = [-30, 0] },
+  { name = "flap_upper_r_meas", type = "i16", label = "Upper body flap, right, measured", unit = "deg", scale = 0.01, range = [-30, 0] },
+  { name = "flap_lower_l_meas", type = "i16", label = "Lower body flap, left, measured", unit = "deg", scale = 0.01, range = [0, 30] },
+  { name = "flap_lower_r_meas", type = "i16", label = "Lower body flap, right, measured", unit = "deg", scale = 0.01, range = [0, 30] },
+  { name = "rudder_meas", type = "i16", label = "Rudder, measured", unit = "deg", scale = 0.01, range = [-30, 30] },
+  { name = "wing_l", type = "i16", label = "Wing fold, left", unit = "deg", scale = 0.01, range = [0, 70] },
+  { name = "wing_r", type = "i16", label = "Wing fold, right", unit = "deg", scale = 0.01, range = [0, 70] },
+  { name = "array_l", type = "i16", label = "Solar array, left", unit = "deg", scale = 0.01, range = [-180, 180] },
+  { name = "array_r", type = "i16", label = "Solar array, right", unit = "deg", scale = 0.01, range = [-180, 180] },
+  { name = "gear", type = "i16", label = "Landing gear", unit = "deg", scale = 0.01 },
+]
+
+# 10 Hz: where it is, from its own instruments.
+[[message]]
+id = 0x21
+endian = "little"
+time = { field = "t_ms", unit = "ms" }
+checksum = { kind = "crc16-ccitt", over = "frame", at = "end" }
+fields = [
+  { skip = 3 },
+  { name = "t_ms", type = "u32" },
+  { name = "latitude", type = "i32", label = "Latitude", unit = "deg", scale = 0.0000001 },
+  { name = "longitude", type = "i32", label = "Longitude", unit = "deg", scale = 0.0000001 },
+  { name = "altitude", type = "f32", label = "Altitude", unit = "m" },
+  { name = "downrange", type = "f32", label = "Downrange", unit = "km" },
+  { name = "speed_inertial", type = "f32", label = "Speed, inertial", unit = "m/s" },
+  { name = "speed_ground", type = "f32", label = "Speed over ground", unit = "m/s" },
+  { name = "climb", type = "f32", label = "Climb rate", unit = "m/s" },
+  { name = "roll", type = "f32", label = "Roll", unit = "deg" },
+  { name = "pitch", type = "f32", label = "Pitch", unit = "deg" },
+  { name = "heading", type = "f32", label = "Heading", unit = "deg" },
+  { name = "apogee", type = "f32", label = "Highest point of orbit", unit = "km" },
+  { name = "perigee", type = "f32", label = "Lowest point of orbit", unit = "km" },
+  { name = "inclination", type = "f32", label = "Orbit inclination", unit = "deg" },
+  { name = "load", type = "f32", label = "Load", unit = "g", limits = { warning = { high = 4 }, alarm = { high = 5 } } },
+  { name = "q", type = "f32", label = "Dynamic pressure", unit = "kPa", limits = { warning = { high = 33 }, alarm = { high = 40 } } },
+]
+
+# 5 Hz: faults and timing.
+[[message]]
+id = 0x23
+endian = "little"
+time = { field = "t_ms", unit = "ms" }
+checksum = { kind = "crc16-ccitt", over = "frame", at = "end" }
+fields = [
+  { skip = 3 },
+  { name = "t_ms", type = "u32" },
+  { name = "faults", type = "u16", bits = { fault_surface = 2, fault_gnss = 3, fault_deploy = 5 } },
+  { name = "time_to_go", type = "f32", label = "Time to engine cut-off", unit = "s" },
+  { name = "missed", type = "u16", label = "Sensor messages missed" },
+  { name = "bad_frames", type = "u16", label = "Broken frames received" },
+  { name = "step_us", type = "u16", label = "Thinking time", unit = "us", scale = 0.5, limits = { warning = { high = 10000 }, alarm = { high = 18000 } } },
+]

@@ -1,0 +1,208 @@
+[DOCUMENT]
+TITLE: Low-level requirements: ui timeline
+UID: OCTANT-LLR-UI-TIMELINE
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-164
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/timeline.rs
+TITLE: Timeline title row
+STATEMENT: >>>
+While a recording is open, the timeline's title row shall show the shared visible range, its length and, while the active plot has both cursors, the time from A to B.
+<<<
+VERIFIED_BY: app/src/tests/snapshots/plots.rs: cursors_match_baseline.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-054
+
+[REQUIREMENT]
+UID: LLR-165
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/timeline.rs
+TITLE: Show all
+STATEMENT: >>>
+When Show all in the timeline's title row is clicked, the timeline shall show the whole extent in every linked plot.
+<<<
+VERIFIED_BY: app/src/tests/plotting.rs: dragging_pans_and_double_click_shows_all.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-054
+
+[REQUIREMENT]
+UID: LLR-472
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/timeline.rs
+TITLE: The Live selector
+STATEMENT: >>>
+While a live source exists, the timeline shall show a Live selector of Off, 10 s, 1 min, 10 min and All, and none otherwise.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/follow.rs: the_live_selector_is_absent_without_a_live_source, the_live_selector_follows_and_resume_goes_back.
+app/src/tests/live/follow.rs: a_zoomed_length_is_one_more_selected_choice_until_another_is_chosen_and_all_is_selectable.
+app/src/tests/snapshots/live.rs: a_following_live_plot_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-091
+
+[REQUIREMENT]
+UID: LLR-473
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/timeline.rs
+TITLE: Resume
+STATEMENT: While following is paused, the timeline shall show a Resume button.
+VERIFIED_BY: >>>
+app/src/tests/live/follow.rs: the_live_selector_follows_and_resume_goes_back.
+app/src/tests/snapshots/live.rs: a_paused_live_plot_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-091
+
+[REQUIREMENT]
+UID: LLR-474
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/timeline.rs
+TITLE: The controls fit
+STATEMENT: >>>
+At the smallest window, the Live selector, Resume and Show all shall lie inside the window without overlapping.
+<<<
+VERIFIED_BY: app/src/tests/live/follow.rs: the_selector_and_resume_fit_the_timeline_at_the_smallest_window.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-091
+
+[REQUIREMENT]
+UID: LLR-506
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/timeline.rs
+TITLE: A zoomed length is a choice
+STATEMENT: >>>
+The Live selector shall show a follow length that is not one of its presets as one more selected choice after 10 min, and drop it when another choice is made.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/follow.rs: a_zoomed_length_is_one_more_selected_choice_until_another_is_chosen_and_all_is_selectable.
+app/src/tests/snapshots/live.rs: a_followed_plot_after_a_zoom_out_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-091
+
+[REQUIREMENT]
+UID: LLR-908
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/overview.rs
+TITLE: The canvas has a lane for each source and opens to its channels
+STATEMENT: >>>
+The overview shall draw, under the ruler, one lane for each source, a derived source included, placed by its offset, and shall let the user open a source to one thin lane for each of its channels, keeping that choice in the interface only; a source's lane shall draw the outline of the first number channel the active view shows of it, else of its first one, broken at gaps, and share the free height, from 16 to 72 pt; the lanes shall scroll when they do not fit.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/overview.rs: there_is_a_lane_for_each_source_and_the_derived_one_and_it_opens; the_lanes_scroll_past_four_sources.
+app/src/ui/regions/overview/tests.rs: a_lane_draws_the_first_number_channel_the_active_view_shows; a_lane_takes_the_free_height_within_its_limits.
+app/src/tests/snapshots/compare.rs: the_overview_with_two_aligned_runs_matches_baseline; the_overview_with_a_source_opened_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-118
+
+[REQUIREMENT]
+UID: LLR-909
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/overview.rs
+TITLE: A lane is worked out from the width, never from the samples
+STATEMENT: >>>
+The overview shall class each pixel column of a lane as empty, gap or filled by searching the source's gaps, join the columns that agree into runs and paint a shape for each run, so that a frame paints no more shapes for ten million samples than for ten.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/overview/tests.rs: a_lane_is_empty_outside_its_span_filled_inside_and_hatched_across_a_gap; a_gap_narrower_than_a_column_is_not_hatched; a_lane_with_a_column_that_has_data_is_not_hatched_by_the_gap_of_another; runs_join_the_columns_that_agree_and_leave_the_empty_out; a_lane_is_worked_out_from_its_columns_never_its_samples.
+app/src/tests/overview.rs: a_frame_paints_no_more_shapes_for_ten_million_samples_than_for_ten.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-118
+
+[REQUIREMENT]
+UID: LLR-910
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/overview.rs
+TITLE: An offset moves a lane
+STATEMENT: >>>
+The overview shall place a source's lane at its span plus its offset, so aligned sources line up with the plots.
+<<<
+VERIFIED_BY: app/src/ui/regions/overview/tests.rs: an_offset_moves_a_lane_by_that_much_of_the_ruler.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-118
+
+[REQUIREMENT]
+UID: LLR-911
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/overview.rs, app/src/state/app_state.rs
+TITLE: The brush is the visible range and moves as a pan does
+STATEMENT: >>>
+The brush shall span the visible range; dragging its middle shall move the range as a pan does, dragging an edge shall move that end, and dragging the empty canvas shall draw a new range, each asking for it with SetVisibleRange; the canvas, the brush and its edges shall have accessible names.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/overview/tests.rs: the_middle_of_the_brush_pans_as_the_window_does; an_edge_moves_one_end_and_pushes_the_other_when_they_cross; a_drag_on_the_empty_canvas_draws_a_range_either_way.
+app/src/tests/overview.rs: the_canvas_the_brush_and_its_edges_have_names; a_drag_of_the_brush_is_the_pan_of_a_plot; the_edges_change_the_range_and_the_empty_canvas_draws_a_new_one.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-118
+
+[REQUIREMENT]
+UID: LLR-913
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/overview.rs
+TITLE: A click sets a cursor or goes to an event
+STATEMENT: >>>
+A click on the canvas shall set cursor A of the active plot at the time under the pointer, and a click on an event's tick shall centre the range on that event.
+<<<
+VERIFIED_BY: app/src/tests/overview.rs: a_click_sets_cursor_a_and_a_click_on_an_event_centres_on_it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-118
+
+[REQUIREMENT]
+UID: LLR-1047
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/timeline.rs
+TITLE: Replay controls in the title row
+STATEMENT: >>>
+While a recording is open, the timeline shall show the replay controls in its title row when the panel is at least 1000 pt wide and no live source exists, and on a row under it otherwise.
+<<<
+VERIFIED_BY: app/src/tests/replay.rs: the_controls_share_the_title_row_where_they_fit.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-034
+
+[REQUIREMENT]
+UID: LLR-1192
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/overview.rs
+TITLE: The labels of the Timeline's ruler are whole
+STATEMENT: >>>
+draw_ruler shall place the label of a tick right of it, or left of it where the ruler has no room for all of the label on its right.
+<<<
+VERIFIED_BY: app/src/ui/regions/overview/tests.rs: every_label_of_the_ruler_is_whole_and_inside_it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-118

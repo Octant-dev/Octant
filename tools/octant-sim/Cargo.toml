@@ -1,0 +1,20 @@
+[package]
+name = "octant-sim"
+description = "A test streamer: the core's simulator, sent over UDP or a serial port."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+octant-origin.workspace = true
+serialport.workspace = true
+
+[[bin]]
+name = "octant-sim"
+path = "src/main.rs"

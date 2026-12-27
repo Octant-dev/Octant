@@ -1,0 +1,718 @@
+[DOCUMENT]
+TITLE: Low-level requirements: ui shell
+UID: OCTANT-LLR-UI-SHELL
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-136
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/theme/sizing.rs
+TITLE: Region sizes
+STATEMENT: >>>
+The workbench shall start with a 44 pt top bar, a 300 pt Sources panel, a 340 pt Selection panel and a 136 pt timeline, at least 190 pt while a recording's replay controls have a row of their own.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/snapshots/shell.rs: shell_matches_baseline.
+app/src/tests/interactions.rs: the_shell_shows_every_region.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-034
+
+[REQUIREMENT]
+UID: LLR-137
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/theme/sizing.rs
+TITLE: Resizable panels
+STATEMENT: >>>
+The workbench shall let the user resize the Sources panel from 220 to 440 pt, the Selection panel from 240 to 480 pt and the timeline from 120 to 480 pt.
+<<<
+VERIFIED_BY: app/src/tests/interactions.rs: the_shell_holds_together_at_every_window_size_and_display_scale.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-034
+
+[REQUIREMENT]
+UID: LLR-138
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/theme/sizing.rs
+TITLE: Minimum window
+STATEMENT: >>>
+The workbench shall set the window's minimum size to every region at its default size around a 320 × 240 pt workspace.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/interactions.rs: a_window_below_the_minimum_size_does_not_panic, the_shell_holds_together_at_every_window_size_and_display_scale.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-035
+
+[REQUIREMENT]
+UID: LLR-139
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/top_bar.rs
+TITLE: Panel toggles
+STATEMENT: >>>
+When a panel toggle of the top bar is activated by pointer or keyboard, the top bar shall hide its region if shown and show it if hidden.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/interactions.rs: panel_toggles_hide_and_show_their_regions, panel_toggles_work_from_the_keyboard, every_combination_of_hidden_panels_works.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-036
+
+[REQUIREMENT]
+UID: LLR-140
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/top_bar.rs
+TITLE: Theme toggle label
+STATEMENT: >>>
+The theme toggle shall be named Switch to light theme in the dark scheme and Switch to dark theme in the light scheme.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/top_bar.rs: the_theme_toggle_names_the_scheme_a_click_shows.
+app/src/tests/interactions.rs: the_theme_toggle_switches_between_dark_and_light; app/src/state/app_state.rs: set_color_scheme_changes_the_scheme_both_ways.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-037
+
+[REQUIREMENT]
+UID: LLR-141
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/theme/mod.rs
+TITLE: Theme cross-fade
+STATEMENT: >>>
+When the color scheme changes, the workbench shall cross-fade from a screenshot of the old look to the new one.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/interactions.rs: a_theme_switch_snapshots_the_old_look_then_cross_fades, without_screenshot_support_the_theme_still_switches.
+app/src/ui/theme_transition.rs: the_fade_starts_opaque_and_ends_transparent, the_fade_only_ever_decreases_and_eases_at_both_ends.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-037
+
+[REQUIREMENT]
+UID: LLR-142
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/top_bar.rs
+TITLE: Window from the top bar
+STATEMENT: >>>
+The top bar's empty space shall move the window when dragged and maximize or restore it when double-clicked.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/top_bar.rs: a_double_click_flips_maximized_and_a_drag_moves_the_window; app/src/tests/interactions.rs: a_double_click_on_the_bar_maximizes_without_starting_a_move.
+app/src/tests/interactions.rs: dragging_the_bar_moves_the_window_but_clicking_a_toggle_does_not; app/src/ui/regions/top_bar.rs: a_double_click_wins_over_a_drag_in_the_same_frame.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-034
+
+[REQUIREMENT]
+UID: LLR-143
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/app.rs
+TITLE: Idle costs nothing
+STATEMENT: While nothing changes and no input arrives, the workbench shall request no new frame.
+VERIFIED_BY: app/src/tests/interactions.rs: an_idle_shell_asks_for_no_frames.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-034
+
+[REQUIREMENT]
+UID: LLR-144
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/theme/palette.rs
+TITLE: Palettes readable
+STATEMENT: Each palette shall give body text a WCAG AA contrast on every surface.
+VERIFIED_BY: >>>
+app/src/theme/palette.rs: body_text_is_readable_on_every_surface_in_both_palettes.
+app/src/theme/mod.rs: each_style_uses_its_palette_and_the_type_scale, install_shows_the_scheme_and_the_palette_follows_it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-037
+
+[REQUIREMENT]
+UID: LLR-145
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/theme/palette.rs
+TITLE: Trace colors
+STATEMENT: >>>
+Each palette shall have 8 trace colors, given to channels in order and repeated after the eighth, the first with at least 7:1 contrast on the plot background.
+<<<
+VERIFIED_BY: >>>
+app/src/theme/palette.rs: trace_colors_repeat_after_the_last, the_first_trace_stands_out_from_the_plot, the_state_knows_how_many_trace_colors_there_are.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043
+
+[REQUIREMENT]
+UID: LLR-146
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: app/src/theme/palette.rs
+TITLE: One color lookup
+STATEMENT: >>>
+Palette::channel shall return a channel's picked color when it has one and its trace color otherwise.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-057
+
+[REQUIREMENT]
+UID: LLR-147
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/app/keys.rs
+TITLE: Shortcuts
+STATEMENT: >>>
+The workbench shall run Open on Ctrl O, Save on Ctrl S and Save As on Ctrl Shift S, Cmd standing for Ctrl on macOS.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/opening.rs: ctrl_o_opens_the_dialog; app/src/tests/workspace.rs: ctrl_s_asks_only_when_the_workspace_has_no_file.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-058
+
+[REQUIREMENT]
+UID: LLR-148
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/app.rs
+TITLE: Save asks only without a file
+STATEMENT: >>>
+When Save runs while a workspace file is open, the workbench shall write that file without showing the Save dialog.
+<<<
+VERIFIED_BY: app/src/tests/workspace.rs: ctrl_s_asks_only_when_the_workspace_has_no_file.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-029
+
+[REQUIREMENT]
+UID: LLR-303
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/theme_transition.rs
+TITLE: Switch again mid-fade
+STATEMENT: >>>
+If the color scheme changes again while a cross-fade runs, then the workbench shall start a new cross-fade from the screen as it is.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/interactions.rs: a_second_switch_mid_fade_fades_again_from_the_screen_as_it_is, a_double_click_on_the_theme_toggle_ends_where_it_started.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-037
+
+[REQUIREMENT]
+UID: LLR-304
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/theme_transition.rs
+TITLE: Switch back before the snapshot
+STATEMENT: >>>
+If the color scheme changes back before the screenshot of the old look arrives, then the workbench shall cancel the switch without a cross-fade.
+<<<
+VERIFIED_BY: app/src/tests/interactions.rs: switching_back_before_the_snapshot_arrives_cancels_the_switch.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-037
+
+[REQUIREMENT]
+UID: LLR-305
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/theme/typography.rs
+TITLE: Bundled fonts
+STATEMENT: >>>
+The workbench shall draw proportional text in the bundled Inter and monospace text in the bundled JetBrains Mono, keeping egui's own fonts as fallbacks in each family.
+<<<
+VERIFIED_BY: >>>
+app/src/theme/typography.rs: every_bundled_font_is_installed_and_non_empty, each_family_puts_its_bundled_font_first_and_keeps_fallbacks, text_styles_cover_every_style_the_shell_uses.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-034
+
+[REQUIREMENT]
+UID: LLR-306
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/widgets/icon.rs
+TITLE: Embedded icons
+STATEMENT: Each icon shall be an SVG embedded in the program and distinct from every other icon.
+VERIFIED_BY: app/src/ui/widgets/icon.rs: every_icon_is_a_unique_embedded_svg.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-034
+
+[REQUIREMENT]
+UID: LLR-307
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/widgets/icon.rs
+TITLE: Icons on whole pixels
+STATEMENT: >>>
+The workbench shall draw an icon in a square snapped to whole physical pixels, at least 1 pixel wide and within half a pixel of the square's center.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/widgets/icon.rs: snapping_is_exact_at_whole_pixel_scale, snapped_square_is_pixel_aligned_at_common_scales, snapped_square_is_never_smaller_than_one_pixel, snapped_square_stays_centered_within_half_a_pixel.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-034
+
+[REQUIREMENT]
+UID: LLR-308
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/widgets/logo.rs
+TITLE: Logo
+STATEMENT: >>>
+The logo shall draw Octant's mark inside its square, in white on a dark palette and in black on a light palette.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/widgets/logo.rs: the_mark_takes_the_ink_of_each_palette, both_marks_are_square_svg_in_their_ink.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-034
+
+[REQUIREMENT]
+UID: LLR-395
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/app_icon.rs
+TITLE: Icon size
+STATEMENT: app_icon::icon shall return the embedded icon as a 256 by 256 pixel RGBA image.
+VERIFIED_BY: app/src/app_icon.rs: the_icon_is_a_square_256_pixel_image.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-081
+
+[REQUIREMENT]
+UID: LLR-396
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/app_icon.rs
+TITLE: Icon shape
+STATEMENT: >>>
+The image app_icon::icon returns shall be fully transparent at its four corner pixels and fully opaque at the middle of its top edge, the middle of its bottom edge and its centre.
+<<<
+VERIFIED_BY: app/src/app_icon.rs: the_icon_is_transparent_outside_the_rounded_square_and_opaque_inside.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-081
+
+[REQUIREMENT]
+UID: LLR-397
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: app/src/app_icon.rs
+TITLE: Undecodable icon
+STATEMENT: >>>
+If the embedded icon cannot be decoded, app_icon::icon shall return None and log a warning, so that the window opens with eframe's default icon.
+<<<
+VERIFIED_BY: >>>
+By inspection of app/src/app_icon.rs and app/src/app/window.rs (run sets the icon only when icon returns Some). The embedded image is fixed at build time, so no test can make it undecodable.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-081
+
+[REQUIREMENT]
+UID: LLR-398
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: app/build.rs
+TITLE: Icon in the Windows executable
+STATEMENT: >>>
+When Octant is built for Windows, app/build.rs shall embed assets/app-icon/octant-app-icon.ico as the executable's icon resource, and if the resource compiler is not found it shall print a build warning and let the build go on.
+<<<
+VERIFIED_BY: >>>
+By inspection of app/build.rs and app/assets/app-icon/octant.rc, and by looking at the built executable in Explorer.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-081
+
+[REQUIREMENT]
+UID: LLR-509
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/app.rs
+TITLE: Live data flows while the window is hidden
+STATEMENT: >>>
+While the window is minimized or covered and no frame is drawn, the app shall hand the live connections' messages and finished loads to the state in App::logic.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/connection.rs: a_hidden_window_keeps_reading_live_data_through_logic.
+The test waits until logic alone has read the rows, under the 60 s watchdog; it asserts no time.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-089
+
+[REQUIREMENT]
+UID: LLR-832
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/top_bar.rs
+TITLE: Mark marks the active source
+STATEMENT: >>>
+When the user presses Mark or the M key, the app shall mark the active plot's first live source, else its first source.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/events.rs: the_mark_button_needs_cursor_a_on_a_file_and_then_marks_there, the_m_key_marks_and_is_ignored_while_a_text_field_has_the_keyboard.
+app/src/tests/live/recording.rs: two_marks_while_recording_are_two_event_frames_and_come_back_without_a_run_file.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-110
+
+[REQUIREMENT]
+UID: LLR-833
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/mark.rs
+TITLE: A file is marked at cursor A
+STATEMENT: When the user marks a file, the app shall place the event at cursor A of the active plot.
+VERIFIED_BY: app/src/tests/events.rs: the_mark_button_needs_cursor_a_on_a_file_and_then_marks_there.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-110
+
+[REQUIREMENT]
+UID: LLR-834
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/top_bar.rs
+TITLE: Mark says why it cannot
+STATEMENT: >>>
+While the source to mark is a file and the active plot has no cursor A, the Mark button shall be disabled with the tooltip "Set cursor A to mark a file".
+<<<
+VERIFIED_BY: app/src/tests/events.rs: the_mark_button_needs_cursor_a_on_a_file_and_then_marks_there.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-110
+
+[REQUIREMENT]
+UID: LLR-835
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/app/keys.rs
+TITLE: M is ignored in a text field
+STATEMENT: While a text field holds the keyboard, the M key shall mark nothing.
+VERIFIED_BY: app/src/tests/events.rs: the_m_key_marks_and_is_ignored_while_a_text_field_has_the_keyboard.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-110
+
+[REQUIREMENT]
+UID: LLR-1013
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/settings_dialog.rs
+TITLE: A Settings dialog from the top bar
+STATEMENT: >>>
+When the Settings button beside the theme toggle is clicked, the top bar shall open a dialog with the theme and the live memory budget; Close or Escape shall close it, and no choice in it needs Apply.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/settings.rs: the_settings_button_opens_a_dialog_that_sets_the_theme_and_closes. app/src/tests/snapshots/shell.rs: the_settings_dialog_matches_baseline, the_settings_dialog_in_the_light_theme_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-125
+
+[REQUIREMENT]
+UID: LLR-1014
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/settings_dialog.rs
+TITLE: The dialog sets the theme as the toggle does
+STATEMENT: >>>
+When Dark or Light is clicked in the Settings dialog, the dialog shall push SetColorScheme with that scheme.
+<<<
+VERIFIED_BY: app/src/tests/settings.rs: the_settings_button_opens_a_dialog_that_sets_the_theme_and_closes.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-125
+
+[REQUIREMENT]
+UID: LLR-1015
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/settings_dialog.rs
+TITLE: The dialog chooses the live memory
+STATEMENT: >>>
+The Settings dialog shall offer the live memory budget on a slider from 256 MiB to the ceiling, push SetLiveMemory when a drag ends or a key or click changes it, and show the samples each channel keeps at 64 channels and that the choice takes effect at the next connection, for open sources too.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/settings.rs: the_live_memory_slider_chooses_the_budget_and_says_what_it_keeps. app/src/state/app_state/live_door/memory/tests.rs: the_budget_chosen_stays_between_the_floor_and_the_ceiling.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-125
+
+[REQUIREMENT]
+UID: LLR-1026
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/app.rs
+TITLE: The files open on the first frame as Open does
+STATEMENT: >>>
+The app shall open the files named on the command line on its first frame in the order given, workspaces and recordings in one order as the Open dialog opens them, so that a workspace replaces what was opened before it and the files after it open into it.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/workspace.rs: files_on_the_command_line_open_in_order_and_a_workspace_replaces_what_came_before_it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-126
+
+[REQUIREMENT]
+UID: LLR-1027
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/app.rs
+TITLE: A relative path is taken at launch
+STATEMENT: >>>
+The app shall resolve a relative path named on the command line against the working folder at launch.
+<<<
+VERIFIED_BY: app/src/app.rs: a_relative_path_is_taken_against_the_folder_at_launch.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-126
+
+[REQUIREMENT]
+UID: LLR-1028
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/app.rs
+TITLE: A file that cannot be opened is a notice
+STATEMENT: >>>
+If a file named on the command line is missing or cannot be opened, then the app shall open its window and show the notice that opening it gives, and shall not exit.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/workspace.rs: a_file_on_the_command_line_that_is_missing_is_a_notice_and_the_window_opens.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-126
+
+[REQUIREMENT]
+UID: LLR-1035
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/theme/palette.rs
+TITLE: Hints are readable and trace colors can be told apart
+STATEMENT: >>>
+In both palettes the muted text shall have a contrast of at least 4.5 to 1 on panels, plots and raised controls, each trace color at least 3 to 1 on the plot, and any two trace colors shall be at least 0.12 apart in OKLab.
+<<<
+VERIFIED_BY: >>>
+app/src/theme/palette.rs: hints_and_units_are_readable_on_the_surfaces_they_are_on, any_two_trace_colors_can_be_told_apart_and_all_show_on_the_plot.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043
+
+[REQUIREMENT]
+UID: LLR-1036
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/mod.rs
+TITLE: Plots, the timeline and the Selection panel are sheets on one ground
+STATEMENT: >>>
+The workbench shall paint one ground under the whole window and draw each dock panel, the timeline and the Selection panel on it as a sheet with square corners, 8 pt apart; the timeline shall lie between the side panels when at least 1300 pt remain, and across the whole width otherwise.
+<<<
+VERIFIED_BY: app/src/tests/snapshots/shell.rs: shell_matches_baseline, shell_in_the_light_theme_matches_baseline.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-035
+
+[REQUIREMENT]
+UID: LLR-1041
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/find.rs
+TITLE: Find a channel, a view or a command
+STATEMENT: >>>
+Ctrl K and the top bar's search field shall open a box that lists the commands, settings, views and channels whose name holds every word typed, those that begin with the text first and at most ten at once; Enter or a click shall run the command, show the view, or go to a view that shows the channel, adding the channel to the active data view when none does; Escape or a press outside shall close it.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/find.rs: names_that_begin_with_the_text_come_first_and_every_word_must_match, with_nothing_open_only_what_works_is_found, every_setting_is_found_by_name.
+app/src/tests/interactions.rs: ctrl_k_finds_a_channel_and_enter_goes_to_it, the_find_box_runs_commands_and_closes_with_escape_or_a_click_outside.
+app/src/tests/snapshots/shell.rs: the_find_box_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-034
+
+[REQUIREMENT]
+UID: LLR-1050
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/window_frame.rs
+TITLE: Window buttons in the top bar
+STATEMENT: >>>
+The window shall have no title bar of the system's; the top bar shall show at its right end buttons that minimize, maximize or restore, and close the window, and these shall work while a dialog is open.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/interactions.rs: the_window_buttons_minimize_maximize_and_close_also_while_a_dialog_is_open.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-034
+
+[REQUIREMENT]
+UID: LLR-1051
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/window_frame.rs
+TITLE: Resizing at the window's edges
+STATEMENT: >>>
+While the window is neither maximized nor full screen, a press within 4 pt of its edge shall start resizing it from that edge, or from the corner when within 12 pt of one, and the pointer shall show the direction.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/window_frame.rs: the_edges_and_corners_of_the_window_resize_it_and_its_inside_does_not; app/src/tests/interactions.rs: a_press_on_the_windows_edge_resizes_it_unless_it_is_maximized.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-034
+
+[REQUIREMENT]
+UID: LLR-1052
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/theme/palette.rs
+TITLE: Channel colors across the themes
+STATEMENT: >>>
+Trace colors 2 to 8 shall have the same hue in both palettes, within 20 degrees in OKLab; a picked color that is one of the pale sets shall be drawn as it is in the dark palette and, in the light one, as a deeper color of the same hue with a contrast of at least 3 to 1 on the plot; any other picked color shall be drawn as it is in both.
+<<<
+VERIFIED_BY: >>>
+app/src/theme/palette.rs: a_channel_keeps_its_hue_when_the_theme_changes, a_color_from_the_sets_is_drawn_deeper_on_white_in_the_same_hue, a_color_of_the_users_own_is_the_same_in_both_themes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043
+
+[REQUIREMENT]
+UID: LLR-1098
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/widgets/steady.rs
+TITLE: Room that only grows
+STATEMENT: A label with text after it whose number changes shall keep the widest room it has needed.
+VERIFIED_BY: >>>
+app/src/ui/widgets/steady.rs: a_place_keeps_the_widest_it_has_been; what_follows_a_label_stays_put_while_its_text_changes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-131
+
+[REQUIREMENT]
+UID: LLR-1099
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/theme/typography.rs
+TITLE: Digits of one width
+STATEMENT: Each of the app's fonts shall give all ten digits the same width.
+VERIFIED_BY: app/src/theme/typography.rs: every_digit_is_as_wide_as_every_other.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-131
+
+[REQUIREMENT]
+UID: LLR-1121
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/pages.rs
+TITLE: Controls of the pages
+STATEMENT: >>>
+The top bar shall say which page is shown, of how many, with a button for the page before, the page after and a new page. Ctrl Page Up and Ctrl Page Down shall turn the pages. A panel's menu shall move its view to the page before, the page after or a new page. The views of a page that is not shown shall not be drawn.
+<<<
+VERIFIED_BY: app/src/tests/dock.rs: the_arrows_turn_the_pages_and_a_hidden_page_is_not_drawn.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-132
+
+[REQUIREMENT]
+UID: LLR-1184
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/widgets/field.rs
+TITLE: Fields, list boxes and pictures have names
+STATEMENT: >>>
+field::text and field::list shall give a text field and a list box the name they are called with; no button, box, field, slider or scrollbar of the welcome page, of a view and its Selection panel, of the Connect form, of the settings or of the find box shall be without a name.
+<<<
+VERIFIED_BY: app/src/tests/names.rs: everything_that_can_be_used_has_a_name.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-143
+
+[REQUIREMENT]
+UID: LLR-1226
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/widgets/scroll.rs
+TITLE: Scroll bars have names
+STATEMENT: >>>
+scroll::name shall give each bar that a scroll area shows a name that says what it scrolls, and shall add nothing to an area whose content fits.
+<<<
+VERIFIED_BY: app/src/tests/names.rs: everything_that_can_be_used_has_a_name.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-143
+
+[REQUIREMENT]
+UID: LLR-1209
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/shortcuts_dialog.rs
+TITLE: The list of keyboard shortcuts
+STATEMENT: >>>
+F1 shall open and close a list of what each keyboard shortcut does. The Settings dialog and the Find box shall lead to it, and Escape or Close shall close it.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/shortcuts_dialog.rs: every_key_is_listed_once.
+app/src/tests/settings.rs: f1_and_the_settings_lead_to_the_list_of_shortcuts.
+app/src/tests/snapshots/shell.rs: the_list_of_shortcuts_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-034
+
+[REQUIREMENT]
+UID: LLR-1223
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: app/build.rs
+TITLE: The heap of the Windows executable
+STATEMENT: >>>
+When Octant is built for Windows, app/build.rs shall embed app/assets/windows/octant.manifest, which chooses the segment heap, so that a frame costs the same however much history the live store holds.
+<<<
+VERIFIED_BY: >>>
+By inspection of app/build.rs, app/assets/app-icon/octant.rc and app/assets/windows/octant.manifest, and by reading the manifest back from the built executable. Measured in the release app at 64 channels of 20 kHz: a frame takes 11.5 ms of processor time after 12 s and after 40 s, where the default heap took 11.6 ms and 15 ms.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-070

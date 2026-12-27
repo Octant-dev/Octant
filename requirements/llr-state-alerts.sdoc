@@ -1,0 +1,106 @@
+[DOCUMENT]
+TITLE: Low-level requirements: state alerts
+UID: OCTANT-LLR-STATE-ALERTS
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-1132
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/alerts.rs
+TITLE: The limits of a channel are its rule
+STATEMENT: >>>
+The alerts of a channel shall be the stretches outside the limits it has, the user's before the source's, that lasted as long as the hold time the user set, over once the value was inside for a second. They shall be found again when the limits change, and be gone with the limits or the source.
+<<<
+VERIFIED_BY: >>>
+app/src/state/alerts.rs: other_limits_or_other_data_begin_again, a_value_has_to_be_outside_for_the_hold_time. app/src/state/app_state/alerts_door/tests.rs: a_live_source_raises_the_alerts_its_recording_does.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-136
+
+[REQUIREMENT]
+UID: LLR-1133
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/alerts.rs
+TITLE: An alert is acknowledged at its level
+STATEMENT: >>>
+An alert shall wait until it is acknowledged, alone or with all others, and shall wait again when it gets more severe than it was then. An alert shall be known by its channel, or its source, and the source's own time it began at, so that an acknowledged one is known when the source is moved or opened again.
+<<<
+VERIFIED_BY: >>>
+app/src/state/alerts.rs: an_alert_waits_until_it_is_acknowledged, a_warning_that_was_seen_waits_again_when_it_becomes_an_alarm, what_was_acknowledged_is_known_when_the_data_comes_back.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-136
+
+[REQUIREMENT]
+UID: LLR-1134
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/alerts.rs
+TITLE: Finding alerts is bounded
+STATEMENT: >>>
+A pass shall read about 100 000 samples one by one at most, shared by the channels that have limits, and say whether there is more to read. A channel shall keep its 500 newest alerts, fewer when all channels together would keep more than 20 000, and count those it let go of.
+<<<
+VERIFIED_BY: >>>
+app/src/state/alerts.rs: a_channel_keeps_its_newest_alerts_and_counts_the_others. app/src/tests/alerts.rs: a_list_of_thousands_draws_only_what_is_in_sight.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-136
+
+[REQUIREMENT]
+UID: LLR-1135
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/alerts_door.rs
+TITLE: Going to an alert
+STATEMENT: >>>
+Going to an alert shall take a replay to where the alert was worst. Without a replay the time shown shall move to have the alert in the middle, as long as before, or longer when the alert would not fit, by where its source is shown. An alert that is in the time shown already shall be shown from up to ten times nearer, until it fills a tenth of it. One that lasts past the end of the data shall be shown at the end.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/alerts_door/tests.rs: going_to_an_alert_shows_its_time_and_all_of_it, a_live_source_is_silent_when_its_recording_is. app/src/tests/alerts.rs: a_click_on_an_alert_shows_its_time.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-136
+
+[REQUIREMENT]
+UID: LLR-1146
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/alerts/silences.rs
+TITLE: A silence is an alert
+STATEMENT: >>>
+Each silence of a source that is or was live shall be an alert, a warning, of the source or of the channels that had no sample, the same one while it lasts as when it is over. A file that was not listened to shall have none. A source shall keep its 500 newest, in the order they began, and count those it let go of.
+<<<
+VERIFIED_BY: >>>
+app/src/state/alerts/silences.rs: a_source_that_stops_is_one_alert_that_lasts_until_it_sends_again, channels_that_stop_while_others_go_on_are_one_alert_of_theirs, a_channel_that_comes_back_late_is_in_its_place_among_the_others, a_file_that_was_not_listened_to_is_never_silent, a_source_keeps_its_newest_silences_and_counts_the_others. app/src/tests/live/udp.rs: a_device_that_stops_sending_is_an_alert_until_it_sends_again.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-136
+
+[REQUIREMENT]
+UID: LLR-1201
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/state_levels.rs
+TITLE: The states with a level are a rule
+STATEMENT: >>>
+The user shall be able to give each state of an on/off or state channel a level, warning or alarm, by its name, so that it holds where the state has another code. Each stretch in such a state shall be an alert of that level. An unknown channel or a state it does not have shall change nothing. The levels shall go with the source and be kept in the workspace.
+<<<
+VERIFIED_BY: >>>
+app/src/state/state_levels.rs: a_state_keeps_its_level_where_it_has_another_code, on_and_off_are_states_and_a_number_has_none.
+app/src/state/alerts.rs: a_state_with_a_level_raises_an_alert_each_time_it_is_entered.
+app/src/tests/workspace.rs: the_levels_of_states_are_saved_and_reopen.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-136

@@ -1,0 +1,222 @@
+[DOCUMENT]
+TITLE: Low-level requirements: tools installer
+UID: OCTANT-LLR-TOOLS-INSTALLER
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-1053
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: tools/installer/octant.nsi
+TITLE: No administrator
+STATEMENT: The installer shall request the execution level of the current user.
+VERIFIED_BY: tools/installer/octant.nsi: RequestExecutionLevel.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-127
+
+[REQUIREMENT]
+UID: LLR-1054
+STATUS: Active
+VERIFICATION: Demonstration
+COMPONENT: tools/installer/octant.nsi
+TITLE: Start menu entry
+STATEMENT: The installer shall create a Start menu entry named Octant that starts the installed program.
+VERIFIED_BY: Install silently and read the shortcut's target.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-127
+
+[REQUIREMENT]
+UID: LLR-1055
+STATUS: Active
+VERIFICATION: Demonstration
+COMPONENT: tools/installer/octant.nsi
+TITLE: Recordings and workspaces open in Octant
+STATEMENT: The installer shall make Octant the program that opens .octrec and .octant files.
+VERIFIED_BY: Install silently and read the open commands under HKCU\Software\Classes.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-127
+
+[REQUIREMENT]
+UID: LLR-1056
+STATUS: Active
+VERIFICATION: Demonstration
+COMPONENT: tools/installer/octant.nsi
+TITLE: The program for CSV files stays
+STATEMENT: >>>
+The installer shall add Octant to the programs offered for a .csv file without changing the one that opens it.
+<<<
+VERIFIED_BY: Install silently and compare HKCU\Software\Classes\.csv before and after.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-127
+
+[REQUIREMENT]
+UID: LLR-1057
+STATUS: Active
+VERIFICATION: Demonstration
+COMPONENT: tools/installer/octant.nsi
+TITLE: An open Octant is not replaced
+STATEMENT: >>>
+If octant.exe in the install folder is running, then a silent installer shall end with exit code 2 and change no file.
+<<<
+VERIFIED_BY: Start the installed Octant and install silently over it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-127
+
+[REQUIREMENT]
+UID: LLR-1058
+STATUS: Active
+VERIFICATION: Demonstration
+COMPONENT: tools/installer/octant.nsi
+TITLE: Uninstall leaves the user's files
+STATEMENT: The uninstaller shall delete only the files, shortcut and registry entries the installer created.
+VERIFIED_BY: >>>
+Put a file in the install folder, uninstall, and compare the folder and the registry with those before the install.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-127
+
+[REQUIREMENT]
+UID: LLR-1059
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: tools/installer/notices.pl
+TITLE: The licenses of others come with the program
+STATEMENT: >>>
+The installer shall install a file naming every crate, font and icon set built into octant.exe with its license.
+<<<
+VERIFIED_BY: tools/installer/notices.pl reads the crates from cargo metadata and fails for one without a license.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-127
+
+[REQUIREMENT]
+UID: LLR-1060
+STATUS: Active
+VERIFICATION: Demonstration
+COMPONENT: .cargo/config.toml
+TITLE: No Visual C++ runtime needed
+STATEMENT: The Windows build of octant.exe shall contain the C runtime it uses.
+VERIFIED_BY: tools/installer/build.sh stops when octant.exe names vcruntime140.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-127
+
+[REQUIREMENT]
+UID: LLR-1075
+STATUS: Active
+VERIFICATION: Demonstration
+COMPONENT: tools/installer/octant.nsi
+TITLE: The guide and the samples come with the program
+STATEMENT: >>>
+The installer shall install the user guide as one web page and the sample recordings the guide uses, with a Start menu entry for each, and its uninstaller shall remove them.
+<<<
+VERIFIED_BY: >>>
+tools/installer/build.sh, then an installation and its removal: guide.html, samples and the two entries are there, then gone.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-127
+
+[REQUIREMENT]
+UID: LLR-1076
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: docs/GUIDE.md
+TITLE: What the guide says works
+STATEMENT: >>>
+The comparison the user guide describes shall work as described on the sample recordings, and the guide shall quote the names of buttons and menu entries as the app shows them.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/guide.rs: the_guides_comparison_works_on_the_sample_runs, the_guide_quotes_the_names_the_app_shows.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-127
+
+[REQUIREMENT]
+UID: LLR-1214
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: tools/samples/scenes.sh
+TITLE: Sample flights
+STATEMENT: >>>
+tools/samples/scenes.sh shall make a recording of a rocket flight and of an aircraft flight, each beside its scene, its model and a workspace that opens the recording, the 3D view and the plots from the same folder, wherever that folder is. The installer shall put them in the folder of the samples and take them away again.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/sample_flights.rs: the_sample_workspaces_show_what_their_devices_send, the_sample_flights_are_written.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-122
+
+[REQUIREMENT]
+UID: LLR-1224
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/assets/samples
+TITLE: Sample workspaces show all the data
+STATEMENT: >>>
+The pages of a sample workspace shall together show every value its devices send, except clocks, places and attitudes, which the 3D view and the map show, and values that another device of the same flight reports under the same name.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/sample_flights.rs: the_sample_workspaces_leave_nothing_out. app/src/tests/sample_drive.rs: the_sample_drive_workspace_leaves_nothing_out.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-122
+
+[REQUIREMENT]
+UID: LLR-1225
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: tools/samples/scenes.sh
+TITLE: Sample mission
+STATEMENT: >>>
+Where the model of the launch stack is present, tools/samples/scenes.sh shall also make the recordings of the orbital mission, one for each computer and one for the simulator, beside their scene, model and workspace in a folder of their own. Without the model it shall say so and make the other samples. The installer shall not hold the mission.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/sample_flights.rs: the_sample_workspaces_show_what_their_devices_send, the_sample_mission_is_written.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-122
+
+[REQUIREMENT]
+UID: LLR-1221
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/tests/sample_drive.rs
+TITLE: Sample drive
+STATEMENT: >>>
+tools/samples/scenes.sh shall also make the recording of a ground vehicle that is placed in metres, turned by roll, pitch and yaw and recorded without a device file, beside its scene, its model and a workspace. The drive shall keep clear of what stands in the yard, go as far as its speed says and end where it began.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/sample_drive.rs: the_sample_drive_goes_round_the_yard_and_back_to_its_dock, the_sample_drive_is_written.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-122
+
+[REQUIREMENT]
+UID: LLR-1227
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: tools/installer/build.sh
+TITLE: No folder of the computer it was built on
+STATEMENT: >>>
+tools/installer/build.sh shall build a program that does not name the home folder of who builds it, and shall stop without an installer when it does.
+<<<
+VERIFIED_BY: tools/installer/build.sh: the search for the home folder in the program.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-127

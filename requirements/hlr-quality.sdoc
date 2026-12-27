@@ -1,0 +1,189 @@
+[DOCUMENT]
+TITLE: High-level requirements: quality
+UID: OCTANT-HLR-QUALITY
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: HLR-061
+STATUS: Active
+VERIFICATION: Inspection
+AREA: quality
+SPEC: D2
+TITLE: One mutation path
+STATEMENT: >>>
+The app state shall change only by AppState::apply of an intent or AppState::receive of a load event.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-016
+
+[REQUIREMENT]
+UID: HLR-062
+STATUS: Active
+VERIFICATION: Inspection
+AREA: quality
+TITLE: No panicking shortcuts
+STATEMENT: >>>
+The production code shall contain no unsafe code and no unwrap or expect outside tests, as the workspace lints enforce.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-016
+
+[REQUIREMENT]
+UID: HLR-063
+STATUS: Active
+VERIFICATION: Inspection
+AREA: quality
+SPEC: D1
+TITLE: Core without a UI
+STATEMENT: The octant-origin crate shall depend only on std, with serde as an optional feature.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-016
+
+[REQUIREMENT]
+UID: HLR-064
+STATUS: Active
+VERIFICATION: Test
+AREA: quality
+SPEC: D11
+TITLE: Screenshot tests
+STATEMENT: >>>
+Every view and region shall have a pixel snapshot test that fails when more than 1 % of its pixels differ from the baseline.
+<<<
+COMMENT: The Linux CI job skips the snapshot tests, whose rasterisation differs there; they run on Windows.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-003
+
+[REQUIREMENT]
+UID: HLR-065
+STATUS: Active
+VERIFICATION: Inspection
+AREA: quality
+SPEC: D11
+TITLE: Reducer tests
+STATEMENT: Every intent shall have a unit test of the reducer that applies it.
+COMMENT: Intent::SetVisibleRange is applied only by tests.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-016
+
+[REQUIREMENT]
+UID: HLR-066
+STATUS: Active
+VERIFICATION: Test
+AREA: quality
+SPEC: D12
+TITLE: Documented modules
+STATEMENT: Every source file shall start with a header documenting its interface and its dependencies.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-016
+
+[REQUIREMENT]
+UID: HLR-067
+STATUS: Active
+VERIFICATION: Test
+AREA: quality
+TITLE: Gate
+STATEMENT: >>>
+A change shall pass cargo fmt --check, cargo clippy with warnings as errors, cargo test of the workspace and the documentation build with warnings as errors.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-016
+
+[REQUIREMENT]
+UID: HLR-068
+STATUS: Active
+VERIFICATION: Test
+AREA: quality
+SPEC: D12
+TITLE: Crate roots link their modules
+STATEMENT: Every crate root shall link each module of its crate in its header.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-016
+
+[REQUIREMENT]
+UID: HLR-074
+STATUS: Active
+VERIFICATION: Test
+AREA: quality
+TITLE: Optional logging
+STATEMENT: >>>
+The app shall write structured log events to standard error only when the OCTANT_LOG environment variable holds a log filter.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-016
+
+[REQUIREMENT]
+UID: HLR-075
+STATUS: Active
+VERIFICATION: Inspection
+AREA: quality
+TITLE: Parsers fuzzed
+STATEMENT: >>>
+The repository shall run coverage-guided fuzzing of the core's file parsers on continuous integration.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-016
+
+[REQUIREMENT]
+UID: HLR-122
+STATUS: Active
+VERIFICATION: Test
+AREA: quality
+TITLE: A live source can be tried with no board
+STATEMENT: >>>
+The repository shall hold a test streamer that sends the lines of the reference board over UDP or a serial port, and the device file of that board, so that a live connection with its states, on/off channels and limits can be shown and tested with no hardware.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-123
+STATUS: Active
+VERIFICATION: Demonstration
+AREA: quality
+TITLE: The reference board's firmware is kept with its device file
+STATEMENT: >>>
+The repository shall hold the firmware of the reference board, with a mode column that says which button is held, beside the device file that reads it and a README that builds, flashes and connects it, so that a user can see on the board what octant-sim shows with none.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-142
+STATUS: Active
+VERIFICATION: Test
+AREA: quality
+SPEC: D2
+TITLE: Layers apart
+STATEMENT: >>>
+The app's state shall depend on no window, file, thread or clock, and its interface shall change the state only by intents.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-016
+
+[REQUIREMENT]
+UID: HLR-144
+STATUS: Active
+VERIFICATION: Test
+AREA: quality
+TITLE: Crash report
+STATEMENT: Octant shall keep on the user's computer what a failure of the program said and where it happened.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-016

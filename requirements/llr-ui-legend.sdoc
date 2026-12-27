@@ -1,0 +1,146 @@
+[DOCUMENT]
+TITLE: Low-level requirements: ui legend
+UID: OCTANT-LLR-UI-LEGEND
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-229
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/legend.rs
+TITLE: Marker
+STATEMENT: >>>
+legend::draw_marker shall draw a 12 pt line for Marker::Dash and a filled circle of 3.5 pt radius for Marker::Dot, in the channel's color.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/legend.rs: a_dash_is_12_points_long_and_a_dot_has_a_3_5_point_radius.
+app/src/tests/display_options.rs: the_marker_is_chosen_in_selection.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-052
+
+[REQUIREMENT]
+UID: LLR-230
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/widgets/line.rs
+TITLE: Text cut to its room
+STATEMENT: line::elided shall lay text out on one line no wider than its room, ending with … where it is cut.
+VERIFIED_BY: app/src/ui/widgets/line.rs: elided_text_never_passes_its_width.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-047
+
+[REQUIREMENT]
+UID: LLR-231
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/legend.rs
+TITLE: Hover box placement
+STATEMENT: >>>
+legend::draw_hover_box shall draw the box beside the pointer for HoverInfo::Tooltip, at the area's top-right corner for Pinned and not at all for Off, always inside the area.
+<<<
+VERIFIED_BY: app/src/tests/display_options.rs: the_hover_box_follows_its_setting.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-051
+
+[REQUIREMENT]
+UID: LLR-232
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/legend.rs
+TITLE: Hover box content
+STATEMENT: >>>
+The hover box shall show the hovered time, the value under the pointer in an overlay plot, and each shown channel's value and unit in the channel's color.
+<<<
+VERIFIED_BY: app/src/tests/plotting.rs: hovering_shows_each_value_at_the_cursor.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-051
+
+[REQUIREMENT]
+UID: LLR-233
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/grouped/space.rs
+TITLE: Names and values switched off
+STATEMENT: >>>
+While a plot's legend names or values are off, the plot shall leave them out and give their room to the plot area.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/display_options.rs: switching_the_names_and_values_off_gives_the_lanes_their_room.
+app/src/ui/views/plot/grouped/space.rs: switching_parts_off_gives_their_room_to_the_lanes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-060
+
+[REQUIREMENT]
+UID: LLR-234
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/grouped/entries.rs
+TITLE: No legend without names and values
+STATEMENT: >>>
+While both a plot's legend names and values are off, the plot shall draw no legend entry and no marker.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/display_options.rs: switching_the_names_and_values_off_gives_the_lanes_their_room; app/src/ui/views/plot/overlay.rs: the_plot_area_leaves_the_prototypes_gutters.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-060
+
+[REQUIREMENT]
+UID: LLR-1097
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/legend_grid.rs
+TITLE: Legend in columns
+STATEMENT: >>>
+The overlay plot shall place its legend entries in columns, each as wide as its widest name and value, with the values right-aligned.
+<<<
+VERIFIED_BY: app/src/ui/views/plot/legend_grid.rs: entries_of_a_column_share_its_left_edge_and_width.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-131
+
+[REQUIREMENT]
+UID: LLR-1167
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/legend_grid.rs
+TITLE: The count of the entries left out has room of its own
+STATEMENT: >>>
+Where the legend of an overlaid plot has one line, room for one entry and more channels than that, the entry shall be cut to leave room for the `+n more` beside it.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/legend_grid.rs: the_only_entry_of_a_narrow_legend_leaves_room_to_count_the_rest.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-047
+
+[REQUIREMENT]
+UID: LLR-1191
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/widgets/line.rs
+TITLE: A name that is cut keeps its source
+STATEMENT: >>>
+Where the name of a channel has its source after it and does not fit, its label shall be cut and the source shall stay whole. A source too long to leave room for the label shall be cut in its middle, as the name of a file is, so that both of its ends can be read. A name that is cut shall be said in full to a screen reader and under the pointer.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/widgets/line.rs: the_source_that_tells_twins_apart_stays_whole, a_short_label_leaves_its_room_to_the_source, a_file_keeps_its_start_and_its_end, on_two_lines_the_source_keeps_its_end, elided_text_never_passes_its_width.
+app/src/tests/snapshots/plots.rs: grouped_lanes_match_baseline.
+app/src/tests/snapshots/live.rs: a_long_live_name_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-047

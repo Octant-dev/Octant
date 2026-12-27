@@ -1,0 +1,24 @@
+[DOCUMENT]
+TITLE: Low-level requirements: ui alerts
+UID: OCTANT-LLR-UI-ALERTS
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-1137
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/alerts.rs
+TITLE: The list of alerts
+STATEMENT: >>>
+A list of alerts shall show for each, the newest at the top, whether it waits, its level, time, channel, the value farthest outside, the limit it passed and how long it lasted, for a state its name in place of the value and the limit, or for a silence whose it is and that there was no data, all of them or only those that wait. A click on one shall go to it, and a button shall acknowledge it, or all. It shall draw only the rows in sight, keep the rows of a list that was scrolled where they are when newer ones come, say why it is empty, and ask for no frames while nothing changes.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/alerts.rs: a_click_on_an_alert_shows_its_time, a_state_chosen_in_the_selection_panel_raises_an_alert, what_stopped_sending_is_listed_and_marked, an_acknowledged_alert_no_longer_waits, a_list_says_why_it_is_empty, a_row_stays_where_it_is_when_newer_alerts_come, a_list_of_thousands_draws_only_what_is_in_sight, a_list_comes_to_rest_and_asks_for_no_more_frames.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-137

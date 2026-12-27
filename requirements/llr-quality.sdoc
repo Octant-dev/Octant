@@ -1,0 +1,269 @@
+[DOCUMENT]
+TITLE: Low-level requirements: quality
+UID: OCTANT-LLR-QUALITY
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-253
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: app/src/state/app_state.rs
+TITLE: Only the reducer mutates
+STATEMENT: >>>
+AppState shall expose its fields to the UI only through read accessors, its only changing methods being apply and receive.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-061
+
+[REQUIREMENT]
+UID: LLR-254
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: Cargo.toml
+TITLE: Workspace lints
+STATEMENT: >>>
+The workspace lints shall forbid unsafe_code and warn on clippy's unwrap_used and expect_used, which clippy.toml allows only in tests.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-062
+
+[REQUIREMENT]
+UID: LLR-255
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: origin/Cargo.toml
+TITLE: Core dependencies
+STATEMENT: The octant-origin crate shall declare serde, optional, as its only dependency.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-063
+
+[REQUIREMENT]
+UID: LLR-256
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: app/src/tests/snapshots.rs
+TITLE: Snapshot threshold
+STATEMENT: >>>
+assert_matches shall compare a frame with its baseline PNG in app/tests/snapshots allowing at most 1 % of its pixels to differ.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-064
+
+[REQUIREMENT]
+UID: LLR-257
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: app/src/state/app_state.rs
+TITLE: Reducer tests
+STATEMENT: >>>
+The tests module of app_state.rs shall apply each Intent variant at least once, SetVisibleRange included.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-065
+
+[REQUIREMENT]
+UID: LLR-258
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/tests/source_headers.rs
+TITLE: Header check
+STATEMENT: >>>
+The source_headers test shall fail for a source file whose header lacks its title line, its file table, or its Interface, Dependencies and Copyright sections in that order.
+<<<
+VERIFIED_BY: >>>
+cargo test -p octant --test source_headers.
+app/tests/source_headers.rs: every_source_file_has_a_standard_header, module_paths_follow_the_file_layout, the_checker_rejects_a_bare_header, the_checker_rejects_a_revision_history.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-066
+
+[REQUIREMENT]
+UID: LLR-259
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/tests/source_headers.rs
+TITLE: Crate root check
+STATEMENT: The source_headers test shall fail for a module that its crate root's header does not link.
+VERIFIED_BY: app/tests/source_headers.rs: every_crate_root_links_its_modules.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-068
+
+[REQUIREMENT]
+UID: LLR-260
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: .github/workflows/ci.yml
+TITLE: CI gate
+STATEMENT: >>>
+The CI workflow shall run cargo fmt --all --check, cargo clippy --workspace --all-targets -- -D warnings, every test of the workspace, the pixel snapshots in a step of their own one at a time, and cargo docs.
+<<<
+COMMENT: >>>
+The snapshots run apart because the Windows runner draws without a GPU and the test renderer gives up on a picture after 10 seconds (CI run 49404646856). The Linux job skips the snapshot tests and also runs cargo test -p octant-origin alone.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-067
+
+[REQUIREMENT]
+UID: LLR-261
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/tests/docs_navigation.rs
+TITLE: Docs navigation current
+STATEMENT: The docs_navigation test shall fail when docs/rustdoc/navigation.html does not list every module.
+VERIFIED_BY: >>>
+app/tests/docs_navigation.rs: navigation_lists_every_module.
+app/tests/docs_navigation.rs: module_paths_follow_the_file_layout, summaries_are_the_first_sentence.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-066
+
+[REQUIREMENT]
+UID: LLR-310
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/tests/snapshots.rs
+TITLE: Snapshot coverage
+STATEMENT: >>>
+The snapshot tests shall cover the shell in the light scheme and on a laptop display, the Selection panel, a plot per unit, two plots, independent plots, lanes, lane styles, a manual value range and many channels on a laptop.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/snapshots/shell.rs: shell_in_the_light_theme_matches_baseline, shell_on_a_laptop_display_matches_baseline, the_selection_panel_matches_baseline, many_channels_on_a_laptop_match_baseline; app/src/tests/snapshots/plots.rs: a_file_opens_as_a_plot_per_unit_and_matches_baseline, two_plots_match_baseline, independent_plots_match_baseline, grouped_lanes_match_baseline, lane_styles_match_baseline, a_manual_range_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-064
+
+[REQUIREMENT]
+UID: LLR-324
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/logging.rs
+TITLE: Log filter
+STATEMENT: logging::init shall install the subscriber only when OCTANT_LOG parses as a log filter.
+VERIFIED_BY: app/src/logging.rs: a_level_and_a_target_are_filters.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-074
+
+[REQUIREMENT]
+UID: LLR-325
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: app/src/files/import.rs
+TITLE: Load events logged
+STATEMENT: >>>
+The file loader shall log at info level each recording that opened (file, bytes, rows, channels, parse_ms, index_ms, total_ms) and each workspace that opened (path, ms from the request, apply_ms) or saved (path, ms), and at warn level each recording not opened or workspace not opened or saved (file, reason).
+<<<
+VERIFIED_BY: >>>
+app/src/files/import.rs: import_bytes; app/src/files.rs: Files::start, Files::poll_workspace, Files::save.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-074
+
+[REQUIREMENT]
+UID: LLR-329
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/logging.rs
+TITLE: Invalid log filter reported
+STATEMENT: >>>
+If OCTANT_LOG does not parse as a log filter, then logging::init shall report it on standard error and log nothing.
+<<<
+VERIFIED_BY: app/src/logging.rs: text_that_is_not_a_filter_is_refused_with_a_reason.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-074
+
+[REQUIREMENT]
+UID: LLR-331
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: .github/workflows/fuzz.yml
+TITLE: Fuzzing on every push
+STATEMENT: >>>
+When a commit is pushed to main or develop, the fuzz workflow shall fuzz the csv_import, csv_split, iso8601, recording_read, framer, line_decoder, binary_decoder, device_file, run_file and workspace_file targets for 120 seconds each and upload the crashing input of a failing target.
+<<<
+RATIONALE: Fuzzing needs a nightly compiler, so it runs on CI only, in a workflow of its own.
+VERIFIED_BY: >>>
+.github/workflows/fuzz.yml: the fuzz job and its upload step. The last three targets read the app's files through the `fuzzing` feature of the `octant` crate: app/src/fuzzing.rs: the_seeds_of_each_target_pass_its_check, the_seeds_are_files_the_readers_accept, nothing_a_fuzzer_reaches_first_panics, a_replaced_layout_is_a_report_of_one_reading_not_a_difference (run with `--features fuzzing`). The workspace_file check compares what is saved: the document read again equals the first with its two reports (`skipped_views`, `layout_reset`) cleared, and the second reading reports nothing; its seed workspace_v1_misspelled_layout.octant is the input that failed when the reports were compared.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-075
+
+[REQUIREMENT]
+UID: LLR-745
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/logging.rs
+TITLE: The libraries' log records follow the log filter
+STATEMENT: >>>
+While OCTANT_LOG holds a log filter, logging::init shall pass the records the libraries write with the `log` crate on as events of the target `deps`, with the library's own target in the field `dep`, so that the same filter selects them.
+<<<
+VERIFIED_BY: app/src/logging.rs: the_libraries_records_are_selected_by_the_deps_target.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-074
+
+[REQUIREMENT]
+UID: LLR-1032
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/tests/requirement_traces.rs
+TITLE: Every test a requirement names exists
+STATEMENT: >>>
+The tests shall fail when the VERIFIED_BY of a low-level requirement that is not obsolete names, after a source file, a test that is not a function of that file.
+<<<
+VERIFIED_BY: >>>
+app/tests/requirement_traces.rs: every_test_a_requirement_names_exists, names_are_read_after_the_file_they_are_in.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-067
+
+[REQUIREMENT]
+UID: LLR-1183
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/tests/layers.rs
+TITLE: Layer check
+STATEMENT: >>>
+The layers test shall fail for a line of built code under app/src/state, app/src/ui or app/src/theme that names what its layer may not use: for the state, egui, the interface, the theme, the settings, the runtimes, the file system, a thread, the environment or a clock; for the interface, the app, the files, the file system, a socket or a mutable AppState; for the theme, the interface, the app or a file.
+<<<
+VERIFIED_BY: >>>
+app/tests/layers.rs: each_layer_names_only_what_it_may, the_checker_finds_a_forbidden_name_in_code_only.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-142
+
+[REQUIREMENT]
+UID: LLR-1196
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/crash.rs
+TITLE: Every panic in the crash report
+STATEMENT: >>>
+After crash::watch, a panic of any thread shall add to crash.txt, in the folder of settings.toml, the time in UTC, the version, the thread, the message, the place in the source and the calls that led to it. The file shall start anew from a size of 256 KiB.
+<<<
+RATIONALE: A release build on Windows has no console, so what a panic writes to standard error is lost.
+VERIFIED_BY: >>>
+app/src/crash.rs: a_panic_of_any_thread_is_written_beside_the_settings, reports_are_added_until_the_file_is_large.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-144

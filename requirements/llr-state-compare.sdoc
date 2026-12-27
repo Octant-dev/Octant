@@ -1,0 +1,182 @@
+[DOCUMENT]
+TITLE: Low-level requirements: state compare
+UID: OCTANT-LLR-STATE-COMPARE
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-885
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/compare_door.rs
+TITLE: The derived source holds the differences and is not a run
+STATEMENT: >>>
+The app state shall keep every difference as a channel derived/<segment>_diff of one derived source, named after the two sources it reads, that has no file, no run, no offset and no events, and shall not count it among the recordings held. The state shall find a difference by its channel and by its pair, and a free id for it, without scanning the differences or trying the ids taken, so that bringing back N saved differences costs O(N) (LLR-965).
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/compare_door/tests.rs: the_derived_source_holds_the_differences_and_says_what_they_are, the_derived_source_has_no_offset_no_run_and_is_never_marked, comparing_the_same_pair_again_makes_no_second_difference.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-115
+
+[REQUIREMENT]
+UID: LLR-886
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/compare_door.rs
+TITLE: A comparison opens the channels the two sources have in common
+STATEMENT: >>>
+The intent Compare shall open one plot for each group of the channels that the two sources have in common, matched by the part of the id after the source's name and by kind, with the number channels of the second source dashed.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/compare_door/tests.rs: a_comparison_opens_the_channels_in_common_and_their_difference, only_channels_of_the_same_kind_are_in_common.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-116
+
+[REQUIREMENT]
+UID: LLR-887
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/compare_door.rs
+TITLE: Sources with nothing in common open nothing
+STATEMENT: >>>
+The intent Compare shall open nothing and say in a notice that the two sources have no channel in common when they have none, and shall refuse a source compared with itself or with the derived source.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/compare_door/tests.rs: sources_with_nothing_in_common_open_nothing_and_say_so, a_source_is_not_compared_with_itself_or_with_the_derived_source.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-116
+
+[REQUIREMENT]
+UID: LLR-888
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/compare_door.rs
+TITLE: The differences are shown in a plot under the compared ones
+STATEMENT: >>>
+The intent Compare shall add the difference of each pair of number channels to a plot placed under the plots it opened.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/compare_door/tests.rs: a_comparison_opens_the_channels_in_common_and_their_difference. app/src/tests/compare.rs: the_same_run_started_later_aligns_on_a_transition_and_differs_by_exactly_zero.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-116
+
+[REQUIREMENT]
+UID: LLR-889
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/compare_door.rs
+TITLE: A difference is computed from snapshots, and a stale result is dropped
+STATEMENT: >>>
+The app state shall hand each difference to the runner as a job with snapshots of its two channels and the offsets of their sources, taken once and only when a worker is free (LLR-964), shall give the result the times of a as the views show them, and shall drop the result of a job older than the newest started for that difference.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/compare_door/tests.rs: a_job_has_snapshots_of_the_channels_and_the_offsets_and_is_taken_once, a_result_fills_the_channel_and_a_result_of_an_older_job_is_dropped, a_failed_job_says_so_and_leaves_the_channel_empty, comparing_two_wide_sources_never_has_more_jobs_than_the_pool_and_matches_a_direct_computation. app/src/state/difference.rs: the_result_is_at_the_times_of_a_as_the_views_show_them.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-115
+
+[REQUIREMENT]
+UID: LLR-890
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/compare_door.rs
+TITLE: A change of offset computes the differences again
+STATEMENT: The app state shall compute again the differences that read a source when its offset changes.
+VERIFIED_BY: >>>
+app/src/state/app_state/compare_door/tests.rs: a_change_of_offset_of_either_source_computes_the_differences_again. app/src/tests/compare.rs: the_same_run_started_later_aligns_on_a_transition_and_differs_by_exactly_zero.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-115
+
+[REQUIREMENT]
+UID: LLR-891
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/source_door.rs
+TITLE: A removed source takes its differences with it
+STATEMENT: >>>
+The app state shall, when a source is removed, remove the differences that read it from the derived source, every view and the display, say so in a notice, and remove the derived source with its last channel; removing the derived source shall forget every difference.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/compare_door/tests.rs: removing_the_second_source_takes_the_difference_with_it_and_says_so, removing_the_first_source_does_the_same_and_the_channel_index_holds, removing_the_derived_source_forgets_every_difference.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-115
+
+[REQUIREMENT]
+UID: LLR-892
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/compare_door.rs
+TITLE: Sources are chosen for a comparison in order
+STATEMENT: >>>
+The intent ToggleSourceSelected shall add a source that is not derived to the chosen sources, after those already chosen, or take it out, and a removed source shall not stay chosen.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/compare_door/tests.rs: the_sources_chosen_for_a_comparison_keep_the_order_they_were_chosen_in.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-116
+
+[REQUIREMENT]
+UID: LLR-964
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/compare_door.rs
+TITLE: Difference jobs run on a small fixed pool
+STATEMENT: >>>
+The app shall run at most min(the machine's available parallelism, 4) difference jobs at once, at least one, and no more threads than that for differences. A difference that waits shall wait in the state's queue as an id, shown as computing, and its two channels shall be snapshotted only when the job is handed to a free worker.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/compare_door/tests.rs: ten_thousand_saved_differences_resolve_in_one_pass_and_start_on_a_small_pool, comparing_two_wide_sources_never_has_more_jobs_than_the_pool_and_matches_a_direct_computation.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-115
+
+[REQUIREMENT]
+UID: LLR-965
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/compare_door.rs
+TITLE: Only sensible saved differences are brought back, in linear time
+STATEMENT: >>>
+When the two channels of a difference a workspace saved have opened, the app state shall bring it back only if its channels are number channels of two different sources and no difference of the same pair exists, shall drop the others without computing them, and shall say how many were dropped in one Warning notice for each resolution. Bringing back N definitions shall cost O(N).
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/compare_door/tests.rs: ten_thousand_saved_differences_resolve_in_one_pass_and_start_on_a_small_pool, saved_differences_that_cannot_be_compared_are_dropped_and_counted_in_one_notice.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-115
+
+[REQUIREMENT]
+UID: LLR-980
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/compare_door.rs
+TITLE: A difference job takes snapshots, not copies
+STATEMENT: >>>
+When a difference job is taken, the app state shall give it snapshots of its two channels that share every chunk with the sources' channels, so that taking it copies no sample.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/compare_door/tests.rs: a_job_has_snapshots_of_the_channels_and_the_offsets_and_is_taken_once, taking_a_job_of_ten_million_samples_takes_a_snapshot_not_a_copy.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-115

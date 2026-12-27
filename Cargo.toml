@@ -1,0 +1,89 @@
+[workspace]
+members = ["app", "origin", "scene", "tools/octant-sim", "tools/flight-sim"]
+default-members = ["app", "origin", "scene"]
+# The fuzz crate needs a nightly toolchain and runs on CI only; it is its own workspace.
+exclude = ["fuzz"]
+resolver = "2"
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.98"
+authors = ["Arturo de los Rios"]
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace.lints.rust]
+missing_docs = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+unsafe_code = "forbid"
+# `fuzzing` is set by cargo-fuzz, which builds the core's seam for the fuzz targets.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(fuzzing)'] }
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Every item is documented, private ones included: the docs are the design record.
+missing_docs_in_private_items = "warn"
+# Panicking shortcuts are for tests only (see clippy.toml).
+unwrap_used = "warn"
+expect_used = "warn"
+# UI geometry converts counts and durations to f32/f64 points by design.
+cast_precision_loss = "allow"
+# Module paths already namespace types (ui::workspace::WorkspaceTab reads well).
+module_name_repetitions = "allow"
+
+[workspace.lints.rustdoc]
+broken_intra_doc_links = "deny"
+private_intra_doc_links = "allow"
+
+[workspace.dependencies]
+octant-origin = { path = "origin" }
+octant-scene = { path = "scene" }
+eframe = { version = "=0.36.2", features = ["glow"] }
+egui_extras = { version = "=0.36.2", default-features = false, features = ["image", "svg"] }
+# Native open dialogs. Default features need no system libraries on Linux.
+rfd = "=0.18.0"
+egui_kittest = { version = "=0.36.2", features = ["eframe", "snapshot", "wgpu"] }
+# The 3D scene: drawn on a graphics device of its own; the version egui uses.
+wgpu = "=30.0.1"
+pollster = "=1.0.1"
+# The GPU-free test renderer's image type, and the pictures on a 3D model; the version egui_kittest uses.
+image = { version = "=0.25.10", default-features = false }
+proptest = { version = "=1.12.0", default-features = false, features = ["std"] }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.154"
+# Device files: read and written by the app only; MIT OR Apache-2.0, pure Rust.
+toml = "=1.2.3"
+# Build-time only: embeds the app icon in the Windows executable (app/build.rs).
+embed-resource = "=3.0.12"
+# Structured logging for the app only; the core logs nothing and depends on `std` and `serialport`, with `serde` optional.
+# Benchmarks of the core. No plotting or parallel runner: numbers only.
+criterion = { version = "=0.8.2", default-features = false, features = ["cargo_bench_support"] }
+# The core's serial transport. No default features: they pull `libudev`,
+# a system library the Linux CI job does not have; without it Linux lists ports from /sys/class/tty.
+serialport = { version = "=4.10.1", default-features = false }
+tracing = "=0.1.44"
+log = "=0.4.34"
+# The outlines of letters in an exported picture; the version egui draws text with.
+skrifa = { version = "=0.44.0", default-features = false, features = ["std"] }
+tracing-subscriber = { version = "=0.3.23", default-features = false, features = ["fmt", "env-filter", "std"] }
+
+# Development builds optimize the dependencies, not Octant's own crates. egui,
+# epaint, wgpu and text shaping are an order of magnitude slower unoptimized:
+# a theme switch re-lays out every string on screen, and that one frame took
+# about 400 ms in a plain debug build. Octant's code stays unoptimized, so it
+# keeps full debug information and fast incremental builds.
+[profile.dev.package."*"]
+opt-level = 2
+
+# The core holds the hot loops (CSV parsing, and later the store and its
+# queries), so it is optimized too: a 100 MB CSV opens in about a quarter of
+# the time. Debug information is kept, so it can still be stepped through.
+[profile.dev.package.octant-origin]
+opt-level = 2
+
+# The scene shrinks the Earth's pictures and works out its noise when a 3D view
+# opens: 5 s instead of 20 s, for every test that opens one.
+[profile.dev.package.octant-scene]
+opt-level = 2

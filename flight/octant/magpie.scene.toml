@@ -1,0 +1,77 @@
+# Magpie, a small survey rover in a yard: placed in metres, turned by roll, pitch and yaw.
+# The format is described in docs/SCENE-FORMAT.md; flight/model/magpie.py makes the model.
+
+octant-scene = 1
+name = "Magpie"
+model = "magpie.glb"
+compare = ["rover/speed", "rover/steering", "rover/motor_current", "rover/mode"]
+
+# Its recording was made without a device file, so it is known by the name of the file.
+[devices]
+rover = "Magpie drive"
+
+[vehicle]
+axes = "east-north-up"
+at = ["rover/x", "rover/y", "rover/z"]
+attitude = ["rover/roll", "rover/pitch", "rover/yaw"]
+phase = "rover/mode"
+
+# The yard stands where the metres begin: at the dock.
+[[site]]
+part = "Yard"
+
+# ---- the front wheels steer, positive to the left; every wheel turns with the way it has gone
+
+[[turn]]
+part = "Steer_FL"
+by = "rover/steering"
+axis = [0, 1, 0]
+
+[[turn]]
+part = "Steer_FR"
+by = "rover/steering"
+axis = [0, 1, 0]
+
+[[turn]]
+part = "Wheel_FL"
+by = "rover/wheel_left"
+
+[[turn]]
+part = "Wheel_BL"
+by = "rover/wheel_left"
+
+[[turn]]
+part = "Wheel_FR"
+by = "rover/wheel_right"
+
+[[turn]]
+part = "Wheel_BR"
+by = "rover/wheel_right"
+
+# ---- the camera on its mast, and the laser scanner
+
+[[turn]]
+part = "Mast"
+by = "rover/camera_pan"
+axis = [0, 1, 0]
+
+[[turn]]
+part = "Head"
+by = "rover/camera_tilt"
+axis = [-1, 0, 0]
+
+[[turn]]
+part = "Lidar"
+by = "rover/scanner"
+axis = [0, 1, 0]
+
+[[follow]]
+name = "Camera"
+part = "Head"
+distance = 1.6
+
+[[follow]]
+name = "Rover"
+part = "Body"
+at = [0, 0.4, 0]
+distance = 4.5

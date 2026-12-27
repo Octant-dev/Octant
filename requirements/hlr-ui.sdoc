@@ -1,0 +1,677 @@
+[DOCUMENT]
+TITLE: High-level requirements: ui
+UID: OCTANT-HLR-UI
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: HLR-034
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Workbench regions
+STATEMENT: >>>
+The workbench shall show a top bar, a Sources panel, the workspace, a Selection panel and a timeline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-003
+
+[REQUIREMENT]
+UID: HLR-035
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Minimum window size
+STATEMENT: The workbench shall not let the window become smaller than 968 × 482 pt.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-003
+
+[REQUIREMENT]
+UID: HLR-036
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Panel toggles
+STATEMENT: The top bar shall hide and show the Sources panel, the Selection panel and the timeline.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-003
+
+[REQUIREMENT]
+UID: HLR-037
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Theme toggle
+STATEMENT: The top bar shall switch the workbench between the dark and the light color scheme.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-017
+
+[REQUIREMENT]
+UID: HLR-038
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Welcome page
+STATEMENT: While no recording is open, the workspace shall show the welcome page.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-001
+- TYPE: Parent
+  VALUE: SYS-014
+
+[REQUIREMENT]
+UID: HLR-039
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Sources panel
+STATEMENT: The Sources panel shall list each open recording with its channels.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-013
+
+[REQUIREMENT]
+UID: HLR-040
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Dock
+STATEMENT: >>>
+While a recording is open, the workspace shall draw the layout tree as panels, each a tab group with a tab bar over its shown view.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-004
+
+[REQUIREMENT]
+UID: HLR-041
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Moving views
+STATEMENT: >>>
+The dock shall move a view whose tab is dragged onto a panel into that panel's tabs or into a new panel along one of its edges.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-004
+
+[REQUIREMENT]
+UID: HLR-042
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Every tab reachable
+STATEMENT: The tab bar shall keep every tab of its panel reachable, however many tabs the panel holds.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-004
+
+[REQUIREMENT]
+UID: HLR-043
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Overlay plot
+STATEMENT: The overlay plot shall draw every channel of the plot in one area on one value axis.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-003
+
+[REQUIREMENT]
+UID: HLR-044
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Lanes plot
+STATEMENT: >>>
+The lanes plot shall draw one lane per unit of numeric channels, one lane for the on/off channels and one lane for the state channels.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-003
+- TYPE: Parent
+  VALUE: SYS-007
+
+[REQUIREMENT]
+UID: HLR-045
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: On/off and state rows
+STATEMENT: >>>
+The lanes plot shall draw each on/off or state channel as a row that shows a state at every time the channel has samples.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-007
+
+[REQUIREMENT]
+UID: HLR-046
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: No data drawn
+STATEMENT: >>>
+The lanes plot shall draw the stretches where an on/off or state channel has no samples as hatched stretches labelled no data. A plot of number channels shall break each line at a gap and hatch the stretches in which every channel of an overlay or of a lane has a gap.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-008
+
+[REQUIREMENT]
+UID: HLR-047
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Regions never overlap
+STATEMENT: >>>
+The lanes plot shall draw its markers, names, values, axis labels and lanes each inside its own region.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-003
+
+[REQUIREMENT]
+UID: HLR-048
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Time navigation
+STATEMENT: The plot shall zoom, pan and show the whole time range from pointer gestures over its area.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-003
+- TYPE: Parent
+  VALUE: SYS-005
+
+[REQUIREMENT]
+UID: HLR-049
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Cursor placement
+STATEMENT: The plot shall place, move and clear its measurement cursors from pointer and keyboard gestures.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-006
+
+[REQUIREMENT]
+UID: HLR-050
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Measurement readout
+STATEMENT: >>>
+While both cursors of a plot are placed, the plot shall show each shown channel's value at A and its value at B, and for a number the change between them.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-006
+
+[REQUIREMENT]
+UID: HLR-051
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Hover readout
+STATEMENT: >>>
+While the pointer is over a plot, the plot shall show each shown channel's value at the time under the pointer.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-003
+
+[REQUIREMENT]
+UID: HLR-052
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Legend
+STATEMENT: The plot shall show a legend entry per channel that names the channel and shows its value.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-003
+
+[REQUIREMENT]
+UID: HLR-053
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Selection panel
+STATEMENT: While a recording is open, the Selection panel shall show and edit the settings of the active view.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-004
+- TYPE: Parent
+  VALUE: SYS-020
+
+[REQUIREMENT]
+UID: HLR-054
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Timeline row
+STATEMENT: The timeline shall show the shared visible range and its length.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-003
+
+[REQUIREMENT]
+UID: HLR-055
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Status bar
+STATEMENT: >>>
+The top bar shall show what Octant is opening or exporting, and in its logo's hover the number of recordings, the number of channels and the number of rows.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-013
+
+[REQUIREMENT]
+UID: HLR-056
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Notices shown
+STATEMENT: >>>
+The workbench shall show each notice of the app state until the user dismisses it or a newer notice replaces it; a notice that says something went as asked (an Info notice) shall close itself after 6 seconds unless the pointer is over it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-009
+- TYPE: Parent
+  VALUE: SYS-010
+
+[REQUIREMENT]
+UID: HLR-057
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Color picking
+STATEMENT: >>>
+The workbench shall let the user pick a channel's color, and each state's color, from pale color sets or a custom color.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-020
+
+[REQUIREMENT]
+UID: HLR-058
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Keyboard shortcuts
+STATEMENT: >>>
+The workbench shall open a recording on Ctrl O, save the workspace on Ctrl S and save it under a new name on Ctrl Shift S.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-001
+- TYPE: Parent
+  VALUE: SYS-011
+
+[REQUIREMENT]
+UID: HLR-059
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Link toggle
+STATEMENT: >>>
+The tab bar of a panel shall offer a toggle that links its shown plot to the shared time range or unlinks it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-005
+
+[REQUIREMENT]
+UID: HLR-060
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Display density
+STATEMENT: >>>
+The plot shall let the user switch its legend's names and its legend's values on and off each on its own.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-003
+
+[REQUIREMENT]
+UID: HLR-070
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Work independent of the channel count
+STATEMENT: >>>
+The workbench shall draw a frame in work that does not grow with the channels outside the plots shown and outside the Sources rows in view.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-019
+
+[REQUIREMENT]
+UID: HLR-071
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Command-line options
+STATEMENT: >>>
+The program shall accept -h, --help and --frame-time as its only command-line options, and any other arguments as files to open.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-021
+
+[REQUIREMENT]
+UID: HLR-076
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Readout cards
+STATEMENT: >>>
+The workspace shall offer a readouts view that shows one card for each channel the user chose for it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-003
+
+[REQUIREMENT]
+UID: HLR-081
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Application icon
+STATEMENT: Octant shall show its own icon on its window and, on Windows, on its executable.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-003
+
+[REQUIREMENT]
+UID: HLR-088
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Connect from the Sources panel
+STATEMENT: >>>
+The user shall connect a simulator, a UDP port or a serial port from the Sources panel and disconnect it there.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-092
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Show the health of a live link
+STATEMENT: The user shall see whether each live link is receiving, stale, ended or failing.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-110
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: The user marks, sees and edits the events of a run
+STATEMENT: >>>
+The app shall let the user mark a moment of a source with a button or a key, show the events of a run on its plots and in a list, and rename, annotate and delete them, so that a recording is never rewritten by an edit.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-023
+
+[REQUIREMENT]
+UID: HLR-111
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: The user marks every change of a state channel as an event
+STATEMENT: >>>
+The app shall let the user mark each change of an on/off or state channel into a chosen value as an event of its run, in one step, so that the moments a system changed state can be found and named without searching the plot.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-023
+
+[REQUIREMENT]
+UID: HLR-116
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: The user compares two sources in one step
+STATEMENT: >>>
+The app shall, for two sources the user chooses, open plots of the channels they have in common with the second source drawn dashed, and a plot of their differences under them.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-026
+
+[REQUIREMENT]
+UID: HLR-117
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: A plot measures its channels between the two cursors
+STATEMENT: >>>
+The app shall show under a plot, while both its cursors are set, a table of what each channel the plot shows holds between them, worked out for the plots on screen only, by time or by sample as the plot says, and shall let the user copy it as text.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-024
+
+[REQUIREMENT]
+UID: HLR-118
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: The timeline shows every source over the whole extent and moves the visible range
+STATEMENT: >>>
+The app shall show in the Timeline panel a canvas of the whole extent of the open sources: a ruler, a lane for each source with its span, its gaps, its events and the cursors, and the visible range as a brush the user drags, resizes or redraws, at a cost that depends on the width of the canvas and not on the number of samples.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-025
+
+[REQUIREMENT]
+UID: HLR-119
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: A value outside its channel's limits is marked, as a number, a gauge, a bar and a line
+STATEMENT: >>>
+The app shall draw a readout card as a number, a gauge or a bar, amber at a warning limit and red at an alarm limit, and a plot with dashed lines at the limits, by one limit check, with the limits and range the source says unless the user sets others for a channel in the workspace.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-120
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Channels are read as a table, one row for each time, at any length of data
+STATEMENT: >>>
+The app shall show channels as a table view: one row for each distinct time over the channels and a column for each, scrolled by time so that its cost is the rows on the screen however long the data, with the row at a cursor or the playhead marked, live data followed, values coloured by their limits, and rows selected and copied as text.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-121
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: One channel is drawn against others as an XY view, at any number of pairs
+STATEMENT: >>>
+The app shall show one number channel against up to eight others as an XY view: a dot or a line for each pair of a sample of X and the sample of Y at its time over the time shown, each Y in its channel's colour, with axes, equal scales on request, the pair under the pointer and the limit lines of both axes, and, past 100 000 pairs, a density in which every pair is counted, worked out a few milliseconds a frame so that no frame waits for it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-126
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Files named on the command line are opened
+STATEMENT: >>>
+The program shall open the files named on its command line, in the order given, when its window opens.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-021
+
+[REQUIREMENT]
+UID: HLR-130
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: 3D view
+STATEMENT: The app shall draw a scene in a view of the dock with the values at the time shown.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-030
+
+[REQUIREMENT]
+UID: HLR-131
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Labels that hold still
+STATEMENT: A number that changes shall not move the text beside it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-003
+
+[REQUIREMENT]
+UID: HLR-132
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Pages of views
+STATEMENT: >>>
+The workspace shall hold its views on one or more pages, show and draw one page at a time, and let the user add a page, turn to another and move a view between them.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-004
+
+[REQUIREMENT]
+UID: HLR-133
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Map of the Earth
+STATEMENT: >>>
+The app shall draw a map of the whole Earth, or of any part of it down to a hundred metres across, from data it carries with it, without a network.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-031
+
+[REQUIREMENT]
+UID: HLR-134
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Vehicles on the map
+STATEMENT: >>>
+A map view shall show the track of every position in the data over the Earth, where each vehicle is at the time the other views show, and any part of it the user chooses.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-031
+
+[REQUIREMENT]
+UID: HLR-137
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Alerts are counted, listed and marked
+STATEMENT: >>>
+The user shall see how many alerts wait from every page, shall have a list of them that takes the other views to the time of each, and shall see on the plots and the timeline when they were, and on the map where.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-032
+
+[REQUIREMENT]
+UID: HLR-139
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: The path flown in 3D
+STATEMENT: >>>
+The user shall see in a 3D view the path each vehicle has flown, as a wall that stands on the ground and reaches up to where the vehicle was, with its colors saying when the engines burned and when a limit was passed, and shall be able to have the whole flight in sight.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-030
+
+[REQUIREMENT]
+UID: HLR-140
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Two flights compared
+STATEMENT: >>>
+The user shall be able to choose two flights from the open recordings and connections, and shall see the second beside the first in the 3D view and on the map, each in a color of its own, with how far they are apart at the moment shown.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-026
+
+[REQUIREMENT]
+UID: HLR-141
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Two flights plotted against each other
+STATEMENT: >>>
+While two flights are compared, the user shall be able to open one plot of what matters in both, with one press, and shall see in it both flights in one lane for each channel, whose each line and value is, and how far apart they are.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-026
+
+[REQUIREMENT]
+UID: HLR-143
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: Everything that can be used has a name
+STATEMENT: >>>
+Everything of the workbench that can be clicked, typed in, dragged to a value or chosen from shall have a name of its own in the accessibility tree, so that it can be used with a screen reader.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-001
+
+[REQUIREMENT]
+UID: HLR-145
+STATUS: Active
+VERIFICATION: Test
+AREA: ui
+TITLE: The real ground under a flight
+STATEMENT: >>>
+The app shall show the real ground under a flight that has a position, from elevation files on disk and without a network, and how high the vehicle is above that ground. It shall say which height a flight's altitude is measured from.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-030

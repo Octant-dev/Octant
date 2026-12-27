@@ -1,0 +1,40 @@
+# An Octant device file. The format is described in docs/DEVICE-FORMAT.md.
+octant-device = 1
+name = "Binary simulator"
+# Whether the times of host-timed lines are smoothed ("smoothed") or the arrival ("arrival").
+host_time = "smoothed"
+
+# How the byte stream is cut into frames.
+[framing]
+mode = "marker-by-id"
+marker = [0xAA, 0x55]
+id_offset = 2
+max_frame = 65536
+skip_first_partial = true
+
+# A fixed-length binary message; offsets count from the first byte of the frame.
+[[message]]
+id = 1
+endian = "little"
+time = { field = "t_ms", unit = "ms" }
+checksum = { kind = "crc16-ccitt", over = "frame", at = "end" }
+fields = [
+  { skip = 3 },
+  { name = "t_ms", type = "u32" },
+  { name = "sine_a", type = "f32", unit = "V" },
+  { name = "sine_b", type = "f32", unit = "V" },
+  { name = "counter", type = "u16" },
+]
+
+# A fixed-length binary message; offsets count from the first byte of the frame.
+[[message]]
+id = 2
+endian = "little"
+time = { field = "t_ms", unit = "ms" }
+checksum = { kind = "crc16-ccitt", over = "frame", at = "end" }
+fields = [
+  { skip = 3 },
+  { name = "t_ms", type = "u32" },
+  { name = "status", type = "u8", bits = { "ready" = 0, "fault" = 1, "charging" = 2 } },
+  { name = "temperature", type = "i16", scale = 0.01, unit = "C" },
+]

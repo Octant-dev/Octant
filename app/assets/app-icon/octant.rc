@@ -1,0 +1,4 @@
+// Windows resource script: the executable's icon (Explorer, the taskbar, shortcuts) and its
+// manifest (24 is the type of a manifest). Compiled and linked by app/build.rs.
+1 ICON "octant-app-icon.ico"
+1 24 "../windows/octant.manifest"

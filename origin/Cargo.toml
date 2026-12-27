@@ -1,0 +1,33 @@
+[package]
+name = "octant-origin"
+description = "Octant's user-interface-independent core: channels and time navigation."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# Serialization of ids, timestamps and navigation types, for saved files.
+# Off by default: the core depends on `std` and `serialport` unless a frontend asks.
+serde = ["dep:serde"]
+
+[dependencies]
+serde = { workspace = true, optional = true }
+serialport.workspace = true
+
+[dev-dependencies]
+# The crate itself with `serde` on, so its serialization tests always run,
+# whether or not another crate in the workspace enables the feature.
+octant-origin = { path = ".", features = ["serde"] }
+criterion.workspace = true
+proptest.workspace = true
+serde_json.workspace = true
+
+[[bench]]
+name = "core"
+harness = false

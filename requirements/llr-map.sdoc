@@ -1,0 +1,206 @@
+[DOCUMENT]
+TITLE: Low-level requirements: map
+UID: OCTANT-LLR-MAP
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-1122
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/map.rs
+TITLE: Land and sea on the map
+STATEMENT: >>>
+The map shall be drawn off screen from the Earth's pictures and, where one of its points is less than 4.9 km, from the outlines of land and lakes themselves. East of 180 degrees it shall go on with the west, and past the poles it shall be empty.
+<<<
+VERIFIED_BY: >>>
+scene/src/map.rs: land_and_sea_are_where_they_should_be_all_around_the_earth.
+scene/src/coast.rs: narrow_land_and_water_are_where_they_should_be, a_leaning_side_covers_exactly_what_lies_east_of_it, no_seam_shows_where_the_map_begins_again.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-133
+
+[REQUIREMENT]
+UID: LLR-1123
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/positions.rs
+TITLE: Positions in the data
+STATEMENT: >>>
+A latitude and a longitude channel of one source whose names are otherwise the same shall be a position, with the altitude channel of that name where there is one. It shall be called by the rest of the name, else by its device or its file, with the source added where two are called the same. A channel in radians shall be read in degrees.
+<<<
+VERIFIED_BY: >>>
+app/src/state/positions.rs: channels_that_belong_together_are_a_position, channels_that_do_not_are_none, a_name_is_what_the_label_says_besides_latitude, a_position_without_a_name_has_that_of_its_file, two_of_a_name_are_told_apart_by_their_sources, a_position_in_radians_is_read_in_degrees.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-134
+
+[REQUIREMENT]
+UID: LLR-1124
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/views/map.rs
+TITLE: Map view
+STATEMENT: >>>
+The menu of a panel shall add a map, which says what it needs while no position is open. The saved form of a map shall hold its place or what it follows, its look and the positions left out. Reading it back shall give the view, its place within the Earth.
+<<<
+VERIFIED_BY: >>>
+app/src/state/views/map.rs: a_place_stays_on_the_earth, a_position_is_left_out_and_shown_again.
+app/src/tests/map.rs: a_map_is_added_from_the_menu_and_says_what_it_needs, a_position_left_out_and_the_look_are_kept_in_a_workspace.
+app/src/workspace_file/tests.rs: every_kind_of_view_but_the_terminal_is_read_back.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-134
+
+[REQUIREMENT]
+UID: LLR-1125
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/track.rs
+TITLE: Tracks on the map
+STATEMENT: >>>
+A track shall be drawn from the places in sight only, no farther from the samples than half a point of the screen, on every time around the Earth that is in sight. Two places farther apart than 15 km for each second between them, and 1 km, shall not be joined. Samples shall be read for at most 4 ms of a frame, and what the live memory lets go of shall leave the track.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/track.rs: a_long_flight_is_drawn_from_few_places_as_exactly_as_asked, only_what_is_in_sight_is_drawn, a_jump_is_not_joined_at_any_level, what_is_forgotten_is_gone_and_the_rest_is_whole, a_vehicle_that_stands_still_costs_little_and_leaves_in_time, places_that_are_not_on_the_earth_are_left_out.
+app/src/ui/views/tracks.rs: a_track_takes_what_is_new_and_begins_again_with_other_data, a_long_file_is_read_over_several_frames.
+app/src/ui/views/map/frame.rs: what_goes_around_is_drawn_for_each_time_in_sight.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-134
+
+[REQUIREMENT]
+UID: LLR-1126
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/map/eye.rs
+TITLE: What a map shows
+STATEMENT: >>>
+A map shall show all of its tracks until the user moves it, and the whole Earth where there are none. A drag shall hold the place under the pointer, the wheel shall zoom about it, and a double click shall show all of the tracks again. A vehicle that is followed shall stay in the middle. Another place asked for shall be reached within half a second.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/map/eye.rs: all_of_the_tracks_stay_in_sight_while_they_grow_and_the_map_is_mostly_still, it_glides_to_another_place_and_is_there_after_a_while, a_vehicle_that_is_followed_is_in_the_middle_and_one_that_is_gone_is_not.
+app/src/ui/views/map/frame.rs: a_point_and_its_place_are_each_others, the_whole_earth_fits_and_near_a_place_shapes_are_true, what_is_held_stays_under_the_pointer, a_flight_is_shown_whole_with_room_around_it.
+app/src/tests/map.rs: a_map_shows_all_of_a_flight_and_grows_with_it, a_drag_holds_the_place_under_the_pointer_and_a_double_click_shows_all, the_wheel_goes_nearer_to_what_is_under_the_pointer, the_buttons_zoom_and_show_all_of_it, a_followed_vehicle_stays_in_the_middle_until_the_map_is_dragged.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-134
+
+[REQUIREMENT]
+UID: LLR-1127
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/map/mod.rs
+TITLE: Time on the map
+STATEMENT: >>>
+A vehicle shall be where its samples say it is at the time the other views show, between two samples on the way from one to the other; while its altitude is not a finite number it shall be as high as the last one said, and its label shall show a dash for the altitude. The pointer on a track shall share the time the vehicle was there with the other views, and a click shall take a replay to it.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/tracks.rs: a_place_between_two_samples_is_on_the_way_over_the_date_line_too, a_place_whose_altitude_says_nothing_for_once_stays_as_high.
+app/src/ui/views/map/trail.rs: a_trail_is_split_where_the_vehicle_is, the_moment_nearest_to_the_pointer_is_found_on_every_time_around.
+app/src/tests/map.rs: the_pointer_on_a_track_is_a_moment_for_the_other_views, a_click_on_a_track_takes_a_replay_to_that_moment.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-134
+
+[REQUIREMENT]
+UID: LLR-1128
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/map/marks.rs
+TITLE: Grid, scale and names on the map
+STATEMENT: >>>
+The lines of latitude and longitude shall be at round degrees at least 90 points apart and be labeled, and a scale shall show a round length. The names of vehicles shall cover neither one another nor a vehicle, and that of a vehicle in sight shall not pass the top or the bottom of the map where there is room.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/map/marks.rs: degrees_are_written_with_their_side, the_lines_are_round_and_never_crowded, the_scale_is_a_round_length, names_make_room_for_each_other, names_at_an_edge_stay_in_sight.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-134
+
+[REQUIREMENT]
+UID: LLR-1129
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/map_host.rs
+TITLE: Pictures of the Earth for the maps
+STATEMENT: >>>
+The maps shall share one thread that draws the Earth, which ends with the last map. The interface shall never wait for a picture: until the next one is drawn the last shall lie where its latitudes and longitudes are. At rest a point of the picture shall be a point of the screen.
+<<<
+VERIFIED_BY: >>>
+app/src/map_host.rs: the_maps_share_a_host_which_ends_with_the_last.
+app/src/ui/views/map/ground.rs: a_picture_does_for_small_moves_and_covers_the_panel_all_the_while, another_scale_or_look_needs_another_picture, at_rest_the_points_of_a_picture_are_those_of_the_screen.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-133
+
+[REQUIREMENT]
+UID: LLR-1140
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/map/alerts.rs
+TITLE: Alerts are marked on the track
+STATEMENT: >>>
+A map shall mark on the track of a vehicle where it was while a channel of it was outside its limits or silent, in the color of the level reached by then: a stretch, or a dot where the stretch would be too short to be seen. After its last known place it shall be marked there. One that waits shall lie over one that was acknowledged, and an alarm over a warning. The pointer on a mark shall say which channel, the value farthest outside and the limit it passed, and a click there shall go to the alert.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/map/alerts.rs: alerts_of_a_kind_that_overlap_are_one_stretch_and_alarms_lie_on_top, the_alert_under_the_pointer_is_the_one_on_top. app/src/tests/map.rs: an_alert_is_marked_on_the_track_and_a_click_goes_to_it, where_a_vehicle_was_not_heard_is_marked_and_a_click_goes_to_it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-137
+
+[REQUIREMENT]
+UID: LLR-1141
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/positions.rs
+TITLE: Which vehicle a channel is of
+STATEMENT: >>>
+A channel shall be of the vehicle whose words its name has, or, when it has those of none of the vehicles in its source, of each of them.
+<<<
+VERIFIED_BY: app/src/state/positions.rs: a_channel_is_of_the_vehicle_its_name_says_or_of_all.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-137
+
+[REQUIREMENT]
+UID: LLR-1162
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/map/marks.rs
+TITLE: Past the poles a map is the panel
+STATEMENT: >>>
+Where a panel is higher than all of the Earth is there, the map shall show past either pole the background of the panel in the colors of the theme, whether the Earth is drawn or photographed, and what is written there shall be in the colors for that background.
+<<<
+VERIFIED_BY: app/src/ui/views/map/marks.rs: past_a_pole_a_photograph_is_on_the_panel_of_the_theme.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-134
+
+[REQUIREMENT]
+UID: LLR-1174
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/tracks.rs
+TITLE: The two flights on the map
+STATEMENT: >>>
+While two flights are compared, the map shall draw the tracks and marks of each in the color of the flight. Both colors shall have a contrast of at least 4.5 to 1 with the surfaces they are written on, in both themes.
+<<<
+VERIFIED_BY: >>>
+app/src/theme/palette.rs: the_two_flights_are_told_apart_and_stand_out_in_both_palettes. app/src/ui/views/tracks.rs: a_flight_compared_has_one_color_whatever_its_channels_have.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-140

@@ -1,0 +1,13 @@
+{
+  "format_version": 1,
+  "run_id": "3f1c2d4e-5a6b-4c7d-8e9f-0a1b2c3d4e5f",
+  "operator": "Ana",
+  "notes": "bench 2, cold start",
+  "events": [
+    {"id": "00000000000000a1", "at": 1700000000000000000, "label": "valve open"},
+    {"id": "00000000000000a2", "at": 1700000001000000000, "end": 1700000002000000000, "label": "burn", "note": "steady"}
+  ],
+  "labels": {"0000000000000001": "pump on"},
+  "event_notes": {"0000000000000001": "checked"},
+  "deleted": ["0000000000000002"]
+}

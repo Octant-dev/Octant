@@ -1,0 +1,294 @@
+[DOCUMENT]
+TITLE: Low-level requirements: core stats
+UID: OCTANT-LLR-CORE-STATS
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-854
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/sums.rs
+TITLE: The index holds the count, mean and M2 of every block
+STATEMENT: >>>
+The number index shall hold, for each complete block and each group of blocks above it, the count, mean and sum of squared deviations of its samples that are numbers, merged by the pairwise formula.
+<<<
+VERIFIED_BY: origin/src/compute/tests/statistics.rs: statistics_equal_a_naive_scan.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-112
+
+[REQUIREMENT]
+UID: LLR-855
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/sums.rs
+TITLE: The index holds the trapezoid integrals of every block
+STATEMENT: >>>
+The number index shall hold, for each complete block and each group of blocks above it, the trapezoid integrals of the value and of its square and the duration they cover, including the interval from the block's last sample to the next block's first.
+<<<
+VERIFIED_BY: origin/src/compute/tests/statistics.rs: statistics_equal_a_naive_scan.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-112
+
+[REQUIREMENT]
+UID: LLR-856
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/sums.rs
+TITLE: A NaN adds no area on either side of it
+STATEMENT: >>>
+An interval with a NaN at either end shall add no area and no duration, and a NaN sample shall not be counted.
+<<<
+VERIFIED_BY: origin/src/compute/tests/statistics.rs: nan_breaks_the_trapezoid_on_both_sides_and_is_not_counted.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-112
+
+[REQUIREMENT]
+UID: LLR-857
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/sums.rs
+TITLE: The sums follow an extend and a drop of blocks
+STATEMENT: >>>
+After samples are appended or whole blocks are dropped from the front, the sums shall give the same answers as sums built from the samples that remain.
+<<<
+VERIFIED_BY: origin/src/compute/tests/statistics.rs: statistics_after_extend_and_drop_front_equal_a_fresh_build.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-112
+
+[REQUIREMENT]
+UID: LLR-858
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/compute/statistics.rs
+TITLE: Statistics equal a scan of the samples
+STATEMENT: >>>
+compute::statistics shall return the count, minimum, maximum and the mean, RMS and standard deviation by sample and by time of the samples in a range, equal within 1e-9 relative to a scan of every sample.
+<<<
+VERIFIED_BY: >>>
+origin/src/compute/tests/statistics.rs: statistics_equal_a_naive_scan, uneven_samples_differ_and_the_time_mean_is_worked_out, evenly_spaced_samples_have_the_same_mean_by_time_and_by_sample, on_any_even_sampling_the_two_means_differ_by_at_most_the_ends_over_the_count.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-112
+
+[REQUIREMENT]
+UID: LLR-859
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/compute/statistics.rs
+TITLE: A range end cuts an interval by interpolation
+STATEMENT: >>>
+When a range end lies inside an interval between two samples, compute::statistics shall cut that interval's trapezoid at the end by linear interpolation.
+<<<
+VERIFIED_BY: >>>
+origin/src/compute/tests/statistics.rs: a_range_end_inside_an_interval_cuts_the_trapezoid_by_interpolation.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-112
+
+[REQUIREMENT]
+UID: LLR-860
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/compute/statistics.rs
+TITLE: A gap counts no time
+STATEMENT: >>>
+compute::statistics shall count no time for an interval that is a gap of the channel, and a range end inside a gap shall cut nothing.
+<<<
+VERIFIED_BY: origin/src/compute/tests/statistics.rs: a_gap_counts_no_time_and_a_range_end_inside_it_cuts_nothing.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-112
+
+[REQUIREMENT]
+UID: LLR-861
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/compute/statistics.rs
+TITLE: No duration, no time-weighted figures
+STATEMENT: >>>
+If the samples of a range cover no time, then compute::statistics shall return no time-weighted figures.
+<<<
+VERIFIED_BY: origin/src/compute/tests/statistics.rs: one_sample_has_no_time_and_an_empty_range_no_statistics.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-112
+
+[REQUIREMENT]
+UID: LLR-862
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/compute/statistics.rs
+TITLE: Statistics are limited to float and integer channels
+STATEMENT: >>>
+compute::statistics shall return nothing for a channel that is not float or integer, and for a range with no number.
+<<<
+VERIFIED_BY: >>>
+origin/src/compute/tests/statistics.rs: a_text_or_state_channel_has_no_number_statistics, one_sample_has_no_time_and_an_empty_range_no_statistics.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-112
+
+[REQUIREMENT]
+UID: LLR-863
+STATUS: Active
+VERIFICATION: Analysis
+COMPONENT: origin/src/compute/statistics.rs
+TITLE: A range of ten million samples is answered in under a millisecond
+STATEMENT: >>>
+compute::statistics over a channel of ten million samples shall take less than 1 ms for a range that starts and ends inside blocks.
+<<<
+VERIFIED_BY: origin/benches/core.rs: statistics (analysis of its median).
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-112
+
+[REQUIREMENT]
+UID: LLR-864
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/compute/states.rs
+TITLE: An on/off channel gives its time true
+STATEMENT: >>>
+compute::boolean_statistics shall return the seconds covered by a range, the seconds the channel was true in it and the share of the covered time that was true.
+<<<
+VERIFIED_BY: origin/src/compute/tests/states.rs: booleans_give_the_time_true_and_the_rising_edges.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-112
+
+[REQUIREMENT]
+UID: LLR-865
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/compute/states.rs
+TITLE: An on/off channel gives its rising edges
+STATEMENT: >>>
+compute::boolean_statistics shall count each change from false to true at an instant inside the range, including one at its first instant, and not a value already true when it starts.
+<<<
+VERIFIED_BY: origin/src/compute/tests/states.rs: booleans_give_the_time_true_and_the_rising_edges.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-112
+
+[REQUIREMENT]
+UID: LLR-866
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/compute/states.rs
+TITLE: A state channel gives its time and entries
+STATEMENT: >>>
+compute::state_statistics shall return, for each state in a range, the seconds in it and the times it was entered at an instant inside the range.
+<<<
+VERIFIED_BY: >>>
+origin/src/compute/tests/states.rs: state_statistics_equal_a_walk_over_the_cells, a_gap_across_a_state_counts_no_time_and_a_state_entered_twice_counts_twice.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-112
+
+[REQUIREMENT]
+UID: LLR-867
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/compute/states.rs
+TITLE: Gaps count no time for on/off and state channels
+STATEMENT: >>>
+compute::boolean_statistics and compute::state_statistics shall count no time for the part of a range inside a gap of the channel.
+<<<
+VERIFIED_BY: >>>
+origin/src/compute/tests/states.rs: a_gap_across_a_state_counts_no_time_and_a_state_entered_twice_counts_twice, state_statistics_equal_a_walk_over_the_cells.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-112
+
+[REQUIREMENT]
+UID: LLR-882
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/compute/pairs.rs
+TITLE: The difference is taken at the times of the first channel
+STATEMENT: >>>
+compute::difference shall give, for each sample of the number channel a, the value of a minus the value of b at that time minus the offset of b, which is b's own value where b has a sample at that time and else the linear interpolation between the two samples around it, and shall keep the times of a exactly.
+<<<
+VERIFIED_BY: >>>
+origin/src/compute/tests/pairs.rs: the_difference_equals_a_naive_interpolation, a_difference_is_worked_by_hand, integer_channels_are_numbers_too.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-114
+
+[REQUIREMENT]
+UID: LLR-883
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/compute/pairs.rs
+TITLE: The difference has no value where b cannot be read
+STATEMENT: >>>
+compute::difference shall give no value (NaN, not 0) where b has no sample on either side of the time, where the two samples around it straddle a gap of b, where either value is NaN, and for a channel that is not a number.
+<<<
+VERIFIED_BY: >>>
+origin/src/compute/tests/pairs.rs: there_is_no_value_outside_the_span_of_b_or_across_its_gaps, a_gap_of_b_a_nan_and_a_channel_that_is_not_a_number_leave_no_value.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-114
+
+[REQUIREMENT]
+UID: LLR-884
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/compute/pairs.rs
+TITLE: The difference of equal data is exactly zero
+STATEMENT: >>>
+compute::difference shall give exactly 0.0 wherever a and b hold the same value at the same time, as a channel with itself at offset 0 and a copy shifted by d read at offset -d.
+<<<
+VERIFIED_BY: >>>
+origin/src/compute/tests/pairs.rs: identical_channels_differ_by_exactly_zero, a_shifted_copy_read_at_the_opposite_offset_differs_by_exactly_zero.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-114
+
+[REQUIREMENT]
+UID: LLR-939
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/compute/pairs.rs
+TITLE: Pairing is one rule, shared by the pairs of an XY view and the difference
+STATEMENT: >>>
+The core shall pair each sample of X with the sample of Y at its time, read an offset later, by one rule that the difference of two channels also uses, so that the pairs of two channels are the values `difference` subtracts.
+<<<
+VERIFIED_BY: >>>
+origin/src/compute/tests/pairs.rs: the_pairs_are_the_ones_the_difference_used; pairs_are_worked_by_hand_and_a_channel_that_is_not_a_number_makes_none.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-121
+
+[REQUIREMENT]
+UID: LLR-940
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/compute/pairs.rs
+TITLE: Pairs are taken over a range and can be walked in parts
+STATEMENT: >>>
+The core shall give the pairs whose X time is inside a range, and a cursor that walks them a few samples at a time and resumes where it stopped, the parts together being the pairs taken at once.
+<<<
+VERIFIED_BY: >>>
+origin/src/compute/tests/pairs.rs: a_range_keeps_only_the_pairs_at_x_times_inside_it; pairs_walked_in_parts_are_the_pairs_walked_at_once.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-121

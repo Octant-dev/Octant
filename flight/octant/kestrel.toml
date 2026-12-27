@@ -1,0 +1,63 @@
+# An Octant device file. The format is described in docs/DEVICE-FORMAT.md.
+# Kestrel, a small rocket that lands on its engine, as the simulator flies it.
+octant-device = 1
+name = "Kestrel computer"
+
+[match]
+udp = 9005
+
+[serial]
+baud = 115200
+
+[framing]
+mode = "marker-by-id"
+marker = [0xAA, 0x55]
+id_offset = 2
+
+# 50 Hz.
+[[message]]
+id = 0x60
+endian = "little"
+time = { field = "t_ms", unit = "ms" }
+checksum = { kind = "crc16-ccitt", over = "frame", at = "end" }
+fields = [
+  { skip = 3 },
+  { name = "t_ms", type = "u32" },
+  { name = "phase", type = "u16", label = "Phase", kind = "state", states = ["Ready", "Ignition", "Ascent", "Coast", "Fall", "Landing burn", "Landed"] },
+  { name = "att_w", type = "i16", label = "Attitude w", scale = 0.00003051850947599719 },
+  { name = "att_x", type = "i16", label = "Attitude x", scale = 0.00003051850947599719 },
+  { name = "att_y", type = "i16", label = "Attitude y", scale = 0.00003051850947599719 },
+  { name = "att_z", type = "i16", label = "Attitude z", scale = 0.00003051850947599719 },
+  { name = "nozzle_right", type = "i16", label = "Nozzle, to the right", unit = "deg", scale = 0.01 },
+  { name = "nozzle_belly", type = "i16", label = "Nozzle, to the belly", unit = "deg", scale = 0.01 },
+  { name = "fin_right", type = "i16", label = "Fin, right", unit = "deg", scale = 0.01 },
+  { name = "fin_belly", type = "i16", label = "Fin, belly", unit = "deg", scale = 0.01 },
+  { name = "fin_left", type = "i16", label = "Fin, left", unit = "deg", scale = 0.01 },
+  { name = "fin_back", type = "i16", label = "Fin, back", unit = "deg", scale = 0.01 },
+  { name = "legs", type = "i16", label = "Legs", unit = "%", scale = 0.01 },
+  { name = "throttle", type = "i16", label = "Throttle", unit = "%", scale = 0.01 },
+]
+
+# 10 Hz.
+[[message]]
+id = 0x61
+endian = "little"
+time = { field = "t_ms", unit = "ms" }
+checksum = { kind = "crc16-ccitt", over = "frame", at = "end" }
+fields = [
+  { skip = 3 },
+  { name = "t_ms", type = "u32" },
+  { name = "latitude", type = "i32", label = "Latitude", unit = "deg", scale = 0.0000001 },
+  { name = "longitude", type = "i32", label = "Longitude", unit = "deg", scale = 0.0000001 },
+  { name = "altitude", type = "f32", label = "Altitude above the pad", unit = "m" },
+  { name = "speed", type = "f32", label = "Speed", unit = "m/s" },
+  { name = "climb", type = "f32", label = "Climb rate", unit = "m/s" },
+  { name = "mach", type = "f32", label = "Mach number" },
+  { name = "q", type = "f32", label = "Dynamic pressure", unit = "kPa" },
+  { name = "load", type = "f32", label = "Load along the body", unit = "g" },
+  { name = "thrust", type = "f32", label = "Thrust", unit = "kN" },
+  { name = "chamber_pressure", type = "f32", label = "Chamber pressure", unit = "bar" },
+  { name = "propellant", type = "f32", label = "Propellant", unit = "kg" },
+  { name = "lean", type = "f32", label = "Lean from upright", unit = "deg" },
+  { name = "away", type = "f32", label = "Distance to the landing pad", unit = "m" },
+]

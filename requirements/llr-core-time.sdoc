@@ -1,0 +1,190 @@
+[DOCUMENT]
+TITLE: Low-level requirements: core time
+UID: OCTANT-LLR-CORE-TIME
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-026
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/time.rs
+TITLE: Timestamp
+STATEMENT: Timestamp shall hold a time as a signed 64-bit count of nanoseconds since 1970-01-01T00:00:00Z.
+VERIFIED_BY: >>>
+origin/src/time.rs: epoch_is_zero_and_the_default, timestamps_before_the_epoch_are_negative.
+origin/src/time.rs: timestamps_serialize_as_integer_nanoseconds.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-004
+
+[REQUIREMENT]
+UID: LLR-027
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/time.rs
+TITLE: Saturating arithmetic
+STATEMENT: >>>
+Timestamp arithmetic shall not overflow: the operators and the saturating functions shall clamp at the ends of the range, and checked_add and checked_sub shall return None only when the result is outside the range, whatever the length of the duration.
+<<<
+VERIFIED_BY: >>>
+origin/src/time.rs: arithmetic_saturates_at_the_ends_of_the_range, a_timestamp_saturates_at_both_ends, a_duration_longer_than_i64_nanoseconds_moves_a_timestamp_in_range, add_then_sub_round_trips, adding_and_subtracting_durations_moves_by_exactly_that_much, duration_since_is_never_negative, duration_since_matches_abs_diff.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-004
+
+[REQUIREMENT]
+UID: LLR-028
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/time_window.rs
+TITLE: Window invariants
+STATEMENT: >>>
+After every operation, TimeWindow shall hold extent.start <= visible.start <= current <= visible.end <= extent.end.
+<<<
+VERIFIED_BY: >>>
+origin/src/time_window.rs property test: invariants_hold_after_any_operation_sequence.
+origin/src/time_window.rs: visible_edges_never_cross_and_stay_in_extent, set_current_is_clamped_to_the_visible_range, set_visible_is_clamped_and_keeps_the_cursor_inside, navigation_works_over_the_full_timestamp_range.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-011
+
+[REQUIREMENT]
+UID: LLR-029
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/time_window.rs
+TITLE: Zoom keeps the pivot
+STATEMENT: >>>
+TimeWindow::zoom shall scale the visible span by its factor around its pivot time, keeping the pivot at the same share of the visible range.
+<<<
+VERIFIED_BY: >>>
+origin/src/time_window.rs: zooming_in_keeps_the_pivots_relative_position.
+origin/src/time_window.rs: zoom_bounds_the_span_and_pan_keeps_it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-011
+
+[REQUIREMENT]
+UID: LLR-030
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/time_window.rs
+TITLE: Minimum visible span
+STATEMENT: >>>
+TimeWindow::zoom shall not make the visible span shorter than 1 µs, or than the extent when the extent is shorter.
+<<<
+VERIFIED_BY: >>>
+origin/src/time_window.rs: zooming_never_goes_below_the_minimum_span, an_extent_shorter_than_the_minimum_caps_the_span.
+origin/src/time_window.rs: a_zero_span_zoomed_out_opens_to_the_minimum, a_microsecond_window_near_today_is_exact.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-011
+
+[REQUIREMENT]
+UID: LLR-031
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/time_window.rs
+TITLE: Zoom out past the extent
+STATEMENT: If a zoom would show more than the extent, then TimeWindow::zoom shall show the whole extent.
+VERIFIED_BY: origin/src/time_window.rs: zooming_out_past_the_extent_shows_the_whole_extent.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-011
+
+[REQUIREMENT]
+UID: LLR-032
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/time_window.rs
+TITLE: Pan stops at the edges
+STATEMENT: >>>
+TimeWindow::pan shall shift the visible range and the cursor by its shift, stopping at the extent's edges with the span unchanged.
+<<<
+VERIFIED_BY: >>>
+origin/src/time_window.rs: panning_stops_at_both_edges_and_keeps_the_span, panning_moves_the_cursor_by_the_applied_shift.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-011
+
+[REQUIREMENT]
+UID: LLR-033
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/time_window.rs
+TITLE: Bad zoom factor
+STATEMENT: If a zoom factor is not finite and positive, then TimeWindow::zoom shall change nothing.
+VERIFIED_BY: origin/src/time_window.rs: a_bad_factor_changes_nothing.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-011
+
+[REQUIREMENT]
+UID: LLR-294
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/time_window.rs
+TITLE: A new window shows everything
+STATEMENT: >>>
+TimeWindow::new shall show its whole extent, put in order when given inverted, with the current time at the extent's start.
+<<<
+VERIFIED_BY: >>>
+origin/src/time_window.rs: new_window_shows_whole_extent_with_cursor_at_start, inverted_extent_is_reordered.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-011
+
+[REQUIREMENT]
+UID: LLR-295
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/time_window.rs
+TITLE: Pivot kept in view
+STATEMENT: >>>
+TimeWindow::zoom shall move a pivot outside the visible range to the nearest end of that range before zooming.
+<<<
+VERIFIED_BY: origin/src/time_window.rs: a_pivot_outside_the_visible_range_is_clamped_into_it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-011
+
+[REQUIREMENT]
+UID: LLR-296
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/time_window.rs
+TITLE: Zoom out shifted at an edge
+STATEMENT: >>>
+If a zoom out within the extent's length would pass an end of the extent, then TimeWindow::zoom shall shift the range back inside the extent, keeping its new span.
+<<<
+VERIFIED_BY: origin/src/time_window.rs: zooming_out_near_an_edge_shifts_and_keeps_the_requested_span.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-011
+
+[REQUIREMENT]
+UID: LLR-416
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/time_window.rs
+TITLE: Extend the extent
+STATEMENT: >>>
+TimeWindow::extend_to shall grow the extent's end to a later time, leaving the visible range and the cursor where they are and never shrinking the extent.
+<<<
+VERIFIED_BY: >>>
+origin/src/time_window.rs: extending_grows_the_end_and_leaves_what_is_visible_alone, extending_to_a_time_inside_the_extent_changes_nothing, invariants_hold_after_any_operation_sequence.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-084

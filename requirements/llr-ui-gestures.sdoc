@@ -1,0 +1,105 @@
+[DOCUMENT]
+TITLE: Low-level requirements: ui gestures
+UID: OCTANT-LLR-UI-GESTURES
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-186
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/panel.rs
+TITLE: Wheel zooms time
+STATEMENT: >>>
+When the wheel turns over a plot without Shift, the plot shall zoom its time range around the time under the pointer.
+<<<
+VERIFIED_BY: app/src/tests/plotting.rs: scrolling_zooms_around_the_pointer.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-048
+
+[REQUIREMENT]
+UID: LLR-187
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/panel.rs
+TITLE: Drag pans time
+STATEMENT: >>>
+When the pointer is dragged across a plot from further than 4 pt of every cursor, the plot shall pan its time range with the pointer.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/plotting.rs: dragging_pans_and_double_click_shows_all; app/src/tests/cursors.rs: dragging_elsewhere_still_pans.
+app/src/ui/views/plot/scale.rs: dragging_left_shows_later_times.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-048
+
+[REQUIREMENT]
+UID: LLR-188
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/panel.rs
+TITLE: Double-click shows all
+STATEMENT: When a plot is double-clicked, the plot shall show the whole extent.
+VERIFIED_BY: app/src/tests/plotting.rs: dragging_pans_and_double_click_shows_all.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-048
+
+[REQUIREMENT]
+UID: LLR-189
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/panel.rs
+TITLE: Click places A, Shift click B
+STATEMENT: >>>
+When a plot is clicked, the plot shall place cursor A at the time under the pointer, and cursor B when Shift is held.
+<<<
+VERIFIED_BY: app/src/tests/cursors.rs: a_click_places_a_and_shift_click_places_b.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-049
+
+[REQUIREMENT]
+UID: LLR-190
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/panel.rs
+TITLE: Dragging a cursor
+STATEMENT: >>>
+When a drag starts within 4 pt of a placed cursor's line, the plot shall move that cursor with the pointer instead of panning.
+<<<
+VERIFIED_BY: app/src/tests/cursors.rs: dragging_a_cursors_line_moves_it_without_panning.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-049
+
+[REQUIREMENT]
+UID: LLR-191
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/panel.rs
+TITLE: Hover shared by linked plots
+STATEMENT: >>>
+While the pointer is over a linked plot, every other linked plot shall draw a faint line at the hovered time.
+<<<
+VERIFIED_BY: app/src/tests/dock.rs: hovering_one_panel_draws_the_hover_in_the_other.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-051
+
+[REQUIREMENT]
+UID: LLR-192
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/panel.rs
+TITLE: Click activates
+STATEMENT: When a plot that is not active is clicked or dragged, the plot shall make itself the active view.
+VERIFIED_BY: app/src/tests/plotting.rs: clicking_a_plot_makes_it_active_and_the_swatches_follow.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-053

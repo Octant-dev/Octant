@@ -1,0 +1,824 @@
+[DOCUMENT]
+TITLE: Low-level requirements: ui sources
+UID: OCTANT-LLR-UI-SOURCES
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-154
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer.rs
+TITLE: Panels on the welcome page
+STATEMENT: >>>
+While no source is open and no connection is pending, the welcome page shall have the window under the top bar to itself, without the Sources panel, the Selection panel, the timeline and their toggles.
+<<<
+VERIFIED_BY: app/src/tests/interactions.rs: the_welcome_page_has_the_window_to_itself.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-039
+
+[REQUIREMENT]
+UID: LLR-155
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/header.rs
+TITLE: Recording rows
+STATEMENT: >>>
+The Sources panel shall show each open recording with its file name and row count, and a tooltip of its path, size, time column, duration and read problems.
+<<<
+VERIFIED_BY: app/src/tests/snapshots/shell.rs: shell_with_a_recording_matches_baseline.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-039
+
+[REQUIREMENT]
+UID: LLR-156
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/channel_row.rs
+TITLE: Channel rows
+STATEMENT: >>>
+The Sources panel shall show under each recording its channels, each with its label, its last value in the visible range in the color of its limit level, its unit and, for a number channel with room for it, a small trace of that range; the hover of the label shall give the id and the value type.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/source_explorer/channel_row.rs: every_value_type_has_a_short_name; app/src/ui/traces.rs: a_small_trace_fills_its_box_and_a_constant_one_lies_in_the_middle.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-039
+
+[REQUIREMENT]
+UID: LLR-157
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/channel_row.rs
+TITLE: Swatch adds to the active plot
+STATEMENT: >>>
+When a numeric channel's swatch is clicked, the Sources panel shall add the channel to the active plot (or readouts), or, while the terminal is the active view, to the last active plot or readouts, or remove it when that view holds it.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/plotting.rs: a_channels_swatch_hides_and_shows_its_lane, add_plot_makes_an_empty_active_plot_that_swatches_fill; app/src/state/views/mod.rs: the_swatches_target_is_the_last_active_view_that_is_not_a_terminal, the_swatches_follow_the_active_view_after_a_terminal_closes, the_swatches_target_is_the_view_left_last_when_the_terminal_opens_again; app/src/tests/terminal.rs: swatches_work_while_the_terminal_tab_is_active; app/src/tests/by_unit.rs: a_channel_added_by_hand_goes_to_the_plot_it_is_put_in.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-039
+
+[REQUIREMENT]
+UID: LLR-158
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: app/src/ui/regions/source_explorer.rs
+TITLE: Swatch shows membership
+STATEMENT: >>>
+A channel's swatch shall be filled in the channel's color while the view the swatches act on (the active plot or readouts, or the last while the terminal is active) holds the channel, and outlined in it otherwise.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-039
+
+[REQUIREMENT]
+UID: LLR-159
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: app/src/ui/regions/source_explorer.rs
+TITLE: Opening rows
+STATEMENT: While a file is opening, the Sources panel shall show a row with a spinner and the file's name.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-039
+
+[REQUIREMENT]
+UID: LLR-160
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer.rs
+TITLE: Wide files scroll
+STATEMENT: >>>
+The Sources panel shall lay out only the channel rows in view and keep the last channel of a recording with 2 000 columns reachable by scrolling.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/sources_scroll.rs: the_last_channel_of_a_wide_file_is_reachable_and_its_swatch_toggles.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-039
+- TYPE: Parent
+  VALUE: HLR-070
+
+[REQUIREMENT]
+UID: LLR-265
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: app/src/ui/views/plot/selection.rs
+TITLE: Add channel list built when open
+STATEMENT: The Selection panel shall build the Add channel… menu's list only while that menu is open.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-070
+
+[REQUIREMENT]
+UID: LLR-453
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/add_menu.rs
+TITLE: Connect beside Open
+STATEMENT: With no source open, the Sources panel shall offer a Connect… button beside Open file….
+VERIFIED_BY: >>>
+app/src/tests/snapshots/shell.rs: shell_matches_baseline.
+app/src/tests/live/form.rs: the_connect_form_opens_checks_and_connects.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-454
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/header.rs
+TITLE: A live row
+STATEMENT: >>>
+The Sources panel shall show, on a live source's name row, its link state and, while it is connected, a Disconnect button.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/snapshots/live.rs: a_live_source_matches_baseline.
+app/src/tests/live/connection.rs: the_simulator_fills_four_channels_exactly_and_ends, disconnect_stops_the_thread_and_keeps_the_data.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-455
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/header.rs
+TITLE: Disconnected
+STATEMENT: >>>
+The Sources panel shall show the word Disconnected in place of the Disconnect button once a live connection is closed.
+<<<
+VERIFIED_BY: app/src/tests/live/connection.rs: disconnect_stops_the_thread_and_keeps_the_data.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-456
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/details.rs
+TITLE: Live details
+STATEMENT: >>>
+Hovering a live source shall show its transport, the samples kept, received and dropped, its bad lines, its out-of-order samples and, once trimming has begun, the window kept.
+<<<
+VERIFIED_BY: app/src/tests/live/hover.rs: hovering_a_live_source_shows_its_counters_and_the_window.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-475
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/header.rs
+TITLE: The row marker
+STATEMENT: >>>
+The Sources panel shall show a live source's link state as a dot in the palette color for the state, green receiving, amber stale, red failed and muted otherwise, and as the state's word.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/rows.rs: a_stale_source_says_stale_in_its_row_and_the_status_bar_shows_the_worst_of_three.
+app/src/tests/snapshots/live.rs: a_stale_live_source_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-092
+
+[REQUIREMENT]
+UID: LLR-476
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/details.rs
+TITLE: Link details
+STATEMENT: Hovering a live source shall show its link state, its estimated rate and, for a failure, the reason.
+VERIFIED_BY: app/src/tests/live/hover.rs: hovering_a_live_source_shows_its_counters_and_the_window.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-092
+
+[REQUIREMENT]
+UID: LLR-483
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/add_menu.rs
+TITLE: The + menu
+STATEMENT: >>>
+The Sources panel's title row shall always show a + button that opens a menu of Open file… and Connect…, each followed by its shortcut.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/add_menu.rs: the_plus_menu_is_reachable_with_a_file_open_and_connects, the_plus_menu_is_reachable_with_a_live_source_open.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-484
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/add_menu.rs
+TITLE: The menu is narrow
+STATEMENT: The + menu shall be under 240 pt wide.
+VERIFIED_BY: app/src/tests/live/add_menu.rs: the_plus_menu_is_reachable_with_a_file_open_and_connects.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-485
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/add_menu.rs
+TITLE: Open from the menu
+STATEMENT: When the user chooses Open file… in the + menu, the Sources panel shall ask for the Open dialog.
+VERIFIED_BY: app/src/tests/live/add_menu.rs: the_plus_menu_opens_a_file.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-487
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/header.rs
+TITLE: The name row never overlaps
+STATEMENT: >>>
+The Sources panel shall lay out the controls of a live source's name row before its name, cutting the name with an ellipsis, so that the name, the link word and the Disconnect button do not overlap and lie inside the panel.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/rows.rs: a_long_name_never_overlaps_the_link_word_or_disconnect_at_any_panel_width.
+app/src/tests/snapshots/live.rs: a_live_source_matches_baseline, a_long_live_name_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-488
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/header.rs
+TITLE: The count and rate line
+STATEMENT: >>>
+The Sources panel shall show a live source's sample count, and its estimated rate only while it is receiving, on a line under its name: the count at its right end.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/source_explorer/header.rs: a_source_line_says_the_sender_of_a_udp_source_and_the_rate_while_receiving.
+app/src/tests/live/rows.rs: a_long_name_never_overlaps_the_link_word_or_disconnect_at_any_panel_width.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-489
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/header.rs
+TITLE: The name row is stable
+STATEMENT: >>>
+The widgets of a live source's name row shall keep their rectangles as its sample count and rate change.
+<<<
+VERIFIED_BY: app/src/tests/live/rows.rs: the_name_row_does_not_move_as_the_count_and_the_rate_change.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-493
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/header.rs
+TITLE: A pending row
+STATEMENT: >>>
+The Sources panel shall show each connection with no source yet as a row at the top of the list, with Connecting, its reserved name and Disconnect, and under them its description and waiting for data.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/udp.rs: a_udp_connection_with_no_traffic_has_a_row_and_can_be_disconnected_and_reconnected.
+app/src/tests/snapshots/live.rs: a_connection_before_its_first_data_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-494
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/header.rs
+TITLE: Disconnect a pending row
+STATEMENT: >>>
+Pressing Disconnect on the row of a connection with no source yet shall stop that connection and remove its row once its thread has ended.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/udp.rs: a_udp_connection_with_no_traffic_has_a_row_and_can_be_disconnected_and_reconnected.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-495
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer.rs
+TITLE: Leaving the welcome page
+STATEMENT: >>>
+A pending connection shall replace the welcome page with the panels, its row in Sources and a line in the workspace that says Waiting for the first data.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/rows.rs: a_pending_connection_hides_the_welcome_page_and_shows_connecting_in_the_status_bar; app/src/tests/live/udp.rs: a_udp_connection_with_no_traffic_has_a_row_and_can_be_disconnected_and_reconnected.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-496
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/header.rs
+TITLE: The row becomes the source's
+STATEMENT: >>>
+When the first samples of a pending connection arrive, its row shall become the source's row, with the same name and no second row.
+<<<
+VERIFIED_BY: app/src/tests/live/udp.rs: the_first_datagram_turns_the_pending_row_into_the_sources_row.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-497
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/header.rs
+TITLE: A pending row never overlaps
+STATEMENT: >>>
+The name, the Connecting word and the Disconnect button of a pending row shall lie inside the panel and not overlap, at its default and minimum widths.
+<<<
+VERIFIED_BY: app/src/tests/live/rows.rs: a_pending_row_with_a_long_name_never_overlaps_at_any_panel_width.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-088
+
+[REQUIREMENT]
+UID: LLR-518
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/details.rs
+TITLE: Framer losses in the live details
+STATEMENT: >>>
+Hovering a live source shall show the lines its framer dropped as too long and the bytes it skipped, each only when it is not zero.
+<<<
+VERIFIED_BY: app/src/tests/live/hover.rs: hovering_a_live_source_shows_lines_too_long_only_when_there_are_some.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-526
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/details.rs
+TITLE: Reconnected counters in the hover
+STATEMENT: >>>
+Hovering a live source that has had more than one connection shall say that its counters add up over that many connections.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/udp.rs: reconnecting_the_same_port_continues_the_same_source_and_adds_up_the_counters.
+app/src/tests/live/hover.rs: hovering_a_reconnected_source_says_its_counters_add_up.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-527
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/header.rs
+TITLE: A reconnected source looks as one
+STATEMENT: The Sources panel shall show a reconnected live source as the one row it had, with no second row.
+VERIFIED_BY: app/src/tests/snapshots/live.rs: a_reconnected_source_matches_baseline.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-532
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/header.rs
+TITLE: A UDP row names its sender
+STATEMENT: >>>
+The line under a UDP source's name shall begin with the IP address of its locked sender, once there is one.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/source_explorer/header.rs: a_source_line_says_the_sender_of_a_udp_source_and_the_rate_while_receiving.
+app/src/tests/snapshots/live.rs: a_locked_udp_source_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-533
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/details.rs
+TITLE: Ignored datagrams in the hover
+STATEMENT: >>>
+Hovering a live source shall show how many datagrams from other senders were ignored, only when there are any.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/hover.rs: hovering_a_udp_source_shows_the_ignored_datagrams_only_when_there_are_some.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-552
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/details.rs
+TITLE: Device restarts in the hover
+STATEMENT: >>>
+Hovering a live source shall show how many device restarts it has had, only when there are any, and how many lines were refused for a device time that jumped ahead (LLR-579), only when there are any.
+<<<
+VERIFIED_BY: app/src/tests/live/udp.rs: a_device_restart_keeps_every_sample_and_the_hover_counts_it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-565
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/details.rs
+TITLE: The history kept in the hover
+STATEMENT: >>>
+Hovering a live source whose oldest samples are being dropped shall show how many samples a channel keeps and, while the link is receiving, about how long that is at its rate.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/hover.rs: hovering_a_receiving_live_source_says_how_much_history_it_keeps_and_for_how_long, hovering_a_live_source_shows_its_counters_and_the_window.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-579
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/details.rs
+TITLE: Time jumps in the hover
+STATEMENT: >>>
+Hovering a live source shall show how many lines were refused for a device time that jumped ahead, only when there are any.
+<<<
+VERIFIED_BY: app/src/tests/live/hover.rs: a_device_time_that_jumps_ahead_is_refused_and_the_hover_counts_it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+
+[REQUIREMENT]
+UID: LLR-590
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/header.rs
+TITLE: The Sources panel records and says what the recording is doing
+STATEMENT: >>>
+With exactly one live source connected or recorded the top bar, and with several each one's row, shall show Record while it is connected and not recorded, Stop while it is recorded, and nothing when it is neither; the hover of the source's row shall show, while it is recorded, the file, the bytes written and the time, the samples lost for a slow disk when there are any, and the error of a recorder that failed; a right click on the button shall offer the recordings folder.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/recording.rs: the_record_button_records_and_stop_ends_the_file_and_says_where_it_is.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-094
+
+[REQUIREMENT]
+UID: LLR-593
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/details.rs
+TITLE: The hover of a recording says what it holds
+STATEMENT: >>>
+The hover of an Octant recording source shall show the source and transport it was recorded from, when it began (UTC) and how many times it connected, whether it ended cleanly or without its end mark and how many bytes were ignored, the samples lost and left out when there are any, and how many channels were left out for a repeated or invalid name.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/workspace.rs: a_cut_recording_opens_with_its_tail_reported_and_a_workspace_reopens_it, a_recording_with_a_repeated_channel_opens_one_and_the_hover_says_so.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-094
+
+[REQUIREMENT]
+UID: LLR-638
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/details.rs
+TITLE: The hover tells the clock's drift, offset and jitter
+STATEMENT: >>>
+The hover of a live source shall say, for a device clock, `Device clock <n> ppm fast|slow · gained|lost <t> · jitter p99 <t> (10 min)` or `Device clock: measuring…` before 6 windows, for a time taken from the arrival `Jitter p99 <t>`, and, for a device time that runs far ahead of the arrivals, that it does with a hint to check its time unit, and, for a clock more than 0.1 % off, that it is that many percent off with a hint to check its time unit or its crystal.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/hover.rs: the_hover_tells_the_drift_the_offset_and_the_jitter_and_a_clock_far_off_warns_once, a_source_timed_by_the_arrival_tells_only_its_jitter. app/src/tests/snapshots/live.rs: the_link_health_hover_shows_the_clock_diagnostics_and_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-103
+
+[REQUIREMENT]
+UID: LLR-756
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/menu.rs
+TITLE: A source's menu offers Remove
+STATEMENT: >>>
+The menu of a source's name shall have Remove on every source: at once for a file or a recording, and, for a disconnected live source, after a question in the menu (`Remove <name>: its samples are not saved`, a red Remove and Cancel) because its samples are kept only in memory; on a connected live source it shall be disabled with the hover text `Disconnect first`, and on a source being exported with `Cancel the export first`; a click inside the menu shall not close it, and a question left unanswered when the menu closes shall not be there when it opens again.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/remove_source.rs: a_file_is_removed_at_once_from_its_menu, a_connected_source_cannot_be_removed_and_says_why, a_live_source_asks_before_it_is_removed, a_question_left_by_closing_the_menu_is_not_there_when_it_opens_again.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-039
+
+[REQUIREMENT]
+UID: LLR-757
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/menu.rs
+TITLE: The menu offers Remove all disconnected sources when there are two
+STATEMENT: >>>
+The menu of a disconnected live source's name shall have Remove all disconnected sources while two or more live sources are disconnected, asking first (`Remove <n> sources: their samples are not saved`, a red Remove and Cancel), and removing them all when confirmed; with one it shall not be offered.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/remove_source.rs: remove_all_disconnected_appears_with_two_and_removes_both_after_its_question.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-039
+
+[REQUIREMENT]
+UID: LLR-786
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/details.rs
+TITLE: The hover shows the values left out
+STATEMENT: >>>
+When a live source has left out a value its kind does not allow, the Sources hover shall show how many, beside the other counters.
+<<<
+VERIFIED_BY: app/src/tests/live/devices.rs: a_udp_device_with_kinds_gives_a_state_an_on_off_and_a_number_channel.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-106
+
+[REQUIREMENT]
+UID: LLR-795
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/details.rs
+TITLE: The hover shows the recorded values left out
+STATEMENT: >>>
+When an opened recording left out a value its kind does not allow, the hover of its source shall show how many.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/source_explorer/details.rs: an_opened_recording_says_how_many_values_its_kinds_did_not_allow.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-107
+
+[REQUIREMENT]
+UID: LLR-821
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/run_details.rs
+TITLE: The run details form saves what is typed
+STATEMENT: >>>
+When the user presses Save in the Run details form, the Sources panel shall push SetRunDetails with the operator and notes as typed.
+<<<
+VERIFIED_BY: app/src/tests/runs.rs: the_run_details_form_saves_what_is_typed.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-109
+
+[REQUIREMENT]
+UID: LLR-840
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/events.rs
+TITLE: The events list reaches every event
+STATEMENT: >>>
+While a source's run has events, the Sources panel shall list them newest first in a list that scrolls.
+<<<
+VERIFIED_BY: app/src/tests/events.rs: with_fifty_events_the_list_scrolls_and_the_last_can_be_clicked.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-110
+
+[REQUIREMENT]
+UID: LLR-841
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/events.rs
+TITLE: A click on an event goes to it
+STATEMENT: >>>
+When the user clicks an event in the list, the app shall centre the active plot on it and place cursor A there.
+<<<
+VERIFIED_BY: app/src/tests/events.rs: with_fifty_events_the_list_scrolls_and_the_last_can_be_clicked.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-110
+
+[REQUIREMENT]
+UID: LLR-842
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/events.rs
+TITLE: Deleting an event asks first
+STATEMENT: >>>
+When the user chooses Delete on an event in the list, the Sources panel shall ask for confirmation before it deletes.
+<<<
+VERIFIED_BY: app/src/tests/events.rs: deleting_an_event_from_the_list_asks_first.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-110
+
+[REQUIREMENT]
+UID: LLR-847
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/transitions.rs
+TITLE: Mark transitions opens a form
+STATEMENT: >>>
+When the user chooses Mark transitions on the menu of an on/off or state channel, the Sources panel shall open a form for the value and a label prefix.
+<<<
+VERIFIED_BY: app/src/tests/events.rs: mark_transitions_adds_one_event_for_each_change_into_the_value.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-111
+
+[REQUIREMENT]
+UID: LLR-848
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/transitions.rs
+TITLE: The form counts the changes
+STATEMENT: While the Mark transitions form is open, it shall show the number of changes into the chosen value.
+VERIFIED_BY: app/src/tests/events.rs: mark_transitions_adds_one_event_for_each_change_into_the_value.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-111
+
+[REQUIREMENT]
+UID: LLR-849
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/transitions.rs
+TITLE: Mark pushes one batch
+STATEMENT: >>>
+When the user presses Mark in the form, the Sources panel shall push one AddEvents with an event for each change, labelled with the prefix and its number.
+<<<
+VERIFIED_BY: app/src/tests/events.rs: mark_transitions_adds_one_event_for_each_change_into_the_value.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-111
+
+[REQUIREMENT]
+UID: LLR-877
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/align_form.rs
+TITLE: The Align form aligns on an event of each of two sources
+STATEMENT: >>>
+The Align form shall, for the events chosen of the source and of another source, push SetOffset with the other event's time as shown minus the source's own time of its event, and shall say that there is nothing to align on when either source has no events.
+<<<
+VERIFIED_BY: app/src/tests/align.rs: aligning_on_two_events_moves_the_source_so_that_they_coincide.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-113
+
+[REQUIREMENT]
+UID: LLR-878
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/align_form.rs
+TITLE: The Align form sets a typed offset and resets it
+STATEMENT: >>>
+The Align form shall push SetOffset with the typed offset, say why when it cannot be read and push nothing, and push SetOffset 0 for Reset.
+<<<
+VERIFIED_BY: app/src/tests/align.rs: a_typed_offset_is_set_and_reset_through_the_form.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-113
+
+[REQUIREMENT]
+UID: LLR-879
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/header.rs
+TITLE: The Sources panel shows the offset of a source
+STATEMENT: >>>
+The Sources panel shall show beside the name of a file source with a non-zero offset that offset as +250 ms or -1.5 s, with a tooltip saying what it means.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/snapshots/compare.rs: an_aligned_source_matches_baseline. app/src/tests/align.rs: aligning_on_two_events_moves_the_source_so_that_they_coincide.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-113
+
+[REQUIREMENT]
+UID: LLR-896
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/menu.rs
+TITLE: Compare is offered for exactly two chosen sources
+STATEMENT: >>>
+The Sources panel shall choose a file source for a comparison on Ctrl+click of its name and mark it A or B, and shall offer Compare in the name menu, enabled for exactly two chosen sources and disabled with its reason otherwise.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/compare.rs: compare_needs_exactly_two_sources_and_says_why, the_same_run_started_later_aligns_on_a_transition_and_differs_by_exactly_zero.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-116
+
+[REQUIREMENT]
+UID: LLR-897
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/header.rs
+TITLE: The derived source row says what it is and whether it computes
+STATEMENT: >>>
+The Sources panel shall show the derived source as the two source names it reads (A - B) with its channels, a progress state while a difference is computed, and a menu with Remove only.
+<<<
+VERIFIED_BY: app/src/tests/snapshots/compare.rs: a_comparison_matches_baseline.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-115
+
+[REQUIREMENT]
+UID: LLR-995
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer.rs
+TITLE: A workspace that is opening is shown
+STATEMENT: >>>
+While a workspace is being read, the Sources panel shall show Opening workspace followed by its file name, and each file waiting behind it as waiting for the workspace, and the top bar shall show Opening workspace.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/workspace.rs: while_a_workspace_opens_the_panel_says_so_and_what_is_open_stays_usable. app/src/ui/regions/status.rs: a_workspace_being_read_shows_as_the_status.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-124
+
+[REQUIREMENT]
+UID: LLR-1038
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/source_explorer/link_block.rs
+TITLE: The link block
+STATEMENT: >>>
+While a live source is connected and the Sources panel is at least 360 pt high under its title row, the panel shall show at its foot, for the first connected source the active view shows a channel of, else the first connected one: the rate, or the link's state while it is not receiving; the jitter once measured; the samples dropped; the bad lines; the samples out of order when there are any; the device clock's drift when the source has a device clock; and how long a stretch is kept once the oldest samples are let go. A value that needs attention shall be in the warning color.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/source_explorer/link_block.rs: a_good_link_says_its_rate_and_no_problem, what_was_lost_a_stale_link_and_the_clock_are_told, the_window_kept_shows_once_samples_are_let_go.
+app/src/tests/snapshots/live.rs: a_following_live_plot_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-092
+
+[REQUIREMENT]
+UID: LLR-1112
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/widgets/scale.rs
+TITLE: The scale of a small trace of live data holds still
+STATEMENT: >>>
+The scale of a small trace of live data shall grow when its values need more, and shall shrink only when they fill less than 40 % of it. It shall reach a new scale smoothly. When both the start and, by more than 1 %, the length of the time shown change, the scale shall fit the values at once.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/widgets/scale.rs: a_scale_holds_still_for_noise_and_moves_with_a_slope, a_scale_goes_smoothly_over_a_spike_and_another_time_has_its_own_at_once.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-039

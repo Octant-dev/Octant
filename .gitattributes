@@ -1,0 +1,13 @@
+# Text files are stored and checked out with LF on every platform, so tests
+# that compare file contents byte for byte (the workspace-file fixture, the
+# header check) behave the same on Windows, Linux and macOS.
+* text=auto eol=lf
+
+# Binary assets: never converted or diffed as text.
+*.png binary
+*.ttf binary
+*.jpg binary
+*.bin binary
+
+# Fuzz seed inputs keep their exact bytes: a CRLF or a byte-order mark is the point of a seed.
+fuzz/corpus/** -text

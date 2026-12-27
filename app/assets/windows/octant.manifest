@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--
+  What Windows reads before it starts Octant. Embedded by app/assets/app-icon/octant.rc.
+
+  heapType: the segment heap of Windows 10 version 2004 and later; earlier ones ignore it. The
+  default heap takes longer to find room for the triangles of a frame the more history the live
+  store holds: at full load a frame went from 11.6 to 15 ms in 40 s, and 1 in 10 came late.
+-->
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <heapType xmlns="http://schemas.microsoft.com/SMI/2020/WindowsSettings">SegmentHeap</heapType>
+    </windowsSettings>
+  </application>
+</assembly>

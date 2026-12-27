@@ -1,0 +1,262 @@
+[DOCUMENT]
+TITLE: High-level requirements: state
+UID: OCTANT-HLR-STATE
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: HLR-014
+STATUS: Active
+VERIFICATION: Test
+AREA: state
+TITLE: Views
+STATEMENT: The app state shall hold up to 256 views, each with a stable id, a title and a kind.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-004
+
+[REQUIREMENT]
+UID: HLR-015
+STATUS: Active
+VERIFICATION: Test
+AREA: state
+TITLE: Layout tree
+STATEMENT: >>>
+The app state shall arrange its views in a tree of splits and tab groups that holds every view exactly once.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-004
+
+[REQUIREMENT]
+UID: HLR-016
+STATUS: Active
+VERIFICATION: Test
+AREA: state
+TITLE: One plot per unit
+STATEMENT: >>>
+When a recording loads, the app state shall add each of its numeric channels to a plot whose first channel has that channel's unit.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-003
+
+[REQUIREMENT]
+UID: HLR-017
+STATUS: Active
+VERIFICATION: Test
+AREA: state
+TITLE: Discrete channels together
+STATEMENT: >>>
+When a recording loads, the app state shall add its on/off and state channels to one plot drawn in lanes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-007
+
+[REQUIREMENT]
+UID: HLR-018
+STATUS: Active
+VERIFICATION: Test
+AREA: state
+TITLE: Linked or own time range
+STATEMENT: The app state shall give each plot either the shared visible time range or a time range of its own.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-005
+
+[REQUIREMENT]
+UID: HLR-019
+STATUS: Active
+VERIFICATION: Test
+AREA: state
+TITLE: Cursors per plot
+STATEMENT: The app state shall hold measurement cursors A and B for each plot separately.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-006
+
+[REQUIREMENT]
+UID: HLR-020
+STATUS: Active
+VERIFICATION: Test
+AREA: state
+TITLE: Channel display
+STATEMENT: >>>
+The app state shall hold one color and one line width per numeric channel, used by every plot that shows the channel.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-020
+
+[REQUIREMENT]
+UID: HLR-021
+STATUS: Active
+VERIFICATION: Test
+AREA: state
+TITLE: Highlights and state colors
+STATEMENT: >>>
+The app state shall hold, per plot, the highlighted states and the per-state colors of each on/off or state channel the plot shows.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-007
+
+[REQUIREMENT]
+UID: HLR-022
+STATUS: Active
+VERIFICATION: Test
+AREA: state
+TITLE: Notices
+STATEMENT: The app state shall keep at most 4 notices.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-009
+- TYPE: Parent
+  VALUE: SYS-010
+
+[REQUIREMENT]
+UID: HLR-023
+STATUS: Active
+VERIFICATION: Test
+AREA: state
+TITLE: Capacity
+STATEMENT: >>>
+The app state shall refuse a recording that would make it hold more than 256 recordings (live sources are not counted) or more than 1 000 000 channels.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-013
+- TYPE: Parent
+  VALUE: SYS-016
+
+[REQUIREMENT]
+UID: HLR-085
+STATUS: Active
+VERIFICATION: Test
+AREA: state
+TITLE: Live connection as a source
+STATEMENT: >>>
+The app state shall show a live connection as a source whose channels grow in place as samples arrive.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-086
+STATUS: Active
+VERIFICATION: Test
+AREA: state
+TITLE: Live window
+STATEMENT: The app state shall keep a bounded number of the newest samples of each live channel.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-087
+STATUS: Active
+VERIFICATION: Test
+AREA: state
+TITLE: Live events survived
+STATEMENT: The app state shall survive any live event, ignoring or refusing what it cannot show.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-091
+STATUS: Active
+VERIFICATION: Test
+AREA: state
+TITLE: Follow the newest data
+STATEMENT: >>>
+The app state shall keep the shared time window on the newest data of a live source for a chosen length until the user moves it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-095
+STATUS: Active
+VERIFICATION: Test
+AREA: state
+TITLE: A recording can be replayed
+STATEMENT: >>>
+The app shall replay an open Octant recording on a playhead, with play, pause, speed and scrubbing, so that a recorded live session is drawn as it was when it was live.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-097
+STATUS: Active
+VERIFICATION: Test
+AREA: state
+TITLE: A live source has a terminal
+STATEMENT: >>>
+The app shall show the raw lines of a live source in a terminal, a view of the dock that can be moved like any other, that keeps the last 10 000 lines, can be paused, cleared and saved, and can capture every line to a file, and, for a serial port, send text or hex to the device.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-106
+STATUS: Active
+VERIFICATION: Test
+AREA: state
+TITLE: A live channel takes the kind its device file gives
+STATEMENT: >>>
+The app state shall make each channel of a live source a number, on or off, or one of named states as the device file of its connection says, and keep a source with no device file as numbers.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-085
+- TYPE: Parent
+  VALUE: HLR-105
+
+[REQUIREMENT]
+UID: HLR-113
+STATUS: Active
+VERIFICATION: Test
+AREA: state
+TITLE: The user moves a source in time to line it up with another
+STATEMENT: >>>
+The app shall keep for each file source a time offset, which the user sets by a typed time or by choosing an event of the source and an event of another, and shall show, read and export that source at its own times plus the offset in every view, while the data and the recording stay as they were; a live source is always the reference.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-025
+
+[REQUIREMENT]
+UID: HLR-115
+STATUS: Active
+VERIFICATION: Test
+AREA: state
+TITLE: A difference is a channel of a derived source
+STATEMENT: >>>
+The app shall keep each difference of two channels as a channel of a derived source that is computed on a worker, computed again when the offset of either source changes, removed with either source, and saved as its definition.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-026
+
+[REQUIREMENT]
+UID: HLR-136
+STATUS: Active
+VERIFICATION: Test
+AREA: state
+TITLE: Alerts wait until the user has seen them
+STATEMENT: >>>
+Each stretch in which a channel was outside its limits for the time asked or in a state the user gave a level, and each in which a source or some of its channels sent nothing, shall be an alert that waits until the user acknowledges it, the same from a live source as from its recording, and what was acknowledged shall be kept with the workspace.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-032

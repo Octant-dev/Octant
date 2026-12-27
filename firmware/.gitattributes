@@ -1,0 +1,6 @@
+# The generated hardware layer, the IDE project and the images keep their exact
+# bytes: the repository's LF rule (../.gitattributes) must not rewrite them.
+# `app/` and the README follow the LF rule.
+reference/halcogen/** -text
+reference/ccs/** -text
+reference/images/** -text

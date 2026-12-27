@@ -1,0 +1,18 @@
+# Project-wide Cargo settings.
+
+[alias]
+# Build the full design record: every crate, private items included, with
+# Mermaid diagrams rendered. Open with `cargo docs --open`.
+docs = "doc --workspace --no-deps --document-private-items"
+
+[build]
+# Inject the Mermaid renderer and the file tree into every rustdoc page (see
+# the headers of the two files).
+rustdocflags = [
+    "--html-in-header", "docs/rustdoc/mermaid.html",
+    "--html-in-header", "docs/rustdoc/navigation.html",
+]
+
+# The Visual C++ runtime is built into the program: a clean Windows does not have it.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

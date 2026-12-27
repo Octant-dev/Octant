@@ -1,0 +1,208 @@
+# Petrel, an uncrewed high-speed research aircraft: which value moves which part.
+# The format is described in docs/SCENE-FORMAT.md; flight/model/petrel.py makes the model.
+
+octant-scene = 1
+name = "Petrel"
+model = "petrel.glb"
+compare = ["uav/altitude", "uav/mach", "uav/throttle", "uav/phase"]
+
+[devices]
+uav = "Petrel computer"
+
+[vehicle]
+attitude = ["uav/att_w", "uav/att_x", "uav/att_y", "uav/att_z"]
+altitude = "uav/altitude"
+place = ["uav/latitude", "uav/longitude"]
+phase = "uav/phase"
+zero = [0, -1.91, 0] # the ground under it when it stands
+
+[[site]]
+part = "Runway"
+place = [28.615, -80.694]
+heading = 330
+
+# ---- control surfaces, degrees: positive is trailing edge down, and the rudder to the left
+
+[[turn]]
+part = "Foreplane_L"
+by = "uav/foreplane"
+axis = [1, 0, 0]
+scale = -1
+
+[[turn]]
+part = "Elevon_L"
+by = "uav/elevon_l"
+axis = [1, 0, 0]
+scale = -1
+
+[[turn]]
+part = "Foreplane_R"
+by = "uav/foreplane"
+axis = [1, 0, 0]
+scale = -1
+
+[[turn]]
+part = "Elevon_R"
+by = "uav/elevon_r"
+axis = [1, 0, 0]
+scale = -1
+
+[[turn]]
+part = "Rudder"
+by = "uav/rudder"
+axis = [0, 1, 0]
+scale = -1
+
+# ---- the wingtips fold down for high speed
+
+[[turn]]
+part = "Tip_L"
+by = "uav/wingtips"
+axis = [0, 0, 1]
+scale = -1
+
+[[turn]]
+part = "Tip_R"
+by = "uav/wingtips"
+axis = [0, 0, 1]
+
+# ---- the gear: 0 is stowed, 100 is down
+
+[[turn]]
+part = "Gear_N"
+by = "uav/gear"
+axis = [1, 0, 0]
+scale = 0.92
+offset = -92
+
+[[turn]]
+part = "Gear_L"
+by = "uav/gear"
+axis = [0, 0, 1]
+scale = 0.84
+offset = -84
+
+[[turn]]
+part = "Gear_R"
+by = "uav/gear"
+axis = [0, 0, 1]
+scale = -0.84
+offset = 84
+
+[[turn]]
+part = "Door_NL"
+by = "uav/gear_doors"
+axis = [0, 0, 1]
+scale = -0.9
+
+[[turn]]
+part = "Door_NR"
+by = "uav/gear_doors"
+axis = [0, 0, 1]
+scale = 0.9
+
+[[turn]]
+part = "Door_L"
+by = "uav/gear_doors"
+axis = [0, 0, 1]
+scale = -0.9
+
+[[turn]]
+part = "Door_R"
+by = "uav/gear_doors"
+axis = [0, 0, 1]
+scale = 0.9
+
+# ---- the nozzle opens with the afterburner
+
+[[turn]]
+part = "Petal_1"
+by = "uav/nozzle"
+axis = [0.0000, 1.0000, 0]
+
+[[turn]]
+part = "Petal_2"
+by = "uav/nozzle"
+axis = [0.5000, 0.8660, 0]
+
+[[turn]]
+part = "Petal_3"
+by = "uav/nozzle"
+axis = [0.8660, 0.5000, 0]
+
+[[turn]]
+part = "Petal_4"
+by = "uav/nozzle"
+axis = [1.0000, 0.0000, 0]
+
+[[turn]]
+part = "Petal_5"
+by = "uav/nozzle"
+axis = [0.8660, -0.5000, 0]
+
+[[turn]]
+part = "Petal_6"
+by = "uav/nozzle"
+axis = [0.5000, -0.8660, 0]
+
+[[turn]]
+part = "Petal_7"
+by = "uav/nozzle"
+axis = [0.0000, -1.0000, 0]
+
+[[turn]]
+part = "Petal_8"
+by = "uav/nozzle"
+axis = [-0.5000, -0.8660, 0]
+
+[[turn]]
+part = "Petal_9"
+by = "uav/nozzle"
+axis = [-0.8660, -0.5000, 0]
+
+[[turn]]
+part = "Petal_10"
+by = "uav/nozzle"
+axis = [-1.0000, 0.0000, 0]
+
+[[turn]]
+part = "Petal_11"
+by = "uav/nozzle"
+axis = [-0.8660, 0.5000, 0]
+
+[[turn]]
+part = "Petal_12"
+by = "uav/nozzle"
+axis = [-0.5000, 0.8660, 0]
+
+[[fire]]
+part = "Airframe"
+at = [0, 0.4, -10.3]
+radius = 0.55
+fuel = "hydrogen"
+power = "uav/afterburner"
+full = 100
+
+[[follow]]
+name = "Nose"
+part = "Airframe"
+at = [0, 0, 7]
+distance = 9
+
+[[follow]]
+name = "Engine"
+part = "Airframe"
+at = [0, 0.4, -10]
+distance = 12
+
+[[follow]]
+name = "Gear"
+part = "Airframe"
+at = [0, -1.2, 1]
+distance = 14
+
+[[follow]]
+name = "Petrel"
+part = "Airframe"
+at = [0, 0, 0]
+distance = 26

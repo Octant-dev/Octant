@@ -1,0 +1,66 @@
+[DOCUMENT]
+TITLE: Low-level requirements: state display
+UID: OCTANT-LLR-STATE-DISPLAY
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-107
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: app/src/state/display.rs
+TITLE: Line widths
+STATEMENT: LineWidth shall draw Thin as 1 pt, Normal as 1.25 pt and Thick as 2.5 pt, Normal being the default.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-020
+
+[REQUIREMENT]
+UID: LLR-108
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/display.rs
+TITLE: Picked colors as hex
+STATEMENT: >>>
+Rgb shall be written as #rrggbb in lower case and read from #rrggbb in either case, refusing any other text.
+<<<
+VERIFIED_BY: app/src/state/display.rs: a_color_reads_and_writes_as_hex.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-020
+
+[REQUIREMENT]
+UID: LLR-915
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/limits.rs
+TITLE: A range comes from the channel, its outer limits, or the values seen
+STATEMENT: >>>
+The state shall give a gauge or bar the range of a channel, in this order: its range; else its alarm limits when both are set; else its warning limits when both are set; else the least and greatest value it has held when they differ; and none otherwise.
+<<<
+VERIFIED_BY: >>>
+app/src/state/limits/tests.rs: the_range_is_the_channels_own_first; without_a_range_the_alarm_limits_when_both_sides_are_set; without_alarm_limits_the_warning_limits_when_both_sides_are_set; without_either_the_values_seen_when_they_differ; with_nothing_there_is_no_range; bounds_are_each_set_bound_with_its_level_lowest_first; a_set_levels_a_value_as_the_core_check_does.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-119
+
+[REQUIREMENT]
+UID: LLR-916
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state.rs, app/src/state/limits.rs
+TITLE: A set of limits the user made replaces the source's whole
+STATEMENT: >>>
+The SetChannelLimits intent shall give a loaded number channel the set it carries in place of its source's, an empty part being none, or give back the source's with none; and shall refuse, changing nothing, a set whose alarm limits lie inside its warning limits or whose range lacks an end or has its min not below its max.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/limits.rs: limits_the_user_set_replace_the_sources_and_reset_brings_them_back; the_reducer_refuses_what_a_channel_may_not_have.
+app/src/state/limits/tests.rs: each_refusal_names_its_field_and_gives_its_reason; an_alarm_on_a_side_the_warning_leaves_open_is_fine; a_set_the_user_types_is_read_and_an_empty_field_is_no_bound; what_is_written_reads_back.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-119

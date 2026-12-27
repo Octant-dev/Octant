@@ -1,0 +1,147 @@
+[DOCUMENT]
+TITLE: Low-level requirements: state grouping
+UID: OCTANT-LLR-STATE-GROUPING
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-083
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/grouping.rs
+TITLE: Groups by unit
+STATEMENT: >>>
+grouping::plan shall group a new recording's numeric channels by unit, the channels with no unit forming one group, in the order of their first column.
+<<<
+VERIFIED_BY: >>>
+app/src/state/grouping.rs: a_bench_file_makes_a_plot_per_unit_and_one_for_on_off_and_state, a_hop_test_file_makes_six_plots_with_the_unitless_one_before_the_state_plot.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-016
+
+[REQUIREMENT]
+UID: LLR-084
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/grouping.rs
+TITLE: On/off and state group last
+STATEMENT: >>>
+grouping::plan shall put a recording's on/off and state channels in one group after the number groups, as a plot drawn in lanes.
+<<<
+VERIFIED_BY: >>>
+app/src/state/grouping.rs: a_bench_file_makes_a_plot_per_unit_and_one_for_on_off_and_state.
+app/src/state/grouping.rs: a_lane_kind_follows_the_value_type.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-017
+
+[REQUIREMENT]
+UID: LLR-085
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/grouping.rs
+TITLE: Join an open plot of the group
+STATEMENT: >>>
+grouping::plan shall add a channel to the first plot, in layout order, whose first channel is of the channel's group, while that plot holds fewer than 32 channels.
+<<<
+VERIFIED_BY: >>>
+app/src/state/grouping.rs: a_second_file_with_the_same_units_joins_the_open_plots, a_plot_with_room_takes_what_fits_and_a_full_one_takes_nothing.
+app/src/state/grouping.rs: the_first_open_plot_of_a_group_takes_the_channel_and_empty_plots_hold_none; app/src/state/app_state/placing/tests.rs: a_file_opened_while_another_view_is_active_joins_the_plot_of_its_unit; app/src/tests/by_unit.rs: a_second_file_of_the_same_units_adds_no_plot.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-016
+
+[REQUIREMENT]
+UID: LLR-086
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/grouping.rs
+TITLE: At most 32 channels a plot
+STATEMENT: >>>
+grouping::plan shall open a further plot of the same group for the channels of a group beyond 32 in one plot.
+<<<
+VERIFIED_BY: >>>
+app/src/state/grouping.rs: a_plot_with_room_takes_what_fits_and_a_full_one_takes_nothing.
+app/src/state/grouping.rs: a_group_of_seventy_opens_as_plots_of_32_32_and_6_in_column_order; app/src/state/app_state/placing/tests.rs: a_seventy_column_file_opens_as_three_plots_of_at_most_32.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-016
+
+[REQUIREMENT]
+UID: LLR-087
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/grouping.rs
+TITLE: Text channels in no plot
+STATEMENT: grouping::plan shall place no text channel in a plot.
+VERIFIED_BY: app/src/state/grouping.rs: text_goes_nowhere.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-016
+
+[REQUIREMENT]
+UID: LLR-088
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/grouping.rs
+TITLE: Lane order
+STATEMENT: >>>
+For a plot in lanes by unit, grouping::lanes shall make one lane per unit of numeric channels in order of their first channel, then one lane of on/off channels, then one lane of state channels.
+<<<
+VERIFIED_BY: app/src/state/grouping.rs: lanes_group_by_unit_then_on_off_then_state.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-044
+
+[REQUIREMENT]
+UID: LLR-089
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/placing.rs
+TITLE: First file makes a grid
+STATEMENT: >>>
+When the first recording loads into the empty starting plot, the app state shall replace the layout with a grid of two columns of at most 6 panels, further plots as tabs of the last panel.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/by_unit.rs: a_bench_file_opens_as_four_plots_in_a_two_by_two_grid, a_hop_test_file_opens_as_six_plots, more_than_six_groups_open_the_rest_as_tabs_in_the_last_panel; app/src/tests/plotting.rs: an_open_recording_replaces_the_welcome_page_with_the_plot.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-016
+
+[REQUIREMENT]
+UID: LLR-1163
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/app_state/load_door.rs
+TITLE: Views that were arranged stay as they are
+STATEMENT: >>>
+When a source is added of which a view already shows a channel, its other channels shall be put in no plot. A plot with a name of its own shall take no channel by the grouping rule.
+<<<
+VERIFIED_BY: >>>
+app/src/state/app_state/live_door/samples/tests.rs: a_source_the_views_were_arranged_for_opens_no_plot_of_its_own. app/src/state/views/mod.rs: a_word_and_a_number_are_no_name.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-016
+
+[REQUIREMENT]
+UID: LLR-1175
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/grouping.rs
+TITLE: Lanes by channel
+STATEMENT: >>>
+grouping::lanes_by_channel shall make one lane for each channel name, whatever source it comes from, in the order of the first channel of each, and shall keep a number, an on/off and a state channel of one name in lanes of their own.
+<<<
+VERIFIED_BY: app/src/state/grouping.rs: the_same_channel_of_two_sources_shares_a_lane.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-141

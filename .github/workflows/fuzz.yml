@@ -1,0 +1,82 @@
+# Coverage-guided fuzzing of the core's file parsers and live decoders and the app's file parsers (fuzz/), on its own workflow
+# so the main CI stays fast and a fuzz failure shows by itself.
+#
+# cargo-fuzz needs a nightly compiler. It is dated, so a run can be reproduced,
+# and set through RUSTUP_TOOLCHAIN, which wins over rust-toolchain.toml: nothing
+# else in the repository uses nightly, and no developer machine needs it.
+#
+# Each push to a long-lived branch fuzzes each target for 2 minutes; a weekly
+# run fuzzes each for 15. A crashing input is uploaded and fails the job.
+
+name: Fuzz
+
+on:
+  push:
+    branches: [main, develop]
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: Seconds to fuzz each target
+        default: "120"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fuzz-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTUP_TOOLCHAIN: nightly-2026-11-12
+
+jobs:
+  fuzz:
+    name: Fuzz ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [csv_import, csv_split, iso8601, recording_read, framer, line_decoder, binary_decoder, device_file, run_file, workspace_file]
+    steps:
+      - uses: actions/checkout@v4
+      # The fuzz crate links the `octant` crate (the app's file readers), which
+      # needs what ci.yml installs for it; it is the same for every target.
+      - name: Install the Linux packages of the app
+        run: >
+          sudo apt-get update && sudo apt-get install -y
+          libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libssl-dev
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: fuzz
+      - name: Cache cargo-fuzz
+        id: cargo-fuzz
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/cargo-fuzz
+          key: cargo-fuzz-0.13.2-${{ env.RUSTUP_TOOLCHAIN }}
+      - name: Install cargo-fuzz
+        if: steps.cargo-fuzz.outputs.cache-hit != 'true'
+        run: cargo install cargo-fuzz --version 0.13.2 --locked
+      # The seed inputs are committed; what the fuzzer grows from them is kept
+      # between runs.
+      - name: Cache the corpus
+        uses: actions/cache@v4
+        with:
+          path: fuzz/corpus/${{ matrix.target }}
+          key: fuzz-corpus-${{ matrix.target }}-${{ github.run_id }}
+          restore-keys: fuzz-corpus-${{ matrix.target }}-
+      - name: Fuzz
+        run: >
+          cargo fuzz run ${{ matrix.target }} --
+          -max_total_time=${{ github.event_name == 'schedule' && '900' || github.event.inputs.seconds || '120' }}
+      - name: Upload the crashing input
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-artifacts-${{ matrix.target }}
+          path: fuzz/artifacts/
+          if-no-files-found: ignore

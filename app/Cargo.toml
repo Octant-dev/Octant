@@ -1,0 +1,39 @@
+[package]
+name = "octant"
+description = "Octant, a learning project: a desktop application that displays time-series data."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+octant-origin = { workspace = true, features = ["serde"] }
+octant-scene.workspace = true
+eframe.workspace = true
+egui_extras.workspace = true
+rfd.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+tracing.workspace = true
+log.workspace = true
+skrifa.workspace = true
+tracing-subscriber.workspace = true
+
+[features]
+# Exposes the file readers to the fuzz crate (`fuzz/`) as `octant::fuzzing`. Nothing
+# else turns it on, and nothing else becomes public with it.
+fuzzing = []
+
+[build-dependencies]
+embed-resource.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+egui_kittest.workspace = true
+image.workspace = true

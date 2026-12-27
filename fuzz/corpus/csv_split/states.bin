@@ -1,0 +1,5 @@
+t,flag,mode
+0,true,IDLE
+1,false,RUN
+2,true,IDLE
+3,false,RUN

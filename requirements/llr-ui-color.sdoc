@@ -1,0 +1,74 @@
+[DOCUMENT]
+TITLE: Low-level requirements: ui color
+UID: OCTANT-LLR-UI-COLOR
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-243
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/settings.rs
+TITLE: Channel menu
+STATEMENT: >>>
+A channel's legend menu shall offer its color as a square that opens the color picker, and Line width: Thin, Normal and Thick.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/cursors.rs: a_lanes_menu_sets_its_channels_color_and_width; app/src/tests/overlay.rs: a_legend_items_menu_recolors_its_channel.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-057
+
+[REQUIREMENT]
+UID: LLR-244
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/settings.rs
+TITLE: Compact channel menu
+STATEMENT: A channel's legend menu shall be narrower than 240 pt.
+VERIFIED_BY: app/src/tests/cursors.rs: a_lanes_menu_sets_its_channels_color_and_width.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-057
+
+[REQUIREMENT]
+UID: LLR-245
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/widgets/color.rs
+TITLE: Color picker content
+STATEMENT: >>>
+The color picker shall offer the Pastel, Stone and Mist sets of 8 pale colors each, and a custom color picker without opacity.
+<<<
+VERIFIED_BY: app/src/tests/cursors.rs: a_lanes_menu_sets_its_channels_color_and_width.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-057
+
+[REQUIREMENT]
+UID: LLR-246
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: app/src/ui/widgets/color.rs
+TITLE: Back to the default color
+STATEMENT: >>>
+While a color was picked, the color picker shall offer Default color, which returns to the palette's or the channel's color.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-057
+
+[REQUIREMENT]
+UID: LLR-247
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: app/src/ui/widgets/color.rs
+TITLE: Picker opens beside a menu
+STATEMENT: Inside a menu, the color square shall open its picker as a submenu that keeps the menu open.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-057

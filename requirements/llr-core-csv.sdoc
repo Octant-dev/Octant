@@ -1,0 +1,518 @@
+[DOCUMENT]
+TITLE: Low-level requirements: core csv
+UID: OCTANT-LLR-CORE-CSV
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-001
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/text.rs
+TITLE: Delimiter
+STATEMENT: >>>
+import shall take as the delimiter whichever of comma, semicolon and tab occurs most often in the header line outside double quotes, and on a tie the first of comma, semicolon and tab.
+<<<
+VERIFIED_BY: >>>
+origin/src/csv/tests/cells.rs: delimiters_quotes_and_crlf_are_handled, a_quoted_delimiter_is_not_counted_and_a_tie_prefers_a_comma, an_exported_label_with_a_semicolon_imports_back.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-002
+
+[REQUIREMENT]
+UID: LLR-002
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/text.rs
+TITLE: Encoding
+STATEMENT: >>>
+import shall read the input as UTF-16 when it starts with a UTF-16 byte-order mark, and as UTF-8 otherwise, a byte that is not UTF-8 being read as the Windows-1252 character it is.
+<<<
+RATIONALE: >>>
+Excel on Windows saves "CSV" in Windows-1252, in which the ° of a unit and the µ are bytes that are not UTF-8.
+<<<
+VERIFIED_BY: >>>
+origin/src/csv/tests/cells.rs: utf16_files_are_decoded, a_file_saved_by_excel_on_windows_keeps_its_units.
+origin/src/text.rs: a_byte_that_is_not_utf_8_is_read_as_windows_1252, a_damaged_byte_leaves_the_rest_of_a_utf_8_text_as_it_is.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-002
+
+[REQUIREMENT]
+UID: LLR-003
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/text.rs
+TITLE: Header line
+STATEMENT: import shall take as the header the first line that is neither empty nor starts with #.
+VERIFIED_BY: >>>
+origin/src/csv/tests/cells.rs: comment_and_blank_lines_before_the_header_are_skipped. origin/src/csv/tests/robust.rs: errors_are_reported covers a file of only comments.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-002
+
+[REQUIREMENT]
+UID: LLR-004
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/times.rs
+TITLE: Time column
+STATEMENT: >>>
+import shall split each header into words, at anything but a letter or a digit and before a capital that follows a small letter, and leave out a unit at its end. It shall take as the time column the first column whose header, in lower case, has only words for a time (time, timestamp, date, datetime, utc); when there is none, the first whose header is t; then the first with a word for a time; then the first with a word that contains time or starts with date; and the first column when no header fits.
+<<<
+RATIONALE: >>>
+Recordings hold other columns with the word in their names, such as cpu_time or update_rate, and these can come before the time.
+<<<
+VERIFIED_BY: >>>
+origin/src/csv/tests/times.rs: the_time_column_is_found_by_name_or_is_the_first, a_header_that_is_a_time_comes_before_one_that_only_has_the_word.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-002
+
+[REQUIREMENT]
+UID: LLR-005
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/times.rs
+TITLE: Time unit from the header
+STATEMENT: >>>
+When the last of the words of the time column's header is a unit, as in time_ms, t [us], Time (seconds) or TimeUS, import shall read the column's numbers in that unit.
+<<<
+VERIFIED_BY: >>>
+origin/src/csv/tests/times.rs: time_units_come_from_the_header_or_the_magnitude, a_unit_is_read_however_the_header_writes_it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-002
+- TYPE: Parent
+  VALUE: HLR-004
+
+[REQUIREMENT]
+UID: LLR-006
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/times.rs
+TITLE: Time unit by magnitude
+STATEMENT: >>>
+When the time column's header names no unit and its values are integers, import shall read them as nanoseconds from 10^17, microseconds from 10^14, milliseconds from 10^11 and seconds below that.
+<<<
+COMMENT: A relative time column in microseconds that starts near zero is read as seconds; no notice says so.
+VERIFIED_BY: origin/src/csv/tests/times.rs: time_units_come_from_the_header_or_the_magnitude.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-002
+- TYPE: Parent
+  VALUE: HLR-004
+
+[REQUIREMENT]
+UID: LLR-007
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/times.rs
+TITLE: Decimal times as seconds
+STATEMENT: >>>
+When the time column's header names no unit and its values are decimals, import shall read them as seconds.
+<<<
+VERIFIED_BY: origin/src/csv/tests/times.rs: decimal_seconds_are_exact.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-002
+- TYPE: Parent
+  VALUE: HLR-004
+
+[REQUIREMENT]
+UID: LLR-008
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/iso8601.rs
+TITLE: ISO 8601 times
+STATEMENT: >>>
+When the time column's values are text, import shall read them as ISO 8601 date-times, such as 2026-11-08T14:03:22.125Z.
+<<<
+VERIFIED_BY: origin/src/csv/tests/times.rs: iso_times_and_offsets_are_read, iso_dates_round_trip.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-002
+- TYPE: Parent
+  VALUE: HLR-004
+
+[REQUIREMENT]
+UID: LLR-009
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/times.rs
+TITLE: Exact decimal times
+STATEMENT: >>>
+import shall convert a decimal time to nanoseconds exactly, so that 1730000000.000000001 keeps its last nanosecond.
+<<<
+VERIFIED_BY: origin/src/csv/tests/times.rs: decimal_seconds_are_exact.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-004
+
+[REQUIREMENT]
+UID: LLR-010
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/layout.rs
+TITLE: Value type inference
+STATEMENT: >>>
+import shall type a column from its non-empty cells in its first 2 000 rows as boolean when every cell is true or false in any letter case, else integer when every cell is an integer, else float when every cell is a number, else text; a column shall stay boolean, integer or float while at most one cell in 20 is unreadable, those cells being counted as bad cells; and a column with no non-empty cell in those rows shall be typed from the cells it has in the 2 000 rows that start at its first non-empty cell, reading at most 16 MiB past the first 2 000 rows, and be float when it has none there.
+<<<
+VERIFIED_BY: >>>
+origin/src/csv/tests/kinds.rs: types_are_inferred_and_widened, a_column_empty_in_the_whole_sample_is_typed_from_later_rows, a_late_column_past_the_scan_budget_is_float_with_bad_cells.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-002
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-011
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/values.rs
+TITLE: State columns
+STATEMENT: >>>
+import shall type a text column as a state column when it holds at most 64 distinct values and at least twice as many values as distinct values.
+<<<
+VERIFIED_BY: >>>
+origin/src/csv/tests/kinds.rs: types_are_inferred_and_widened, a_text_column_is_a_state_column_when_its_values_repeat_enough.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-012
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/values.rs
+TITLE: Integer widened to float
+STATEMENT: When an integer column meets a decimal value, import shall store the whole column as float.
+VERIFIED_BY: origin/src/csv/tests/kinds.rs: a_late_decimal_widens_an_integer_column.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-003
+
+[REQUIREMENT]
+UID: LLR-013
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/text.rs
+TITLE: Decimal comma
+STATEMENT: >>>
+While the delimiter is a semicolon or a tab, import shall read a number written with a decimal comma, such as 1,25, as the same number with a decimal point.
+<<<
+VERIFIED_BY: >>>
+origin/src/csv/tests/cells.rs: decimal_commas_are_read_with_another_delimiter, commas_stay_delimiters_in_comma_separated_files.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-002
+
+[REQUIREMENT]
+UID: LLR-014
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/channels.rs
+TITLE: Unit from the header
+STATEMENT: >>>
+import shall take a trailing [unit] or (unit) of a column header as the channel's unit, and the rest of the header as its label.
+<<<
+VERIFIED_BY: origin/src/csv/tests/channels.rs: duplicate_and_odd_names_get_unique_ids.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-001
+
+[REQUIREMENT]
+UID: LLR-015
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/channels.rs
+TITLE: Unique channel ids
+STATEMENT: >>>
+import shall derive each column's channel id from the source name and the segment that LLR-581 gives the column's label (lowercase, unique, column for a label with no usable characters).
+<<<
+VERIFIED_BY: >>>
+origin/src/csv/tests/channels.rs: duplicate_and_odd_names_get_unique_ids, a_repeated_name_never_makes_an_id_that_exists.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-001
+
+[REQUIREMENT]
+UID: LLR-016
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/parse.rs
+TITLE: Empty cells are missing
+STATEMENT: import shall treat an empty cell as a missing sample, not as a zero.
+VERIFIED_BY: origin/src/csv/tests/kinds.rs: bad_times_skip_rows_and_bad_cells_are_counted.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-001
+
+[REQUIREMENT]
+UID: LLR-017
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/parse.rs
+TITLE: Bad cells
+STATEMENT: >>>
+If a cell does not parse as its column's type, then import shall count it in bad_cells and treat it as a missing sample.
+<<<
+VERIFIED_BY: origin/src/csv/tests/kinds.rs: bad_times_skip_rows_and_bad_cells_are_counted.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-005
+
+[REQUIREMENT]
+UID: LLR-018
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/parse.rs
+TITLE: Skipped rows
+STATEMENT: If a row's time does not parse, then import shall skip the row and count it in skipped_rows.
+VERIFIED_BY: origin/src/csv/tests/kinds.rs: bad_times_skip_rows_and_bad_cells_are_counted.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-005
+
+[REQUIREMENT]
+UID: LLR-019
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/text.rs
+TITLE: Quoted fields
+STATEMENT: >>>
+import shall read a field enclosed in double quotes as one field, delimiters inside it included. A double quote after the start of a field that is not enclosed shall be a character of the field.
+<<<
+COMMENT: A quoted field may not contain a line break.
+VERIFIED_BY: >>>
+origin/src/csv/tests/cells.rs: delimiters_quotes_and_crlf_are_handled, a_quote_after_the_start_of_a_field_is_a_character.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-001
+
+[REQUIREMENT]
+UID: LLR-020
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/channels.rs
+TITLE: Unsorted rows
+STATEMENT: import shall sort each channel's samples by time, keeping rows of equal time in file order.
+VERIFIED_BY: origin/src/csv/tests/channels.rs: unsorted_rows_are_sorted_per_channel.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-001
+
+[REQUIREMENT]
+UID: LLR-021
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/channels.rs
+TITLE: Shared time column
+STATEMENT: >>>
+When the file's times are in order, import shall give the channels whose samples are at the same times one shared time column: those of the columns with no missing cell, and those of the columns with missing cells in the same rows.
+<<<
+VERIFIED_BY: >>>
+origin/src/csv/tests/channels.rs: dense_columns_share_one_time_column, columns_with_the_same_empty_cells_share_one_time_column.
+origin/src/channel/tests.rs: channels_can_share_one_time_column, a_shared_time_column_must_fit_and_be_in_order.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-001
+
+[REQUIREMENT]
+UID: LLR-022
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv.rs
+TITLE: Import errors
+STATEMENT: >>>
+import shall return CsvError::Empty for no header line, NoValueColumns for a header with only a time column and NoRows when no data row has a time that parses; the source name shall become the first segment of every channel id by the naming rule (LLR-581), so no source name is refused.
+<<<
+VERIFIED_BY: origin/src/csv/tests/robust.rs: errors_are_reported.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-006
+
+[REQUIREMENT]
+UID: LLR-023
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/parse.rs
+TITLE: Parallel threshold
+STATEMENT: >>>
+When a CSV body holds at least 1 MiB and more than one worker is allowed, import shall parse it in about one chunk per worker.
+<<<
+VERIFIED_BY: >>>
+origin/src/csv/tests/split.rs: parallel_and_serial_parses_agree, parallel_parse_equals_serial_for_mixed_text.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-013
+
+[REQUIREMENT]
+UID: LLR-024
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/parse.rs
+TITLE: Chunks split at line ends
+STATEMENT: >>>
+import shall end each parallel chunk after a line feed byte found by a byte search, so a chunk never ends inside a multi-byte character.
+<<<
+VERIFIED_BY: >>>
+origin/src/csv/tests/split.rs: parallel_split_never_lands_inside_a_character, non_ascii_labels_and_units_parse_the_same_in_parallel.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-013
+- TYPE: Parent
+  VALUE: HLR-012
+
+[REQUIREMENT]
+UID: LLR-025
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv.rs
+TITLE: No panic on any bytes
+STATEMENT: For any input bytes, import shall return an import or an error without panicking.
+VERIFIED_BY: >>>
+origin/src/csv/tests/robust.rs: arbitrary_bytes_never_panic, csv_shaped_text_never_panics. The csv_import fuzz target (fuzz/fuzz_targets/csv_import.rs) runs on CI.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-012
+
+[REQUIREMENT]
+UID: LLR-330
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/parse.rs
+TITLE: Split import equals serial import
+STATEMENT: >>>
+For any input and any thread count from 2 to 8, import with its body split into pieces shall return the same channels (a `NaN` sample equal to a `NaN` sample), row counts, time column and time format as import on one thread, or the same error.
+<<<
+RATIONALE: >>>
+Production splits only bodies of 1 MiB or more, which a fuzzer does not reach; the threshold is a parameter so a small input can reach the split.
+<<<
+VERIFIED_BY: >>>
+origin/src/csv/tests/split.rs: split_import_equals_serial_for_csv_shaped_text (the split threshold at zero), split_import_of_a_nan_cell_equals_serial (the input that failed on `==`), the_nan_aware_comparison_still_sees_a_difference (a changed float, a `NaN` against a number, a changed time and a missing sample are still told apart); both compare with `same_channels`. The csv_split fuzz target (fuzz/fuzz_targets/csv_split.rs) runs on CI.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-013
+
+[REQUIREMENT]
+UID: LLR-581
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/naming.rs
+TITLE: One rule names a source's channels
+STATEMENT: >>>
+naming::names shall turn the header texts of a source into one channel-id segment and one label each, and the CSV importer and the line decoder shall both use it, so that a header gives the same id and label from a file as from a live source. A segment shall keep ASCII letters and digits, underscore, dash and dot, lowercased, turn any other character into an underscore, collapse runs of underscores, drop leading and trailing ones, be column when nothing is left or only dots, and be cut to 64 characters. A segment shall be unique among the list: a repeat takes the suffix _2, _3 and so on, the first that is not yet taken by any earlier segment, and the suffixed segment stays within 64 characters. A label shall be the header text, trimmed and cut to 64 characters. The rule applied to a segment it made shall give that segment back.
+<<<
+VERIFIED_BY: >>>
+origin/src/naming.rs: a_header_becomes_a_lowercase_segment_and_keeps_its_label, odd_headers_collapse_trim_and_fall_back_to_column, a_repeat_never_makes_an_id_that_exists, a_long_name_is_cut_and_its_suffix_stays_within_the_limit, segments_are_valid_unique_and_stable. origin/src/ingest/line_decoder/tests/headers.rs: a_header_is_named_the_same_by_a_file_and_by_a_live_source. origin/src/csv/tests/channels.rs: a_repeated_name_never_makes_an_id_that_exists. app/src/state/app_state/live_door/samples/tests.rs: a_live_channel_has_the_header_text_as_its_label_and_the_segment_as_its_id.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-001
+- TYPE: Parent
+  VALUE: HLR-078
+
+[REQUIREMENT]
+UID: LLR-600
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/exporting.rs
+TITLE: The export has a time column and a column for each channel
+STATEMENT: >>>
+csv::export shall write the header time [ns] and then one column for each channel headed label [unit] (without the brackets when there is no unit), or headed by the channel's id segment when importing the label would not give back that segment under the naming rule or would read the label as a unit, and shall quote a header or a text cell that holds a delimiter, a quote or a line break, writing a line break as a space.
+<<<
+VERIFIED_BY: >>>
+origin/src/csv/exporting.rs: the_header_the_rows_and_the_empty_cells, a_label_that_would_not_come_back_as_the_segment_gives_the_segment.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-096
+
+[REQUIREMENT]
+UID: LLR-601
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/exporting.rs
+TITLE: Exported values read back exactly
+STATEMENT: >>>
+csv::export shall write a time as integer nanoseconds, a float in the shortest form that reads back to the same bits, a whole number with its .0 (NaN and the infinities as NaN, inf and -inf), an integer as it is, a boolean as 0 or 1 and a state as its label, so that csv::import of the file gives channels with the ids, labels, units and times that were exported, and the values of its float, integer, boolean and state channels (a boolean as an integer, a state as text or a state) and of its text that does not read as a number or a boolean and has no surrounding spaces.
+<<<
+VERIFIED_BY: >>>
+origin/src/csv/exporting.rs: what_is_exported_is_imported_back_equal (proptest over channels of different times, lengths, kinds and units). app/src/tests/export.rs: a_csv_source_exports_and_imports_back_equal, a_live_source_exports_what_it_holds_and_imports_back_equal, a_recording_source_exports_and_imports_back_equal.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-096
+
+[REQUIREMENT]
+UID: LLR-602
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/exporting.rs
+TITLE: Rows are the distinct times, merged in one pass
+STATEMENT: >>>
+csv::export shall write one row for each distinct time in ascending order, an empty cell where a channel has no sample, a second row at the same time for a channel's second sample at it, only the samples inside an inclusive time range when one is given, and shall merge the channels' times with a heap over the channels, treating channels whose times are equal as one stream, never sorting all the samples together; it shall report the samples written and to write at most every 65 536 rows and stop when the caller says so.
+<<<
+VERIFIED_BY: >>>
+origin/src/csv/exporting.rs: only_the_rows_in_the_range_are_written, two_samples_at_one_time_are_two_rows_and_none_is_lost, channels_with_equal_times_are_one_stream, progress_is_reported_and_can_cancel, a_writer_that_fails_is_an_error. app/src/tests/export.rs: the_visible_range_exports_only_its_rows.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-096
+
+[REQUIREMENT]
+UID: LLR-1195
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/times.rs
+TITLE: Date and time of day in two columns
+STATEMENT: >>>
+When the time column holds dates alone, such as 2026-11-08, and another column whose header has a word for a time holds times of day, such as 14:03:22.125, or the other way around, import shall read the two as one time, make no channel of either, and leave out a row that lacks one of them.
+<<<
+RATIONALE: Read alone, the date puts every row of a day at its midnight.
+VERIFIED_BY: >>>
+origin/src/csv/tests/times.rs: a_date_and_a_time_of_day_in_two_columns_are_one_time, a_row_without_its_time_of_day_is_left_out, a_date_with_no_time_of_day_beside_it_is_its_midnight.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-002
+- TYPE: Parent
+  VALUE: HLR-004
+
+[REQUIREMENT]
+UID: LLR-1198
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/csv/times.rs, origin/src/csv.rs
+TITLE: Times of day with no date
+STATEMENT: >>>
+When the time column holds times of day, such as 14:03:22.125, and no other column holds their dates, import shall read them as times from the midnight before the first row. A row whose time of day is more than half a day before that of the row above it shall be on the next day, and one that is more than half a day after it, on the day before.
+<<<
+VERIFIED_BY: >>>
+origin/src/csv/tests/times.rs: a_time_of_day_alone_goes_on_over_midnight, rows_out_of_order_around_midnight_stay_on_their_days.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-002
+- TYPE: Parent
+  VALUE: HLR-004

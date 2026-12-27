@@ -1,0 +1,740 @@
+[DOCUMENT]
+TITLE: Low-level requirements: scene view
+UID: OCTANT-LLR-SCENE-VIEW
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-1082
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/pose.rs
+TITLE: Attitude of the model
+STATEMENT: >>>
+The pose shall turn the model by the vehicle's attitude; a quaternion is read as from the body (nose, right, down) to north, east, down, unless the vehicle's axes are east, north, up.
+<<<
+VERIFIED_BY: scene/src/pose.rs: an_attitude_turns_the_model_against_the_horizon.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+
+[REQUIREMENT]
+UID: LLR-1083
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/pose.rs
+TITLE: Part that has left
+STATEMENT: >>>
+While the `when` value of a `[[free]]` part is on, the pose shall place the part at its own place and attitude instead of on the vehicle.
+<<<
+VERIFIED_BY: scene/src/pose.rs: a_part_turns_then_leaves_for_its_own_place.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+
+[REQUIREMENT]
+UID: LLR-1084
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/pose.rs
+TITLE: Fire follows its value
+STATEMENT: The pose shall give each `[[fire]]` the power of its value divided by `full`, at most 1.2.
+VERIFIED_BY: scene/src/pose.rs: fire_and_jets_follow_their_values.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+
+[REQUIREMENT]
+UID: LLR-1085
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/moment.rs
+TITLE: Value between two samples
+STATEMENT: >>>
+When the time shown lies between two samples of a number channel that are at most 1 s apart, the 3D view shall give the scene the value between them; before and after one that is not a finite number, it shall hold the last finite value, looked for among the 10 000 samples before.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/moment.rs: a_number_is_taken_between_its_samples_and_a_switch_is_held, a_number_before_one_that_says_nothing_is_held.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+
+[REQUIREMENT]
+UID: LLR-1086
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/moment.rs
+TITLE: Value held after its last sample
+STATEMENT: >>>
+When the time shown lies after the last sample of a channel, the 3D view shall give the scene that sample's value.
+<<<
+VERIFIED_BY: app/src/ui/views/moment.rs: a_number_is_taken_between_its_samples_and_a_switch_is_held.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+
+[REQUIREMENT]
+UID: LLR-1087
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/moment.rs
+TITLE: Pace of live data
+STATEMENT: >>>
+While a connected source feeds it, the 3D view shall show the time 0.15 s before the newest sample, moving on by the interface's clock.
+<<<
+VERIFIED_BY: app/src/ui/views/moment.rs: live_data_is_shown_a_little_late_and_at_an_even_pace.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+
+[REQUIREMENT]
+UID: LLR-1088
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/scene/controls.rs
+TITLE: Moving the camera
+STATEMENT: When the pointer drags on a 3D view, the view shall turn its camera by 0.3 degrees a point.
+VERIFIED_BY: app/src/tests/scene.rs: dragging_and_the_wheel_move_the_camera_and_a_double_click_puts_it_back.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+
+[REQUIREMENT]
+UID: LLR-1089
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/scene/controls.rs
+TITLE: Putting the camera back
+STATEMENT: >>>
+When a 3D view is double-clicked, the view shall set its camera's heading, height and distance to their defaults.
+<<<
+VERIFIED_BY: app/src/tests/scene.rs: dragging_and_the_wheel_move_the_camera_and_a_double_click_puts_it_back.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+
+[REQUIREMENT]
+UID: LLR-1090
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/scene/mod.rs
+TITLE: Saying why a scene cannot be shown
+STATEMENT: >>>
+If the scene file cannot be read, then the 3D view shall show the file's name and the reason in its panel.
+<<<
+VERIFIED_BY: app/src/tests/scene.rs: a_scene_that_cannot_be_read_says_why_and_the_app_goes_on.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+
+[REQUIREMENT]
+UID: LLR-1096
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/pose.rs
+TITLE: Camera above the ground
+STATEMENT: While the scene has a height, the pose shall keep the camera at least 1.5 m above the ground.
+VERIFIED_BY: scene/src/pose.rs: the_camera_stays_above_the_ground.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+
+[REQUIREMENT]
+UID: LLR-1100
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/earth.rs
+TITLE: The Earth below at its true size
+STATEMENT: >>>
+The 3D view shall draw the Earth as a ball of 6371 km with its coasts and the colors of land and sea, seen from the latitude, longitude and height of the vehicle. If the scene has no place or its values have no data, then a default place shall be used.
+<<<
+VERIFIED_BY: >>>
+scene/src/earth.rs: the_axes_of_a_place_are_square_and_point_the_right_way, the_coasts_are_where_they_are; scene/src/values.rs: a_place_is_between_its_samples_by_the_shorter_way.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+
+[REQUIREMENT]
+UID: LLR-1101
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/pose.rs
+TITLE: The model's ground joins the Earth
+STATEMENT: >>>
+Ground that is part of the model shall fade into the Earth's surface towards its edge, and the Earth shall have land around it.
+<<<
+VERIFIED_BY: scene/src/pose.rs: the_models_ground_lies_where_the_earth_has_it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+
+[REQUIREMENT]
+UID: LLR-1104
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/pose.rs
+TITLE: The world around the followed vehicle
+STATEMENT: >>>
+The picture shall be worked out around the vehicle that holds the followed part, with that vehicle's height and place. A vehicle or a part on its own path that is 100 km away or more shall not be drawn.
+<<<
+VERIFIED_BY: scene/src/pose.rs: the_world_stands_around_the_vehicle_that_is_followed.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-129
+
+[REQUIREMENT]
+UID: LLR-1105
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/pose.rs
+TITLE: Part that leaves another vehicle
+STATEMENT: >>>
+The place of a `[[free]]` part shall be measured from the vehicle that `of` names, whichever vehicle is followed.
+<<<
+VERIFIED_BY: scene/src/pose.rs: a_part_leaves_the_vehicle_it_was_on.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-129
+
+[REQUIREMENT]
+UID: LLR-1106
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/pose.rs
+TITLE: Part that stands on the Earth
+STATEMENT: >>>
+A `[[site]]` shall stand at its latitude, longitude, height and heading as seen from the followed vehicle's place, to 0.01 m below a vehicle 100 m up.
+<<<
+VERIFIED_BY: >>>
+scene/src/pose.rs: a_site_stands_on_the_earth_below_the_vehicle;
+scene/src/earth.rs: a_place_is_seen_from_another_where_it_is.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-129
+
+[REQUIREMENT]
+UID: LLR-1107
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/pose.rs
+TITLE: Glow of what the air heats
+STATEMENT: >>>
+The air around the part that `[heat]` names shall glow from 1,250 K, fully at 1,900 K, on the side the air comes from. With no temperature, nothing shall glow.
+<<<
+VERIFIED_BY: scene/src/pose.rs: hot_air_glows_around_what_it_heats.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-129
+
+[REQUIREMENT]
+UID: LLR-1108
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/scene/devices.rs
+TITLE: Values that never came
+STATEMENT: >>>
+When a device has had data for more than 3 s, the Selection panel shall name the values the scene wants from it that were never received: the first four, and how many more.
+<<<
+VERIFIED_BY: app/src/ui/views/scene/devices.rs: values_that_never_came_are_named.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-129
+
+[REQUIREMENT]
+UID: LLR-1109
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/scene/devices.rs
+TITLE: Devices a 3D view waits for
+STATEMENT: While a device the scene names has no data, the 3D view shall name it over the picture.
+VERIFIED_BY: app/src/ui/views/scene/devices.rs: the_view_names_the_devices_it_waits_for.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-129
+
+[REQUIREMENT]
+UID: LLR-1110
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/pose.rs
+TITLE: The camera goes on without a jump
+STATEMENT: >>>
+When what the camera follows changes, the 3D view shall move the camera there within 1.5 s, slowly at both ends, unless the two are 1 km or more apart. When the user has moved the camera, it shall keep its heading, height and distance until the user changes them or chooses what it follows.
+<<<
+VERIFIED_BY: >>>
+scene/src/pose.rs: the_camera_glides_to_what_it_follows_next_and_keeps_a_distance_it_was_given; app/src/ui/views/scene/camera.rs: the_camera_is_on_its_way_for_a_while_after_what_it_follows_changes; app/src/tests/scene.rs: dragging_and_the_wheel_move_the_camera_and_a_double_click_puts_it_back.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+
+[REQUIREMENT]
+UID: LLR-1111
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/scene/jump.rs
+TITLE: A jump in the data is said
+STATEMENT: >>>
+While the value that `by` of `[veil]` names is not 0, the 3D view shall be dark and show the text of `[veil]` with that value. It shall take 0.4 s to grow dark and 0.4 s to grow light.
+<<<
+VERIFIED_BY: app/src/ui/views/scene/jump.rs: the_picture_is_dark_around_a_jump_of_the_data.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+
+[REQUIREMENT]
+UID: LLR-1113
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/gpu.rs
+TITLE: What the graphics device refuses is said
+STATEMENT: >>>
+When the graphics device refuses the work of a picture, the renderer shall return the reason in words instead of a picture. The renderer shall draw as many fires as a scene may have together with the glowing air of an entry.
+<<<
+VERIFIED_BY: >>>
+scene/src/gpu.rs: what_the_graphics_device_refuses_is_said_in_words, the_most_fires_a_scene_may_have_burn_through_a_hot_entry.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+
+[REQUIREMENT]
+UID: LLR-1115
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/earth.rs
+TITLE: The ground close by stays in its place
+STATEMENT: >>>
+The pattern of the ground close by shall be fixed to the Earth to within 1 cm, whatever the vehicle's latitude and longitude, so that the ground passes below a vehicle that moves.
+<<<
+VERIFIED_BY: scene/src/earth.rs: the_pattern_of_the_ground_stays_where_it_is_as_one_moves.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+
+[REQUIREMENT]
+UID: LLR-1116
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/scene/devices.rs
+TITLE: The source a 3D view reads a device from
+STATEMENT: >>>
+The 3D view shall read the values of a device from a source that was read with the device file of that name, live or recorded. Of several, it shall take a recording in a replay and a connected source otherwise, then one that has data at the time shown, then the first in the list. In a replay, the values shall be those at the playhead.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/scene.rs: a_replayed_recording_moves_the_model_to_the_playhead.
+app/src/ui/views/scene/devices.rs: of_two_recordings_of_a_device_the_one_with_data_then_is_shown.
+app/src/devices/read/tests.rs: a_device_files_name_is_read_even_when_the_rest_is_of_a_newer_octant.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+
+[REQUIREMENT]
+UID: LLR-1117
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/sight.rs
+TITLE: What a narrow 3D view shows
+STATEMENT: >>>
+In a picture less than 1.35 times as wide as high, the camera shall see as far to the sides as at that shape, up to 2.4 times its usual width. The Selection panel shall show the camera's settings also while no source is open.
+<<<
+VERIFIED_BY: >>>
+scene/src/sight.rs: a_narrow_picture_shows_as_much_to_the_sides_as_a_wide_one.
+app/src/tests/scene.rs: the_camera_can_be_set_before_any_data_is_open.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+
+[REQUIREMENT]
+UID: LLR-1148
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/pose.rs
+TITLE: The Earth is right from any distance
+STATEMENT: >>>
+The camera shall stand up to 40,000 km from what it looks at. The Earth shall be drawn at its true size and shape from there, with up being up at the camera, and its bright edge shall be as thick from every height.
+<<<
+VERIFIED_BY: >>>
+scene/src/earth.rs: level_is_another_direction_where_one_looks_from. scene/src/pose.rs: from_far_away_up_is_up_where_the_camera_is.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+
+[REQUIREMENT]
+UID: LLR-1149
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/track.rs
+TITLE: Where a vehicle has been, with its altitude
+STATEMENT: >>>
+A track shall hold the altitude of each place in meters, whatever its unit. Seen from an eye, a line shall be no farther from the truth than a given share of the distance between them. The line that the 3D view hands to the scene for a vehicle seen from beside it shall go through the vehicle to within 1 cm.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/track.rs: what_is_near_an_eye_is_drawn_more_exactly_than_what_is_far. app/src/ui/views/tracks.rs: a_track_has_the_altitude_in_meters. app/src/ui/views/scene/path.rs: the_line_goes_through_a_vehicle_seen_from_beside_it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+
+[REQUIREMENT]
+UID: LLR-1150
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/flown.rs
+TITLE: The path flown as a wall
+STATEMENT: >>>
+The path flown shall be drawn as a wall from the ground to the vehicle's altitude in the colors it is given, dim after the moment shown, hidden by the Earth and by the model where these are nearer. Its lines shall follow the round Earth to within half a point of the picture, and shall be exact to 4 cm beside the vehicle, however far that has flown.
+<<<
+VERIFIED_BY: >>>
+scene/src/flown.rs: a_line_far_around_the_earth_does_not_cut_through_it, a_place_is_exact_to_centimetres_beside_the_vehicle, the_path_does_not_shake_however_far_the_vehicle_has_flown, nothing_flown_is_no_wall. scene/src/gpu.rs: the_path_flown_stands_in_its_colors_where_the_sight_says.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-139
+
+[REQUIREMENT]
+UID: LLR-1151
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/sight.rs
+TITLE: Where on a picture a place is
+STATEMENT: >>>
+A picture shall come with where on it any place on or above the Earth is, and with whether the place is behind the camera or hidden by the Earth.
+<<<
+VERIFIED_BY: >>>
+scene/src/sight.rs: a_place_is_where_the_picture_has_it, what_is_behind_the_camera_or_the_earth_is_nowhere.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-139
+
+[REQUIREMENT]
+UID: LLR-1152
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/pose.rs
+TITLE: A camera with the whole flight in sight
+STATEMENT: >>>
+The camera shall have the whole flight in sight, from its left to its right, and shall keep the vehicle in the picture on the way there. The wall shall show only when the camera is pulled back from the vehicle, by a share of the greatest altitude.
+<<<
+VERIFIED_BY: >>>
+scene/src/pose.rs: the_camera_goes_back_until_the_whole_flight_is_in_sight, the_wall_shows_when_the_camera_is_pulled_back_from_the_vehicle. scene/src/flown.rs: the_whole_flight_is_seen_from_its_side.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-139
+
+[REQUIREMENT]
+UID: LLR-1154
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/scene/path.rs
+TITLE: What the colors of the path say
+STATEMENT: >>>
+The wall along a vehicle's path shall have at every moment the color of the most severe of what holds then: an alarm, a warning, an engine that burns, or none. Its alerts shall be those of its position and those of the device its attitude comes from, when no other vehicle's attitude does. Moments of different devices shall be brought to one time. The path of a vehicle that is carried first shall begin when it is let go.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/scene/path.rs: the_wall_shows_the_most_severe_of_what_a_moment_has, a_number_is_on_above_its_bound_and_only_what_is_new_is_read, a_color_begins_and_ends_at_its_moment_between_two_places. app/src/tests/scene.rs: a_limit_passed_colors_the_wall_and_a_click_there_goes_to_the_alert.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-139
+
+[REQUIREMENT]
+UID: LLR-1155
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/scene/path.rs
+TITLE: A path that did not change
+STATEMENT: >>>
+The wall shall be made again only when a place was added, a color changed or the camera moved. Its upright lines shall be 1, 10, 60, 600, 3 600 or 36 000 s apart, the first of these that gives no more than 60.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/scene/path.rs: a_wall_that_is_the_same_is_not_made_again, the_upright_lines_are_few_enough_to_be_told_apart.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-139
+
+[REQUIREMENT]
+UID: LLR-1156
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/scene/camera.rs
+TITLE: To the whole flight and back
+STATEMENT: >>>
+A button of the 3D view shall take the camera back until the whole flight is in sight, and another beside the vehicle again, where it was before. The camera shall glide both ways, slow at both ends. It shall turn slowly with the direction that has the flight from left to right until the user turns it by hand.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/scene/camera.rs: it_glides_back_to_the_whole_flight_and_to_the_vehicle_again, it_turns_slowly_with_the_side_of_the_flight_until_turned_by_hand, each_of_the_two_cameras_is_moved_by_itself, the_camera_is_on_its_way_for_a_while_after_what_it_follows_changes. app/src/tests/scene.rs: the_path_flown_is_a_wall_whose_places_and_times_are_the_datas.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-139
+
+[REQUIREMENT]
+UID: LLR-1157
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/scene/marks.rs
+TITLE: The path under the pointer
+STATEMENT: >>>
+The pointer on the wall, from its foot to its top, shall mark that moment in the other views too, and say the vehicle's name, the time, the altitude and the alert there. A click shall go to the alert, or take a replay to the moment. The view itself shall not go to a moment it marks.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/scene/marks.rs: the_wall_is_hit_between_its_foot_and_its_top_only, the_distance_of_the_upright_lines_is_said_in_a_round_unit. app/src/tests/scene.rs: the_path_flown_is_a_wall_whose_places_and_times_are_the_datas, a_limit_passed_colors_the_wall_and_a_click_there_goes_to_the_alert.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-139
+
+[REQUIREMENT]
+UID: LLR-1158
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/shaders/earth.wgsl
+TITLE: The Earth from far above
+STATEMENT: >>>
+From 220 km up the Earth shall be drawn as land and sea under a haze that goes over into the air at its edge, without clouds and without a mirrored sun, so that nothing hides the path flown. From 40 km up it shall go over to that by degrees.
+<<<
+VERIFIED_BY: scene/src/gpu.rs: from_far_above_no_cloud_and_no_mirrored_sun_lies_over_the_earth.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-139
+
+[REQUIREMENT]
+UID: LLR-1159
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/track.rs
+TITLE: The path of live data ends at the vehicle
+STATEMENT: >>>
+The path of a vehicle whose data is live shall end, in the 3D view and on the map, at the place where the vehicle is drawn at that moment, also while newer places have arrived, and shall go to it by the newest places as they came, so that nothing already drawn behind the vehicle moves.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/track.rs: a_way_still_flown_ends_at_the_vehicle_and_stays_as_it_was_behind_it. app/src/ui/views/scene/path.rs: a_live_wall_ends_where_the_vehicle_is_drawn_and_not_at_the_newest_data.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-139
+
+[REQUIREMENT]
+UID: LLR-1170
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/scene/devices.rs
+TITLE: A 3D view shows one flight
+STATEMENT: >>>
+While a flight is chosen as A, the 3D view shall read every value from the sources of that flight only. Without a choice it shall read them from all sources.
+<<<
+VERIFIED_BY: app/src/tests/flights.rs: the_flight_shown_is_read_from_its_own_recording.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-140
+
+[REQUIREMENT]
+UID: LLR-1171
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/scene/devices.rs
+TITLE: What stands in for a value
+STATEMENT: >>>
+Where a scene file names several channels for a value, separated by ` or `, the 3D view shall read the first that the source of its device has. While two flights are compared, it shall read the first that both have, if there is one.
+<<<
+VERIFIED_BY: >>>
+scene/src/description.rs: a_value_may_name_what_stands_in_for_it. app/src/ui/views/scene/devices.rs: a_value_stands_in_for_one_that_the_data_does_not_have.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-129
+
+[REQUIREMENT]
+UID: LLR-1172
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/scene/path.rs
+TITLE: The second flight in 3D
+STATEMENT: >>>
+While two flights are compared, the path of A shall be a wall whose top is in the color of A, and that of B a line at its height and one on the ground in the color of B, but for the places where a limit was passed. What was recorded shall be shown to its end, and weaker from the moment shown on.
+<<<
+VERIFIED_BY: >>>
+scene/src/flown.rs: a_place_is_exact_to_centimetres_beside_the_vehicle. scene/src/gpu.rs: of_two_flights_one_has_an_edge_of_its_color_and_the_other_no_wall. app/src/ui/views/scene/path.rs: the_second_of_two_flights_has_its_own_color_but_where_a_limit_was_passed. app/src/tests/flights.rs: the_flight_compared_is_a_line_beside_the_wall_of_the_first.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-140
+
+[REQUIREMENT]
+UID: LLR-1173
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/scene/versus.rs
+TITLE: How the two flights are apart
+STATEMENT: >>>
+While two flights are compared, a card in the 3D view shall say, for the moment shown or that of the path under the pointer, the altitude of each, how much higher B is, how far the two are from each other, and how much later the newest phase that both have begun came in B. It shall compare the last vehicle of the scene file that both flights have on its own by then. A mark with its letter shall stand at the place of each.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/scene/versus.rs: the_card_says_how_high_each_is_and_how_the_second_differs, the_last_vehicle_that_both_have_on_its_own_is_compared, a_length_is_said_in_a_fitting_unit_and_a_flight_in_its_own, two_places_are_as_far_apart_as_they_are_on_the_earth.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-140
+
+[REQUIREMENT]
+UID: LLR-1188
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/studio.rs
+TITLE: One graphics device for all pictures
+STATEMENT: >>>
+The 3D views and the maps shall draw with one graphics device. The first of them shall open it, and it shall be given up with the last. The programs, the Earth's pictures and the noise shall be put on it once, each when it is first needed. What is wrong with the work of one view shall not be said to another. After the device was lost, or a part could not be made, the next view that opens shall open the device anew.
+<<<
+VERIFIED_BY: >>>
+scene/src/studio.rs: all_who_draw_share_one_device_until_it_is_lost, a_part_that_could_not_be_made_is_not_kept_for_the_next.
+scene/src/gpu.rs: scenes_that_share_a_studio_draw_side_by_side_as_each_would_alone.
+app/src/drawing.rs: the_studio_is_kept_while_a_view_draws.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+- TYPE: Parent
+  VALUE: HLR-133
+
+[REQUIREMENT]
+UID: LLR-1189
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/drawing.rs
+TITLE: A drawing thread that fails
+STATEMENT: >>>
+When a picture fails after others were drawn, the thread shall open the graphics device anew and draw the picture once more. When that fails too, when the first picture fails, when the thread cannot start and when it panics, the view shall say why there is no picture.
+<<<
+VERIFIED_BY: >>>
+app/src/drawing.rs: what_draws_is_opened_anew_when_it_fails_after_it_has_served, a_first_picture_that_fails_is_not_tried_again, a_thread_that_fails_or_panics_says_why.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+- TYPE: Parent
+  VALUE: HLR-133
+
+[REQUIREMENT]
+UID: LLR-1199
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/pose.rs
+TITLE: An altitude that is no number
+STATEMENT: >>>
+When the altitude of a vehicle is not a finite number, and no finite one before it is held, the 3D view shall show the vehicle at the height it has at the altitude 0.
+<<<
+VERIFIED_BY: scene/src/pose.rs: a_height_that_is_no_number_leaves_the_vehicle_on_the_ground.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+
+[REQUIREMENT]
+UID: LLR-1204
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/elevation.rs
+TITLE: The height of the ground comes from elevation files
+STATEMENT: >>>
+The core shall read an elevation file in the .hgt format, of 1,201 or 3,601 points a side, that lies where its name says, and shall give the ground's height over mean sea level at a place inside it, taken between the four points around it. It shall give no height outside the file or beside a point that was not measured, shall count a height no ground has as not measured, and shall refuse bytes of any other length.
+<<<
+VERIFIED_BY: >>>
+origin/src/elevation.rs: a_tile_is_named_by_its_south_west_corner, a_height_lies_between_the_points_around_it, beside_a_point_that_was_not_measured_there_is_no_height, a_height_no_ground_has_counts_as_not_measured, half_the_points_show_the_same_ground, bytes_that_are_no_square_of_either_size_are_refused.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-145
+
+[REQUIREMENT]
+UID: LLR-1205
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/relief.rs
+TITLE: Real ground is drawn around the camera
+STATEMENT: >>>
+The 3D view shall draw the ground around the camera from heights it is given, with points about 31 m apart close by and farther apart with the distance. It shall draw the sea at its own height where a file has a depth, keep the ground level under a part of the model that is ground itself, and keep the camera above the ground. The foot of the path flown shall follow the ground.
+<<<
+VERIFIED_BY: >>>
+scene/src/relief.rs: a_grid_begins_on_a_point_of_the_next_and_inside_it, the_height_drawn_is_the_height_asked_for, the_depth_of_the_sea_is_not_its_height_but_low_land_is, it_serves_a_camera_until_that_is_too_far_from_its_middle. scene/src/gpu.rs: a_mountain_stands_where_the_heights_say_and_the_camera_above_it. scene/src/flown.rs: the_foot_follows_the_ground_between_two_spots.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-145
+
+[REQUIREMENT]
+UID: LLR-1206
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/terrain.rs
+TITLE: Elevation files are read from the Terrain folder
+STATEMENT: >>>
+The app shall read the elevation files in Documents/Octant/Terrain on a worker, the nearest to the camera first, and shall go on without one that cannot be used. The Selection panel shall say whether the ground at the camera is real, and name the file that is missing when it is not. A height above the ground shall be shown only where a file has the ground: beside the last file the ground runs down to the sea, and nothing is measured from it.
+<<<
+VERIFIED_BY: >>>
+app/src/terrain.rs: the_nearest_files_come_first_and_then_the_rest, without_files_there_is_no_ground, how_far_a_tile_is_counts_from_its_edge_and_over_the_date_line. app/src/tests/scene.rs: an_elevation_file_puts_the_real_ground_under_the_flight. origin/src/elevation/stack.rs: the_ground_beside_the_last_tile_runs_out_without_a_cliff, ground_seen_from_afar_is_a_mean_and_not_a_single_point, a_point_that_was_not_measured_is_filled_from_those_around_it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-145
+
+[REQUIREMENT]
+UID: LLR-1219
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/scene/devices.rs
+TITLE: Units and files without a device
+STATEMENT: >>>
+The 3D view shall take angles in degrees and lengths in metres whatever unit their channels have, and shall take a file read without a device file for the device that has the file's name without its ending.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/scene/devices.rs: a_file_without_a_device_is_known_by_its_name_and_its_units_are_understood.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-130
+
+[REQUIREMENT]
+UID: LLR-1220
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/scene/path.rs
+TITLE: Path of what is placed in metres
+STATEMENT: >>>
+The 3D view shall draw the path of a vehicle that is placed in metres to 1 cm, and whole where it lies on the ground. While the scene names no place on the Earth, it shall neither draw real ground nor ask for its file.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/tracks.rs: a_place_in_metres_is_that_far_from_where_they_begin.
+
+scene/src/flown.rs: a_place_is_exact_to_centimetres_beside_the_vehicle.
+
+app/src/tests/sample_drive.rs: the_sample_drive_moves_its_scene.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-139
+
+[REQUIREMENT]
+UID: LLR-1222
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/flights.rs
+TITLE: A live run against a recorded one
+STATEMENT: >>>
+While a device is connected and a recording of it is open, the 3D view shall compare the two as it does two recordings.
+<<<
+VERIFIED_BY: app/src/tests/flights.rs: a_flight_that_is_live_is_compared_with_a_recorded_one.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-140

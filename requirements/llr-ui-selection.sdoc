@@ -1,0 +1,196 @@
+[DOCUMENT]
+TITLE: Low-level requirements: ui selection
+UID: OCTANT-LLR-UI-SELECTION
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-235
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/selection.rs
+TITLE: Selection header
+STATEMENT: The Selection panel shall head its content with the active view's title and its kind, time series.
+VERIFIED_BY: app/src/tests/selection.rs: the_header_follows_the_active_view.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-053
+
+[REQUIREMENT]
+UID: LLR-236
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/selection.rs
+TITLE: Channel rows
+STATEMENT: >>>
+The Selection panel's Channels section shall show per channel its color, label and value, with ↑ and ↓ buttons that reorder it and a × button that removes it.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/selection.rs: down_reorders_the_legend_and_the_lanes, remove_and_add_channel_change_the_plot.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-053
+
+[REQUIREMENT]
+UID: LLR-237
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/selection.rs
+TITLE: Add channel
+STATEMENT: >>>
+The Selection panel's Add channel… menu shall list the loaded channels the plot does not hold and add the one chosen.
+<<<
+VERIFIED_BY: app/src/tests/selection.rs: remove_and_add_channel_change_the_plot.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-053
+
+[REQUIREMENT]
+UID: LLR-238
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/selection.rs
+TITLE: Display section
+STATEMENT: >>>
+The Selection panel's Display section shall offer Stacking (Overlay, Lanes), Rows (Bars, Steps) for a lanes plot, Show samples, Legend (Names, Values), Marker (Dash, Dot) and Hover (Tooltip, Pinned, Off).
+<<<
+VERIFIED_BY: >>>
+app/src/tests/selection.rs: the_stacking_switches_the_drawing; app/src/tests/display_options.rs.
+app/src/tests/overlay.rs: switching_to_lanes_shows_the_gutters_and_back.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-053
+- TYPE: Parent
+  VALUE: HLR-060
+
+[REQUIREMENT]
+UID: LLR-239
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/selection.rs
+TITLE: Value axis section
+STATEMENT: >>>
+The Selection panel's Value axis section shall set an overlay plot's value range to Automatic or to a Manual low and high.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/selection.rs: a_manual_range_from_the_panel_shows_on_the_axis, the_menu_and_the_panel_make_the_same_range.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-053
+
+[REQUIREMENT]
+UID: LLR-240
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/selection.rs
+TITLE: Measurement section
+STATEMENT: >>>
+The Selection panel's Measurement section shall show the times of the active plot's cursors, their difference and a Clear cursors button.
+<<<
+VERIFIED_BY: app/src/tests/selection.rs: clear_cursors_clears_them.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-053
+
+[REQUIREMENT]
+UID: LLR-241
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/settings.rs
+TITLE: Menus open only by right-click
+STATEMENT: >>>
+settings::context_menu shall open its menu only on a right-click inside the visible part of its rectangle.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/settings.rs: a_menu_opens_only_inside_the_visible_part_of_its_lane; app/src/tests/lanes.rs: a_menu_opens_only_where_its_lane_is_visible.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-052
+
+[REQUIREMENT]
+UID: LLR-242
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/settings.rs
+TITLE: Range fields prefilled
+STATEMENT: >>>
+The value range fields shall start from the manual range when there is one, else from the range shown, else 0 to 1, and shall be filled again when the manual range or, while the range is automatic, the range shown changes, but never while one of them is being edited.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/settings.rs: the_range_fields_start_from_the_range_or_the_fit.
+app/src/tests/selection.rs: the_range_fields_show_the_range_shown_and_follow_a_new_range.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-053
+
+[REQUIREMENT]
+UID: LLR-342
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/inspector.rs
+TITLE: Selection of a readouts view
+STATEMENT: >>>
+While a readouts view is active, the Selection panel shall show the view's title and kind and its Limits section, and no other section.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/readouts.rs: the_selection_panel_of_a_readouts_view_has_its_header_and_its_limits_and_no_measurement.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-076
+
+[REQUIREMENT]
+UID: LLR-921
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/limits_editor.rs
+TITLE: The Selection panel sets a channel's limits and says why it refuses them
+STATEMENT: >>>
+The Selection panel of a plot or a readouts view shall have a Limits section with fields for a number channel's warning low and high, alarm low and high, range min and max, and hold time in seconds, an Apply that sets them, a Reset that gives back the source's, and the reason a refused entry is refused under its field. It shall set the limits of a channel the view shows: the one picked while it is there, else the first. For an on/off or state channel it shall show each state with a choice of no alert, warning or alarm, set at once.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/limits.rs: the_editor_applies_limits_and_says_why_it_refuses_them, the_editor_goes_on_with_a_channel_of_the_view_when_the_picked_one_leaves_it.
+app/src/tests/alerts.rs: a_state_chosen_in_the_selection_panel_raises_an_alert.
+app/src/tests/readouts.rs: the_selection_panel_of_a_readouts_view_has_its_header_and_its_limits_and_no_measurement.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-119
+
+[REQUIREMENT]
+UID: LLR-1044
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/selection.rs
+TITLE: The selected channel's values
+STATEMENT: >>>
+For a plot, the Selection panel shall show above its sections the selected number channel, its value as the legend gives it, and its least, greatest and mean value and standard deviation over the visible range, the last two by the measurement table's basis; the first number channel shall be selected until another's name is clicked, and clicking the selected one's name shall close its values.
+<<<
+VERIFIED_BY: app/src/tests/selection.rs: the_selected_channel_shows_its_least_greatest_and_mean_value_in_view.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-053
+
+[REQUIREMENT]
+UID: LLR-1074
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/selection.rs
+TITLE: The selected channel's values over many samples
+STATEMENT: >>>
+While 50 000 samples or more of the selected channel are in view, the Selection panel shall work out its least, greatest and mean value and standard deviation at most 10 times a second; with fewer, on every frame.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/selection.rs: the_values_of_many_samples_follow_ten_times_a_second_and_of_few_at_once.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-053

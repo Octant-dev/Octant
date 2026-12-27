@@ -1,0 +1,133 @@
+# An Octant device file. The format is described in docs/DEVICE-FORMAT.md.
+# The launch vehicle: engines, steering, staging, orbit.
+# The messages are those of flight/computer/common/protocol.h.
+octant-device = 1
+name = "Rocket computer"
+
+[match]
+udp = 9001
+
+[serial]
+baud = 115200
+
+[framing]
+mode = "marker-by-id"
+marker = [0xAA, 0x55]
+id_offset = 2
+
+# 50 Hz: phase, attitude and every command.
+[[message]]
+id = 0x20
+endian = "little"
+time = { field = "t_ms", unit = "ms" }
+checksum = { kind = "crc16-ccitt", over = "frame", at = "end" }
+fields = [
+  { skip = 3 },
+  { name = "t_ms", type = "u32" },
+  { name = "phase", type = "u8", label = "Phase", kind = "state", states = ["Pad", "Ignition", "Lift-off", "Boost", "Core", "Staging", "Upper stage", "Settle", "Released", "Abort"] },
+  { name = "att_w", type = "i16", label = "Attitude w", scale = 0.00003051850947599719 },
+  { name = "att_x", type = "i16", label = "Attitude x", scale = 0.00003051850947599719 },
+  { name = "att_y", type = "i16", label = "Attitude y", scale = 0.00003051850947599719 },
+  { name = "att_z", type = "i16", label = "Attitude z", scale = 0.00003051850947599719 },
+  { name = "main1_throttle", type = "u16", label = "Main engine 1 throttle", unit = "%", scale = 0.01, range = [0, 100] },
+  { name = "main2_throttle", type = "u16", label = "Main engine 2 throttle", unit = "%", scale = 0.01, range = [0, 100] },
+  { name = "upper1_throttle", type = "u16", label = "Upper engine 1 throttle", unit = "%", scale = 0.01, range = [0, 100] },
+  { name = "upper2_throttle", type = "u16", label = "Upper engine 2 throttle", unit = "%", scale = 0.01, range = [0, 100] },
+  { name = "main1_pitch", type = "i16", label = "Main engine 1 tilt, pitch", unit = "deg", scale = 0.001 },
+  { name = "main1_yaw", type = "i16", label = "Main engine 1 tilt, yaw", unit = "deg", scale = 0.001 },
+  { name = "main2_pitch", type = "i16", label = "Main engine 2 tilt, pitch", unit = "deg", scale = 0.001 },
+  { name = "main2_yaw", type = "i16", label = "Main engine 2 tilt, yaw", unit = "deg", scale = 0.001 },
+  { name = "upper1_pitch", type = "i16", label = "Upper engine 1 tilt, pitch", unit = "deg", scale = 0.001 },
+  { name = "upper1_yaw", type = "i16", label = "Upper engine 1 tilt, yaw", unit = "deg", scale = 0.001 },
+  { name = "upper2_pitch", type = "i16", label = "Upper engine 2 tilt, pitch", unit = "deg", scale = 0.001 },
+  { name = "upper2_yaw", type = "i16", label = "Upper engine 2 tilt, yaw", unit = "deg", scale = 0.001 },
+  { name = "jets", type = "u8", bits = { jet_roll_p = 0, jet_roll_n = 1, jet_pitch_p = 2, jet_pitch_n = 3, jet_yaw_p = 4, jet_yaw_n = 5 } },
+  { name = "events", type = "u16", bits = { srb_ignite = 0, release = 1, srb_separate = 2, fairing_separate = 3, stage_separate = 4, craft_separate = 5 } },
+]
+
+# 10 Hz: where it is, from its own instruments.
+[[message]]
+id = 0x21
+endian = "little"
+time = { field = "t_ms", unit = "ms" }
+checksum = { kind = "crc16-ccitt", over = "frame", at = "end" }
+fields = [
+  { skip = 3 },
+  { name = "t_ms", type = "u32" },
+  { name = "latitude", type = "i32", label = "Latitude", unit = "deg", scale = 0.0000001 },
+  { name = "longitude", type = "i32", label = "Longitude", unit = "deg", scale = 0.0000001 },
+  { name = "altitude", type = "f32", label = "Altitude", unit = "m" },
+  { name = "downrange", type = "f32", label = "Downrange", unit = "km" },
+  { name = "speed_inertial", type = "f32", label = "Speed, inertial", unit = "m/s" },
+  { name = "speed_ground", type = "f32", label = "Speed over ground", unit = "m/s" },
+  { name = "climb", type = "f32", label = "Climb rate", unit = "m/s" },
+  { name = "roll", type = "f32", label = "Roll", unit = "deg" },
+  { name = "pitch", type = "f32", label = "Pitch", unit = "deg" },
+  { name = "heading", type = "f32", label = "Heading", unit = "deg" },
+  { name = "apogee", type = "f32", label = "Highest point of orbit", unit = "km" },
+  { name = "perigee", type = "f32", label = "Lowest point of orbit", unit = "km" },
+  { name = "inclination", type = "f32", label = "Orbit inclination", unit = "deg" },
+  { name = "load", type = "f32", label = "Load", unit = "g", limits = { warning = { high = 4 }, alarm = { high = 5 } } },
+  { name = "q", type = "f32", label = "Dynamic pressure", unit = "kPa", limits = { warning = { high = 33 }, alarm = { high = 40 } } },
+]
+
+# 10 Hz: combustion in every engine, and what is left in the tanks.
+[[message]]
+id = 0x22
+endian = "little"
+time = { field = "t_ms", unit = "ms" }
+checksum = { kind = "crc16-ccitt", over = "frame", at = "end" }
+fields = [
+  { skip = 3 },
+  { name = "t_ms", type = "u32" },
+  { name = "main1_pc", type = "u16", label = "Main engine 1 chamber pressure", unit = "bar", scale = 0.01, range = [0, 150] },
+  { name = "main1_temp", type = "u16", label = "Main engine 1 chamber temperature", unit = "K", limits = { warning = { high = 3700 }, alarm = { high = 3850 } } },
+  { name = "main1_flow", type = "u16", label = "Main engine 1 propellant flow", unit = "kg/s", scale = 0.1 },
+  { name = "main1_mix", type = "u16", label = "Main engine 1 mixture ratio", scale = 0.001 },
+  { name = "main1_thrust", type = "u16", label = "Main engine 1 thrust", unit = "kN", scale = 0.1 },
+  { name = "main2_pc", type = "u16", label = "Main engine 2 chamber pressure", unit = "bar", scale = 0.01, range = [0, 150] },
+  { name = "main2_temp", type = "u16", label = "Main engine 2 chamber temperature", unit = "K", limits = { warning = { high = 3700 }, alarm = { high = 3850 } } },
+  { name = "main2_flow", type = "u16", label = "Main engine 2 propellant flow", unit = "kg/s", scale = 0.1 },
+  { name = "main2_mix", type = "u16", label = "Main engine 2 mixture ratio", scale = 0.001 },
+  { name = "main2_thrust", type = "u16", label = "Main engine 2 thrust", unit = "kN", scale = 0.1 },
+  { name = "srb1_pc", type = "u16", label = "Booster 1 chamber pressure", unit = "bar", scale = 0.01, range = [0, 100] },
+  { name = "srb1_temp", type = "u16", label = "Booster 1 chamber temperature", unit = "K" },
+  { name = "srb1_thrust", type = "u16", label = "Booster 1 thrust", unit = "kN", scale = 0.1 },
+  { name = "srb2_pc", type = "u16", label = "Booster 2 chamber pressure", unit = "bar", scale = 0.01, range = [0, 100] },
+  { name = "srb2_temp", type = "u16", label = "Booster 2 chamber temperature", unit = "K" },
+  { name = "srb2_thrust", type = "u16", label = "Booster 2 thrust", unit = "kN", scale = 0.1 },
+  { name = "srb3_pc", type = "u16", label = "Booster 3 chamber pressure", unit = "bar", scale = 0.01, range = [0, 100] },
+  { name = "srb3_temp", type = "u16", label = "Booster 3 chamber temperature", unit = "K" },
+  { name = "srb3_thrust", type = "u16", label = "Booster 3 thrust", unit = "kN", scale = 0.1 },
+  { name = "srb4_pc", type = "u16", label = "Booster 4 chamber pressure", unit = "bar", scale = 0.01, range = [0, 100] },
+  { name = "srb4_temp", type = "u16", label = "Booster 4 chamber temperature", unit = "K" },
+  { name = "srb4_thrust", type = "u16", label = "Booster 4 thrust", unit = "kN", scale = 0.1 },
+  { name = "upper1_pc", type = "u16", label = "Upper engine 1 chamber pressure", unit = "bar", scale = 0.01, range = [0, 50] },
+  { name = "upper1_temp", type = "u16", label = "Upper engine 1 chamber temperature", unit = "K", limits = { warning = { high = 3400 }, alarm = { high = 3550 } } },
+  { name = "upper1_flow", type = "u16", label = "Upper engine 1 propellant flow", unit = "kg/s", scale = 0.01 },
+  { name = "upper1_mix", type = "u16", label = "Upper engine 1 mixture ratio", scale = 0.001 },
+  { name = "upper1_thrust", type = "u16", label = "Upper engine 1 thrust", unit = "kN", scale = 0.1 },
+  { name = "upper2_pc", type = "u16", label = "Upper engine 2 chamber pressure", unit = "bar", scale = 0.01, range = [0, 50] },
+  { name = "upper2_temp", type = "u16", label = "Upper engine 2 chamber temperature", unit = "K", limits = { warning = { high = 3400 }, alarm = { high = 3550 } } },
+  { name = "upper2_flow", type = "u16", label = "Upper engine 2 propellant flow", unit = "kg/s", scale = 0.01 },
+  { name = "upper2_mix", type = "u16", label = "Upper engine 2 mixture ratio", scale = 0.001 },
+  { name = "upper2_thrust", type = "u16", label = "Upper engine 2 thrust", unit = "kN", scale = 0.1 },
+  { name = "core_fuel", type = "u16", label = "Core propellant", unit = "%", scale = 0.01, range = [0, 100] },
+  { name = "upper_fuel", type = "u16", label = "Upper-stage propellant", unit = "%", scale = 0.01, range = [0, 100] },
+]
+
+# 5 Hz: faults and timing.
+[[message]]
+id = 0x23
+endian = "little"
+time = { field = "t_ms", unit = "ms" }
+checksum = { kind = "crc16-ccitt", over = "frame", at = "end" }
+fields = [
+  { skip = 3 },
+  { name = "t_ms", type = "u32" },
+  { name = "faults", type = "u16", bits = { fault_main_engine = 0, fault_upper_engine = 1, fault_gnss = 3, fault_attitude = 4 } },
+  { name = "time_to_go", type = "f32", label = "Time to engine cut-off", unit = "s" },
+  { name = "missed", type = "u16", label = "Sensor messages missed" },
+  { name = "bad_frames", type = "u16", label = "Broken frames received" },
+  { name = "step_us", type = "u16", label = "Thinking time", unit = "us", scale = 0.5, limits = { warning = { high = 10000 }, alarm = { high = 18000 } } },
+]

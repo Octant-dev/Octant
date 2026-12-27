@@ -1,0 +1,276 @@
+[DOCUMENT]
+TITLE: Low-level requirements: ui readouts
+UID: OCTANT-LLR-UI-READOUTS
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-332
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/readouts/card.rs
+TITLE: Card content
+STATEMENT: >>>
+A readouts card shall show its channel's label and unit in capitals, its value as a headline number, the channel's path, and the time of the sample the value is from, measured from the time origin.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/readouts/tests.rs: the_card_of_a_float_shows_value_unit_path_and_time, the_card_of_an_integer_groups_thousands, the_card_of_an_on_off_channel_reads_true_or_false, the_card_of_a_state_channel_reads_its_label, headline_numbers_shorten_with_magnitude, headline_precision_follows_the_rounded_magnitude, headlines_never_show_a_negative_zero.
+app/src/tests/readouts.rs: a_channel_added_from_sources_appears_as_a_card.
+app/src/tests/snapshots/views.rs: readout_cards_match_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-076
+
+[REQUIREMENT]
+UID: LLR-333
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/readouts/card.rs
+TITLE: Card without a value
+STATEMENT: >>>
+If a card's channel has no sample and no plot is hovered, or is not loaded, then the card shall show a dash as its value and `no value yet` or `missing`, respectively, as its time.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/readouts/tests.rs: a_card_before_the_first_sample_has_no_value, a_channel_with_no_samples_has_no_last_sample, the_card_of_a_missing_channel_is_marked_missing.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-076
+
+[REQUIREMENT]
+UID: LLR-334
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/readouts/card.rs
+TITLE: Time a card reads
+STATEMENT: >>>
+A card shall show its channel's value at the time under the pointer while the pointer is over a linked plot, in every frame, its value at the playhead while a recording is replayed (after the channel's last sample, that sample), and the channel's last sample otherwise, as LLR-959 says; where the channel has no value at that time (inside one of its gaps, before its first sample or after its last: Channel::has_value_at) the card shall say no data.
+<<<
+RATIONALE: >>>
+The hover time is not state: the plots share it for one frame, and the cards read it from there. It is a reading, not a live display, so it is not held.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/readouts/tests.rs: a_card_reads_the_hover_time_when_there_is_one_else_the_last_sample, a_card_in_a_gap_or_after_the_last_sample_says_no_data, under_a_plots_pointer_the_card_shows_the_value_there_every_frame_and_holds_again_after.
+app/src/tests/readouts.rs: a_card_follows_a_linked_plots_pointer_and_returns_to_the_last_sample, a_card_follows_a_replay_and_returns_to_the_last_sample.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-076
+
+[REQUIREMENT]
+UID: LLR-335
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/readouts/sheet.rs
+TITLE: Card scale
+STATEMENT: >>>
+All cards of a readouts view shall draw their text, icons, padding, spacing, gauge arcs and bars at one factor. It shall be 1 for a card 400 points wide whose lines all fit in its height at that factor; for a narrower or lower card the smaller of its width divided by 400 points and its height divided by that of its lines, but at least 0.7; and for a card higher than 166 points and wider than 400 the smaller of its width divided by 400 points and its height divided by 166 points, but at most 2.
+<<<
+RATIONALE: >>>
+400 × 166 points is the size of a card in a 1920 × 1080 window at 100 %, six cards in a 3 × 2 grid (about 413 × 176); the whole card shrinks together on a smaller display and grows together in a larger card, so it looks the same at every size. The ceiling of 2 keeps a very large card's text from growing past a readable proportion of its header.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/readouts/sheet.rs: a_card_is_full_size_from_400_by_129_and_grows_beyond_166.
+app/src/tests/readouts.rs: a_cards_text_grows_with_the_card_above_the_reference, all_numbers_of_a_view_are_as_large_and_as_high_up_as_each_other.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-076
+
+[REQUIREMENT]
+UID: LLR-336
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/readouts/sheet.rs
+TITLE: Card grid
+STATEMENT: >>>
+The readouts view shall lay its cards in a grid of equal cells, each a whole number of pixels wide and high, with as many columns as let the cards be drawn largest, sizes at which cards are drawn in full counting as equal; of equal ways it shall take the one with the fewest empty cells, and then the one nearest to 3 columns. Where the cards have no room at the least factor of LLR-335, they shall keep the size they need there and the view shall scroll.
+<<<
+RATIONALE: >>>
+A fixed number of columns made cards low and wide in a low view: eight cards in 1910 × 240 points were 80 points high, too low for what they hold.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/readouts/sheet.rs: cards_with_room_stand_three_side_by_side_and_leave_few_places_empty, every_card_has_the_same_size_and_is_beside_the_next, eight_cards_in_a_low_wide_view_stand_four_by_two_at_a_readable_size, cards_without_room_keep_the_least_size_and_the_view_scrolls.
+app/src/tests/readouts.rs: more_cards_than_have_room_scroll.
+app/src/tests/snapshots/views.rs: readout_cards_match_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-076
+
+[REQUIREMENT]
+UID: LLR-337
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/readouts/sheet.rs, app/src/ui/views/readouts/figure.rs
+TITLE: The parts of a card
+STATEMENT: >>>
+The title, the value, the bar, the channel's path and the time of a card shall each have a place of their own, at the same places in every card of a view, none of which overlaps another at any size of the view. A card too low for all of them at 0.85 of its full size shall leave out the path, then the time, and say what it left out under the pointer.
+
+All numbers of a view shall be drawn in one size, reduced for all when the widest has no room, but to no less than half. The size shall be chosen for the most characters each number has had; the unit after a number shall make room for a longer one at once, and come back to a shorter one after 0.75 s. A gauge's ring shall be the smallest that holds the widest headline that the ranges and limits of the view's gauges can show, around the number, with the unit under it and inside the ring; in a card too low for one around a number of at least 0.85 of the common size, the number shall be where every other card has it, at the left edge and in the common size, and the ring after it at the right edge, as high as there is room.
+<<<
+RATIONALE: >>>
+Parts laid out card by card, each from its own edge, ran into each other in low cards: the number was printed over the path, and gauges shrank to a few points. With one layout made for the view, what does not fit gives way in a known order. Sizing the ring from the number keeps the number readable; a ring sized from the widest headline does not breathe as the value changes. With the ring first, the values of a view started at two different edges and could not be read down a column.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/readouts/sheet.rs: no_part_of_a_card_ever_runs_into_another, a_shorter_card_gives_up_the_path_then_the_time.
+app/src/tests/readouts.rs: nothing_in_a_card_touches_anything_else_at_any_size, all_numbers_of_a_view_are_as_large_and_as_high_up_as_each_other, a_gauges_number_lies_inside_its_ring_or_before_it, a_gauge_too_low_for_a_ring_around_its_number_has_it_at_the_right, all_values_start_at_one_left_edge_and_a_ring_ends_where_a_bar_does, a_gauges_unit_is_centered_under_its_number_inside_the_ring, a_bars_track_sits_a_scaled_gap_under_its_number_at_every_card_size.
+app/src/tests/live/follow.rs: a_cards_unit_comes_back_to_a_shorter_number_and_the_size_stays.
+app/src/tests/snapshots/views.rs: large_cards_match_baseline, limit_cards_match_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-076
+
+[REQUIREMENT]
+UID: LLR-338
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/readouts.rs
+TITLE: Empty readouts view
+STATEMENT: A readouts view with no channels shall say that a channel's swatch in Sources adds one.
+VERIFIED_BY: app/src/tests/readouts.rs: new_readouts_in_the_panel_menu_adds_a_readouts_tab.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-076
+
+[REQUIREMENT]
+UID: LLR-339
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/readouts/header.rs
+TITLE: Removing a card
+STATEMENT: >>>
+When the user chooses Remove from view in a card's menu, the readouts view shall stop showing that card's channel.
+<<<
+VERIFIED_BY: app/src/tests/readouts.rs: a_cards_menu_removes_it_from_the_view.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-076
+
+[REQUIREMENT]
+UID: LLR-680
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/readouts/draw.rs
+TITLE: No card size makes the readouts view panic
+STATEMENT: >>>
+A readouts card shall draw without panicking at any size, and a card with no room inside its padding shall draw nothing but its frame.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/readouts.rs: cards_of_any_size_draw_without_panicking.
+app/src/ui/views/readouts/tests.rs: a_card_in_a_gap_or_after_the_last_sample_says_no_data.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-076
+
+[REQUIREMENT]
+UID: LLR-917
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/readouts/header.rs, app/src/state/views/readouts.rs
+TITLE: A card is a number, a gauge or a bar, chosen in its menu
+STATEMENT: >>>
+A readout card's menu shall let the user draw the card as a number, a gauge or a bar, kept for the card and dropped with it; a gauge or bar shall be offered only for a channel that has a range, and the menu shall say why it is not when it has none.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/limits.rs: a_card_style_is_chosen_in_the_menu_kept_and_dropped_with_the_card; a_gauge_or_bar_is_offered_only_with_a_range_and_the_menu_says_why.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-119
+
+[REQUIREMENT]
+UID: LLR-918
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/readouts/draw.rs, app/src/theme/palette.rs
+TITLE: A card paints its value by the level of the value
+STATEMENT: >>>
+A readout card shall paint its number, arc or bar in amber while the value is outside its warning limits and in red while it is outside its alarm limits, in the frame after a sample that puts it there arrives, in colours that keep 3:1 against the card in both colour schemes.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/limits.rs: a_card_paints_its_value_by_the_level_the_source_gives.
+app/src/tests/live/devices.rs: a_value_pushed_past_a_device_files_warning_limit_turns_its_card_amber_in_the_next_frame.
+app/src/theme/palette.rs: the_limit_colors_show_on_the_card_and_the_plot_in_both_palettes, a_level_is_its_own_color_and_normal_is_the_one_given.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-119
+
+[REQUIREMENT]
+UID: LLR-919
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/readouts/gauge.rs
+TITLE: A gauge and a bar fill to the value and mark the limits
+STATEMENT: >>>
+A gauge or bar shall fill from the low end of its range to the value, clamped to the range, and mark each limit inside the range with a tick in the colour of its level.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/readouts/gauge/tests.rs: a_value_fills_its_share_of_the_range_clamped; each_limit_inside_the_range_is_a_tick_in_its_level; the_arc_runs_from_the_lower_left_over_the_top_to_the_lower_right; a_part_of_the_arc_starts_and_ends_where_asked.
+app/src/tests/snapshots/views.rs: limit_cards_match_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-119
+
+[REQUIREMENT]
+UID: LLR-959
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/readouts/hold.rs
+TITLE: A number's digits change at a readable pace
+STATEMENT: >>>
+A card of a number shall refresh its digits (the headline and the sample time under it) from the latest sample at most once every 250 ms, and hold them between refreshes; its arc and bar fill, and the level color of its number, arc and bar (LLR-918), shall follow the latest sample in every frame. A state, an on/off value or a text shall show at once when it changes. While the pointer is over a linked plot the card shall show the value at the pointer in every frame, and when the pointer leaves it shall show the latest sample at once and hold again from then.
+<<<
+RATIONALE: >>>
+At 100 Hz the last digits of a noisy value change in every frame and cannot be read; four readings a second can. The fill and the level do not wait, so an excursion past a limit is never hidden by the hold. The held digits are interface state, kept per card in egui's memory, not in the application state.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/readouts/tests.rs: digits_change_at_most_once_in_a_quarter_second, the_arc_the_level_and_the_footer_of_a_held_card_are_not_held_but_its_digits_are, a_state_or_an_on_off_value_shows_at_once_when_it_changes, under_a_plots_pointer_the_card_shows_the_value_there_every_frame_and_holds_again_after.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-076
+- TYPE: Parent
+  VALUE: LLR-918
+  ROLE: Refines
+
+[REQUIREMENT]
+UID: LLR-1029
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/readouts/card.rs
+TITLE: A card's footer names its channel as the view holds it
+STATEMENT: >>>
+The footer of a readouts card shall show the id under which the view holds its channel, so that a channel named by a header that came late shows the name the header gave and not the id the channel was opened under.
+<<<
+VERIFIED_BY: app/src/tests/readouts.rs: a_late_header_channels_card_names_it_as_its_view_does.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-076
+
+[REQUIREMENT]
+UID: LLR-1211
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/readouts/chart.rs
+TITLE: Bar chart
+STATEMENT: >>>
+A readouts view shown as a bar chart shall draw a bar from zero to the value of each of its number channels, with the channels of one unit on one scale that has zero, their ranges and round ends, and each value beside its bar. A bar past a limit shall have the color of the limit's level, and a channel without a number shall keep its row with its text. New bar chart in a panel's menu and Show as in the Selection panel shall choose it, and it shall be saved with the workspace.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/readouts/chart.rs: a_scale_has_zero_in_it_and_round_ends, channels_of_one_unit_share_a_scale_and_words_stand_last.
+app/src/tests/readouts.rs: a_bar_chart_is_made_shown_as_cards_and_loses_a_channel_by_its_menu.
+app/src/tests/snapshots/views.rs: a_bar_chart_matches_baseline.
+app/src/workspace_file/tests/plots.rs: a_bar_chart_round_trips_and_cards_write_no_key.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-076

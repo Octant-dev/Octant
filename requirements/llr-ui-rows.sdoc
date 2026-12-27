@@ -1,0 +1,189 @@
+[DOCUMENT]
+TITLE: Low-level requirements: ui rows
+UID: OCTANT-LLR-UI-ROWS
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-217
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/rows.rs
+TITLE: Row heights
+STATEMENT: >>>
+rows::row_height shall make a row 22 pt high as bars, 34 pt high for an on/off channel as steps, and 12 pt × (levels − 1) + 22 pt high for a state channel as steps.
+<<<
+VERIFIED_BY: app/src/ui/views/plot/rows.rs: a_row_is_22_pt_as_bars_and_taller_as_steps.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-045
+
+[REQUIREMENT]
+UID: LLR-218
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/rows/bars.rs
+TITLE: Bars with no highlight
+STATEMENT: >>>
+While a channel has no highlighted state, its bars row shall draw each run as a band in 8 % of the text color, or in 22 % of its state's picked color, labelled with the state when it fits, cut with an ellipsis to the room it has when only its first character and the ellipsis fit, and not at all in a narrower segment.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/rows/bars.rs: a_label_too_wide_for_its_segment_is_cut_with_an_ellipsis_or_left_out.
+app/src/tests/snapshots/state_rows.rs: state_rows_match_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-045
+
+[REQUIREMENT]
+UID: LLR-219
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/rows/bars.rs
+TITLE: Highlighted runs
+STATEMENT: >>>
+A bars row shall draw a run of a highlighted state as a band in 30 % of the state's color, the channel's color unless one was picked, labelled in medium monospace when it fits, cut with an ellipsis to the room it has when only its first character and the ellipsis fit, and not at all in a narrower segment.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/rows/bars.rs: a_label_too_wide_for_its_segment_is_cut_with_an_ellipsis_or_left_out.
+app/src/tests/snapshots/state_rows.rs: state_rows_match_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-045
+
+[REQUIREMENT]
+UID: LLR-220
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/rows/bars.rs
+TITLE: Other runs shown
+STATEMENT: >>>
+While its others are shown, a bars row shall draw a run of a state that is not highlighted as a 10 pt bar in 4.5 % of the text color, or 14 % of its picked color, labelled in muted 9.5 pt text when it fits, cut with an ellipsis to the room it has when only its first character and the ellipsis fit, and not at all in a narrower segment.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/rows/bars.rs: a_label_too_wide_for_its_segment_is_cut_with_an_ellipsis_or_left_out.
+app/src/tests/snapshots/state_rows.rs: state_rows_match_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-045
+
+[REQUIREMENT]
+UID: LLR-221
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/rows/bars.rs
+TITLE: Others only
+STATEMENT: >>>
+While a channel's others are set to Only, its bars row shall draw a run of a state that is not highlighted as a hairline in 10 % of the text color.
+<<<
+VERIFIED_BY: app/src/tests/state_rows.rs: others_only_adds_only_to_the_chip.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-045
+
+[REQUIREMENT]
+UID: LLR-222
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/rows/bars.rs
+TITLE: Runs never zero wide
+STATEMENT: A bars row shall draw a run spanning w pt as max(w − 2, 1) pt wide, centred on its span.
+VERIFIED_BY: app/src/ui/views/plot/rows/bars.rs: a_run_is_never_drawn_zero_wide.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-045
+
+[REQUIREMENT]
+UID: LLR-223
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/rows/steps.rs
+TITLE: Steps
+STATEMENT: >>>
+A steps row shall draw a line in its channel's line width between its states' levels, each run in its state's color, each level named in the axis column.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/snapshots/state_rows.rs: state_steps_match_baseline; app/src/tests/state_rows.rs: steps_are_chosen_in_selection.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-045
+
+[REQUIREMENT]
+UID: LLR-224
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/rows.rs
+TITLE: Busy stretches drawn
+STATEMENT: >>>
+A row shall draw a busy stretch as stripes in the channel's color over a faint tint, labelled busy · n states when the label fits.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/snapshots/state_rows.rs: dense_rows_match_baseline, dense_steps_match_baseline; app/src/ui/views/plot/rows/pieces.rs: adjacent_dense_pieces_merge_into_one_busy_stretch_whatever_their_states.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-045
+
+[REQUIREMENT]
+UID: LLR-225
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/rows/pieces.rs
+TITLE: Same state at every zoom
+STATEMENT: A row shall show at each time the state the channel holds at that time, whatever the visible range.
+VERIFIED_BY: app/src/ui/views/plot/rows/pieces.rs: a_moment_reads_the_same_state_at_every_zoom.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-045
+
+[REQUIREMENT]
+UID: LLR-226
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/rows/pieces.rs
+TITLE: No data stretches
+STATEMENT: >>>
+A row shall hatch the visible time before the channel's first sample, after its last and across each of its gaps, labelled no data when the label fits.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/rows/pieces.rs: missing_spans_are_the_edges_and_the_gaps_inside_the_visible_range; app/src/tests/snapshots/state_rows.rs: state_rows_match_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-046
+
+[REQUIREMENT]
+UID: LLR-227
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/rows/menu.rs
+TITLE: Highlight menu
+STATEMENT: >>>
+An on/off or state channel's legend menu shall list each of its states with a highlight checkbox and a color square, and, while a state is highlighted, Others: Shown and Only.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/state_rows.rs: a_highlight_chosen_from_the_menu_is_set_and_shown_as_a_chip, others_only_adds_only_to_the_chip.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-045
+
+[REQUIREMENT]
+UID: LLR-228
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/grouped/entries.rs
+TITLE: Highlight chip
+STATEMENT: >>>
+While a channel has a highlight other than its default, its lanes legend entry shall show the highlight's chip after its name, in the channel's color.
+<<<
+VERIFIED_BY: app/src/tests/state_rows.rs: a_highlight_chosen_from_the_menu_is_set_and_shown_as_a_chip.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-052

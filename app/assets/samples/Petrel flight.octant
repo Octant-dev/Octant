@@ -1,0 +1,291 @@
+{
+  "format_version": 1,
+  "sources": [
+    {
+      "name": "petrel_flight",
+      "path": "Petrel flight.octrec",
+      "relative_path": "Petrel flight.octrec"
+    }
+  ],
+  "channels": [
+    {
+      "id": "petrel_flight/phase",
+      "trace": 0
+    },
+    {
+      "id": "petrel_flight/altitude",
+      "trace": 1
+    },
+    {
+      "id": "petrel_flight/speed",
+      "trace": 2
+    },
+    {
+      "id": "petrel_flight/climb",
+      "trace": 3
+    },
+    {
+      "id": "petrel_flight/waypoint",
+      "trace": 4
+    },
+    {
+      "id": "petrel_flight/mach",
+      "trace": 5
+    },
+    {
+      "id": "petrel_flight/load",
+      "trace": 6
+    },
+    {
+      "id": "petrel_flight/throttle",
+      "trace": 7
+    },
+    {
+      "id": "petrel_flight/afterburner",
+      "trace": 8
+    },
+    {
+      "id": "petrel_flight/thrust",
+      "trace": 9
+    },
+    {
+      "id": "petrel_flight/fuel",
+      "trace": 10
+    },
+    {
+      "id": "petrel_flight/q",
+      "trace": 11
+    },
+    {
+      "id": "petrel_flight/nose_temperature",
+      "trace": 12
+    },
+    {
+      "id": "petrel_flight/attack",
+      "trace": 13
+    },
+    {
+      "id": "petrel_flight/slip",
+      "trace": 14
+    },
+    {
+      "id": "petrel_flight/elevon_l",
+      "trace": 15
+    },
+    {
+      "id": "petrel_flight/elevon_r",
+      "trace": 16
+    },
+    {
+      "id": "petrel_flight/rudder",
+      "trace": 17
+    },
+    {
+      "id": "petrel_flight/foreplane",
+      "trace": 18
+    },
+    {
+      "id": "petrel_flight/wingtips",
+      "trace": 19
+    },
+    {
+      "id": "petrel_flight/nozzle",
+      "trace": 20
+    },
+    {
+      "id": "petrel_flight/gear",
+      "trace": 21
+    },
+    {
+      "id": "petrel_flight/gear_doors",
+      "trace": 22
+    }
+  ],
+  "views": [
+    {
+      "id": 1,
+      "title": "3D",
+      "kind": "scene",
+      "file": "petrel.scene.toml",
+      "relative_file": "petrel.scene.toml",
+      "camera": {
+        "heading": 320,
+        "height": 12,
+        "distance": null,
+        "follow": null
+      },
+      "path": true
+    },
+    {
+      "id": 2,
+      "title": "Flight",
+      "kind": "plot",
+      "channels": [
+        "petrel_flight/phase",
+        "petrel_flight/altitude",
+        "petrel_flight/speed",
+        "petrel_flight/climb"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 3,
+      "title": "Map",
+      "kind": "map"
+    },
+    {
+      "id": 4,
+      "title": "Route",
+      "kind": "plot",
+      "channels": [
+        "petrel_flight/phase",
+        "petrel_flight/waypoint",
+        "petrel_flight/mach",
+        "petrel_flight/load"
+      ],
+      "stacking": "channels"
+    },
+    {
+      "id": 5,
+      "title": "Engine",
+      "kind": "plot",
+      "channels": [
+        "petrel_flight/phase",
+        "petrel_flight/throttle",
+        "petrel_flight/afterburner",
+        "petrel_flight/thrust",
+        "petrel_flight/fuel"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 6,
+      "title": "Air",
+      "kind": "plot",
+      "channels": [
+        "petrel_flight/q",
+        "petrel_flight/nose_temperature",
+        "petrel_flight/attack",
+        "petrel_flight/slip"
+      ],
+      "stacking": "lanes"
+    },
+    {
+      "id": 7,
+      "title": "Surfaces",
+      "kind": "plot",
+      "channels": [
+        "petrel_flight/elevon_l",
+        "petrel_flight/elevon_r",
+        "petrel_flight/rudder",
+        "petrel_flight/foreplane"
+      ],
+      "stacking": "channels"
+    },
+    {
+      "id": 8,
+      "title": "Moving parts",
+      "kind": "plot",
+      "channels": [
+        "petrel_flight/wingtips",
+        "petrel_flight/nozzle",
+        "petrel_flight/gear",
+        "petrel_flight/gear_doors"
+      ],
+      "stacking": "channels"
+    }
+  ],
+  "layout": {
+    "main": {
+      "split": "row",
+      "children": [
+        {
+          "tabs": [
+            1
+          ],
+          "active": 1
+        },
+        {
+          "tabs": [
+            2
+          ],
+          "active": 2
+        }
+      ],
+      "fractions": [
+        0.55,
+        0.45
+      ]
+    },
+    "pages": [
+      {
+        "split": "row",
+        "children": [
+          {
+            "tabs": [
+              3
+            ],
+            "active": 3
+          },
+          {
+            "tabs": [
+              4
+            ],
+            "active": 4
+          }
+        ],
+        "fractions": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "split": "row",
+        "children": [
+          {
+            "tabs": [
+              5
+            ],
+            "active": 5
+          },
+          {
+            "tabs": [
+              6
+            ],
+            "active": 6
+          }
+        ],
+        "fractions": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "split": "row",
+        "children": [
+          {
+            "tabs": [
+              7
+            ],
+            "active": 7
+          },
+          {
+            "tabs": [
+              8
+            ],
+            "active": 8
+          }
+        ],
+        "fractions": [
+          0.5,
+          0.5
+        ]
+      }
+    ]
+  },
+  "active_view": 1,
+  "visible": {
+    "start": 1798297200000000000,
+    "end": 1798297260000000000
+  }
+}

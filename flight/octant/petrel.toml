@@ -1,0 +1,66 @@
+# An Octant device file. The format is described in docs/DEVICE-FORMAT.md.
+# Petrel, an uncrewed high-speed research aircraft, as the simulator flies it.
+octant-device = 1
+name = "Petrel computer"
+
+[match]
+udp = 9004
+
+[serial]
+baud = 115200
+
+[framing]
+mode = "marker-by-id"
+marker = [0xAA, 0x55]
+id_offset = 2
+
+# 50 Hz.
+[[message]]
+id = 0x50
+endian = "little"
+time = { field = "t_ms", unit = "ms" }
+checksum = { kind = "crc16-ccitt", over = "frame", at = "end" }
+fields = [
+  { skip = 3 },
+  { name = "t_ms", type = "u32" },
+  { name = "phase", type = "u16", label = "Phase", kind = "state", states = ["Ready", "Take-off", "Climb", "Accelerate", "Run", "Descend", "Return", "Approach", "Flare", "Rollout", "Stopped"] },
+  { name = "att_w", type = "i16", label = "Attitude w", scale = 0.00003051850947599719 },
+  { name = "att_x", type = "i16", label = "Attitude x", scale = 0.00003051850947599719 },
+  { name = "att_y", type = "i16", label = "Attitude y", scale = 0.00003051850947599719 },
+  { name = "att_z", type = "i16", label = "Attitude z", scale = 0.00003051850947599719 },
+  { name = "elevon_l", type = "i16", label = "Elevon, left", unit = "deg", scale = 0.01 },
+  { name = "elevon_r", type = "i16", label = "Elevon, right", unit = "deg", scale = 0.01 },
+  { name = "rudder", type = "i16", label = "Rudder", unit = "deg", scale = 0.01 },
+  { name = "foreplane", type = "i16", label = "Foreplanes", unit = "deg", scale = 0.01 },
+  { name = "gear", type = "i16", label = "Landing gear", unit = "%", scale = 0.01 },
+  { name = "gear_doors", type = "i16", label = "Gear doors", unit = "%", scale = 0.01 },
+  { name = "wingtips", type = "i16", label = "Wingtips, down", unit = "deg", scale = 0.01 },
+  { name = "nozzle", type = "i16", label = "Nozzle petals", unit = "deg", scale = 0.01 },
+]
+
+# 10 Hz.
+[[message]]
+id = 0x51
+endian = "little"
+time = { field = "t_ms", unit = "ms" }
+checksum = { kind = "crc16-ccitt", over = "frame", at = "end" }
+fields = [
+  { skip = 3 },
+  { name = "t_ms", type = "u32" },
+  { name = "latitude", type = "i32", label = "Latitude", unit = "deg", scale = 0.0000001 },
+  { name = "longitude", type = "i32", label = "Longitude", unit = "deg", scale = 0.0000001 },
+  { name = "altitude", type = "f32", label = "Altitude above the runway", unit = "m" },
+  { name = "speed", type = "f32", label = "Speed", unit = "m/s" },
+  { name = "climb", type = "f32", label = "Climb rate", unit = "m/s" },
+  { name = "mach", type = "f32", label = "Mach number" },
+  { name = "attack", type = "f32", label = "Angle of attack", unit = "deg" },
+  { name = "slip", type = "f32", label = "Angle of sideslip", unit = "deg" },
+  { name = "q", type = "f32", label = "Dynamic pressure", unit = "kPa" },
+  { name = "load", type = "f32", label = "Load factor", unit = "g" },
+  { name = "throttle", type = "f32", label = "Throttle", unit = "%" },
+  { name = "afterburner", type = "f32", label = "Afterburner", unit = "%" },
+  { name = "thrust", type = "f32", label = "Thrust", unit = "kN" },
+  { name = "fuel", type = "f32", label = "Fuel", unit = "kg" },
+  { name = "nose_temperature", type = "f32", label = "Nose temperature", unit = "degC" },
+  { name = "waypoint", type = "u16", label = "Waypoint" },
+]

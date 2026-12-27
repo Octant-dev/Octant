@@ -1,0 +1,68 @@
+[DOCUMENT]
+TITLE: Low-level requirements: core table
+UID: OCTANT-LLR-CORE-TABLE
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-926
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/table.rs
+TITLE: Table rows are one for each distinct time, as the export writes them
+STATEMENT: >>>
+The core shall give the rows of channels, in time order, one for each distinct time with a cell for each channel that has a sample there, and a second row at a time for a channel's second sample at it, as `csv::export` writes them.
+<<<
+VERIFIED_BY: origin/src/table.rs: the_rows_are_the_exports_rows_for_uneven_shared_and_missing_times.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-120
+
+[REQUIREMENT]
+UID: LLR-927
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/table.rs
+TITLE: Rows are read from a key, building only the rows asked
+STATEMENT: >>>
+The core shall read rows from a row key (a time and which row at that time) by searching each channel for it and merging from there, building at most the count of rows asked and counting no rows before or after.
+<<<
+VERIFIED_BY: >>>
+origin/src/table.rs: reading_from_any_row_gives_the_rest_of_the_rows; a_limit_builds_that_many_rows_and_no_more.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-120
+
+[REQUIREMENT]
+UID: LLR-928
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/table.rs
+TITLE: The first, the last, the previous row and the row at a time are found without rows between
+STATEMENT: >>>
+The core shall give the key of the first row, the last row, the row before a row, the row some rows before one and the last row at or before a time, by search in each channel, and none for a table with no sample.
+<<<
+VERIFIED_BY: >>>
+origin/src/table.rs: stepping_back_from_the_last_row_walks_the_rows_in_reverse; the_first_and_last_rows_and_an_empty_table; the_row_at_or_before_a_time_is_the_last_one_that_has_begun.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-120
+
+[REQUIREMENT]
+UID: LLR-929
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/table.rs
+TITLE: A column shows its times moved by its offset
+STATEMENT: >>>
+The core shall give each column's times moved by the column's offset in nanoseconds, saturating at the ends of time, in the rows, the keys and the searches.
+<<<
+VERIFIED_BY: origin/src/table.rs: a_column_shows_its_times_moved_by_its_offset.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-120

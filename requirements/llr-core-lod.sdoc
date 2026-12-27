@@ -1,0 +1,249 @@
+[DOCUMENT]
+TITLE: Low-level requirements: core lod
+UID: OCTANT-LLR-CORE-LOD
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-044
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/lod/points.rs
+TITLE: One point per column
+STATEMENT: >>>
+When it decimates, lod::visible_points shall return at most one point per pixel column, holding the column's first, last, minimum and maximum value.
+<<<
+VERIFIED_BY: >>>
+origin/src/lod/tests.rs: decimated_columns_keep_every_extreme, decimation_preserves_range_extremes.
+origin/src/lod/tests.rs: integer_and_boolean_channels_are_plotted_as_numbers, decimation_survives_the_full_time_range, a_range_wider_than_i64_nanoseconds_decimates.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-007
+
+[REQUIREMENT]
+UID: LLR-045
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/lod/points.rs
+TITLE: Raw samples when few
+STATEMENT: >>>
+When a range holds at most twice as many samples as pixel columns, lod::visible_points shall return the samples themselves, with the sample before and the sample after the range.
+<<<
+VERIFIED_BY: origin/src/lod/tests.rs: small_ranges_return_raw_samples_with_neighbours.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-007
+
+[REQUIREMENT]
+UID: LLR-046
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/lod/min_max.rs
+TITLE: NaN ignored
+STATEMENT: lod::visible_points shall leave NaN values out of every column's minimum and maximum.
+VERIFIED_BY: origin/src/lod/tests.rs: nan_is_ignored_and_all_nan_has_no_extremes.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-007
+
+[REQUIREMENT]
+UID: LLR-047
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/lod/points.rs
+TITLE: Text has no trace
+STATEMENT: lod::visible_points shall return no points for a text channel.
+VERIFIED_BY: origin/src/lod/tests.rs: text_channels_have_no_trace.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-007
+
+[REQUIREMENT]
+UID: LLR-048
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/lod/runs.rs
+TITLE: Bounded run pieces
+STATEMENT: >>>
+lod::visible_runs shall return at most 2 × the pixel width + 2 pieces, in time order and not overlapping.
+<<<
+VERIFIED_BY: >>>
+origin/src/lod/tests.rs: a_million_transitions_make_a_bounded_number_of_pieces_quickly, visible_runs_are_ordered_cover_the_data_and_name_every_transition.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-008
+
+[REQUIREMENT]
+UID: LLR-049
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/lod/runs.rs
+TITLE: Exact runs where wide enough
+STATEMENT: >>>
+When no pixel column of the range holds two or more transitions, lod::visible_runs shall return the runs of Channel::runs_in with the channel's gaps cut out.
+<<<
+VERIFIED_BY: origin/src/lod/tests.rs: without_a_crowded_column_the_runs_are_those_of_runs_in_minus_the_gaps.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-008
+
+[REQUIREMENT]
+UID: LLR-050
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/lod/runs.rs
+TITLE: Dense pieces
+STATEMENT: >>>
+lod::visible_runs shall return adjacent pixel columns that each hold two or more transitions, and hold the same states, as one Dense piece listing those states in order.
+<<<
+VERIFIED_BY: origin/src/lod/tests.rs: visible_runs_are_ordered_cover_the_data_and_name_every_transition.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-009
+
+[REQUIREMENT]
+UID: LLR-051
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/lod/runs.rs
+TITLE: Busy stretch ends at its last column
+STATEMENT: >>>
+lod::visible_runs shall end a Dense piece at the end of its last crowded column, and return the state held after its last transition as a run.
+<<<
+VERIFIED_BY: >>>
+origin/src/lod/tests.rs: a_steady_state_after_the_crowded_columns_is_a_run_not_part_of_the_busy_stretch.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-009
+
+[REQUIREMENT]
+UID: LLR-052
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/lod/codes.rs
+TITLE: State mask index
+STATEMENT: >>>
+CodeIndex shall answer which state codes occur among a range of transitions with the same codes as a linear scan of that range.
+<<<
+COMMENT: A channel with a state code of 64 or more is answered by scanning; the importer never makes one.
+VERIFIED_BY: >>>
+origin/src/lod/tests.rs: index_matches_a_linear_scan.
+origin/src/lod/tests.rs: codes_of_64_and_more_are_found_by_scanning.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-008
+- TYPE: Parent
+  VALUE: HLR-009
+
+[REQUIREMENT]
+UID: LLR-393
+STATUS: Obsolete
+VERIFICATION: Test
+COMPONENT: origin/src/lod.rs
+TITLE: Forget the oldest blocks
+STATEMENT: >>>
+MinMaxIndex::drop_blocks shall leave the index equal to one built from the values that remain after the dropped blocks, in time proportional to the blocks that remain.
+<<<
+VERIFIED_BY: >>>
+Obsolete: the index lies in the chunks, and what is dropped from the front is a pyramid's leaves; see LLR-983.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-007
+
+[REQUIREMENT]
+UID: LLR-571
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/lod/points.rs
+TITLE: A trace breaks at a gap
+STATEMENT: >>>
+lod::visible_points shall list in VisibleTrace::breaks each index of a point before which a gap of the channel at least one pixel column wide lies (the gap's earlier sample time not before the previous point's time and its later one not after that point's), raw samples and decimated columns alike, and no break for a channel with no gap or a gap narrower than a column.
+<<<
+VERIFIED_BY: >>>
+origin/src/lod/tests.rs: raw_samples_break_between_the_two_samples_of_a_gap, a_channel_without_gaps_has_no_breaks, decimated_columns_break_exactly_where_a_gap_is_a_column_wide, no_unbroken_segment_straddles_a_gap_a_column_wide_at_any_zoom.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-007
+
+[REQUIREMENT]
+UID: LLR-982
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/lod/cursor.rs
+TITLE: Decimated points do not depend on how the chunks are read
+STATEMENT: >>>
+lod::visible_points shall return the same points, bit for bit, whether a column of the trace lies in one chunk, across two or over several, and however many samples were dropped from the front of the channel.
+<<<
+VERIFIED_BY: origin/src/lod/tests.rs: visible_points_equal_the_views_bit_for_bit.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-007
+
+[REQUIREMENT]
+UID: LLR-1071
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/kept.rs
+TITLE: Columns kept between frames
+STATEMENT: >>>
+Whatever is appended to and trimmed from a channel and whatever range is shown between two calls, KeptColumns::visible_points shall return the points a new KeptColumns returns for the same channel, range and width.
+<<<
+VERIFIED_BY: >>>
+origin/src/kept.rs: kept_columns_equal_new_ones, a_range_that_moves_keeps_the_columns_it_still_shows.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043
+
+[REQUIREMENT]
+UID: LLR-1072
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/kept.rs
+TITLE: A kept column holds its samples
+STATEMENT: >>>
+When it decimates, KeptColumns::visible_points shall return points that together hold every sample in the range, each with the first, last, least and greatest value of its column.
+<<<
+VERIFIED_BY: origin/src/kept.rs: the_columns_hold_every_sample_in_the_range.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-007
+
+[REQUIREMENT]
+UID: LLR-1160
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/kept.rs
+TITLE: Kept columns stay in place while the range grows
+STATEMENT: >>>
+While the range shown of a channel grows at its end, KeptColumns::visible_points shall return the same points for what was shown before, but for the newest column, in every call except those in which the range has grown past a step of its column width; there shall be four steps from one width to twice that, and no more than a quarter more columns than asked for.
+<<<
+VERIFIED_BY: >>>
+origin/src/kept.rs: what_was_drawn_stays_where_it_is_while_the_range_grows, the_columns_hold_every_sample_in_the_range.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043
+
+[REQUIREMENT]
+UID: LLR-1187
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: origin/src/kept.rs
+TITLE: How much a call would read
+STATEMENT: >>>
+KeptColumns::columns_to_read shall return how many columns KeptColumns::visible_points, given the same channel, range and width, would read from the channel: those it has not kept, and none when the range holds so few samples that they are drawn as they are.
+<<<
+VERIFIED_BY: origin/src/kept.rs: what_is_to_be_read_is_known_before_it_is.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043

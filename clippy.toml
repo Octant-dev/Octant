@@ -1,0 +1,6 @@
+# Panicking shortcuts keep tests short; production code must handle failure.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+
+# Proper names that are not code, in addition to clippy's defaults ("..").
+doc-valid-idents = ["JetBrains", ".."]

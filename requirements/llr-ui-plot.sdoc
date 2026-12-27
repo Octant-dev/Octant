@@ -1,0 +1,587 @@
+[DOCUMENT]
+TITLE: Low-level requirements: ui plot
+UID: OCTANT-LLR-UI-PLOT
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-248
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/scale.rs
+TITLE: Time axis labels
+STATEMENT: >>>
+The plot's time ticks shall fall on round multiples of 1, 2 or 5 of a power of ten seconds, from the time origin.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/scale.rs: time_ticks_land_on_round_seconds_and_keep_their_spacing, nice_steps_are_one_two_or_five.
+app/src/ui/views/plot/scale.rs: ticks_before_the_epoch_are_round_too, ticks_are_round_steps_from_an_origin_that_is_not_round.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043
+
+[REQUIREMENT]
+UID: LLR-249
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/scale.rs
+TITLE: Exact time mapping
+STATEMENT: TimeScale shall map a microsecond-wide range of wall-clock time to the screen and back without loss.
+VERIFIED_BY: >>>
+app/src/ui/views/plot/scale.rs: a_microsecond_view_of_wall_clock_time_maps_exactly, screen_and_time_map_back_and_forth.
+app/src/ui/views/plot/scale.rs: mapping_and_ticks_hold_over_the_full_range; app/src/tests/plotting.rs: a_recording_spanning_more_than_i64_nanoseconds_plots.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-048
+
+[REQUIREMENT]
+UID: LLR-250
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/widgets/axis.rs
+TITLE: Value axis ticks
+STATEMENT: >>>
+axis::ticks shall return the round multiples of its step that lie inside the range, and none for a range of zero width.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/widgets/axis.rs: ticks_are_nice_multiples_inside_the_range, labels_use_the_decimals_of_the_step, degenerate_ranges_have_no_ticks.
+app/src/tests/overlay.rs: a_manual_plot_range_puts_0_and_10_on_the_axis.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043
+
+[REQUIREMENT]
+UID: LLR-251
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/mod.rs
+TITLE: Empty plot hint
+STATEMENT: >>>
+While a plot holds no channel, it shall say Click a channel's swatch in Sources to add it here and how to move around a plot.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/plotting.rs: add_plot_makes_an_empty_active_plot_that_swatches_fill.
+app/src/tests/plotting.rs: hiding_every_channel_leaves_the_plot_page.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-040
+
+[REQUIREMENT]
+UID: LLR-252
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/widgets/axis.rs
+TITLE: Value axis labels
+STATEMENT: axis::label shall write a tick value with the number of decimals of the tick step.
+VERIFIED_BY: app/src/ui/widgets/axis.rs: labels_use_the_decimals_of_the_step.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043
+
+[REQUIREMENT]
+UID: LLR-263
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/tests/timing/views.rs
+TITLE: Wide file frame time
+STATEMENT: >>>
+A frame of the workbench holding a recording of 4 000 columns, opened as the opening rule arranges it, shall take at most 16.7 ms in a release build.
+<<<
+VERIFIED_BY: app/src/tests/timing/views.rs: wide_file_frame_time (ignored; run with --release -- --ignored).
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-070
+
+[REQUIREMENT]
+UID: LLR-264
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/tests/timing/views.rs
+TITLE: Dense rows frame time
+STATEMENT: >>>
+A frame of a lanes plot whose on/off and state rows hold 1 000 000 transitions in view shall take at most 16.7 ms in a release build.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/timing/views.rs: lanes_frame_time_with_a_million_transitions (ignored; run with --release -- --ignored). The probes of files (app/src/tests/timing/files.rs: large_file_probe, wide_long_file_probe, column_kind_probe) print load and frame numbers and assert nothing.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-008
+- TYPE: Parent
+  VALUE: HLR-045
+
+[REQUIREMENT]
+UID: LLR-277
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/text.rs
+TITLE: Values as text
+STATEMENT: >>>
+value_text shall write a float with no decimal from 1 000 in size, 2 decimals from 10 and 3 decimals below 10, an integer in full, a boolean as true or false, and a state or text value as its label.
+<<<
+VERIFIED_BY: app/src/ui/views/plot/text.rs: values_read_well.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-052
+
+[REQUIREMENT]
+UID: LLR-278
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/text.rs
+TITLE: Time axis labels in seconds
+STATEMENT: >>>
+axis_seconds shall write a time since the time origin in seconds with at most 6 decimals, without trailing zeros or a trailing point, followed by s.
+<<<
+VERIFIED_BY: app/src/ui/views/plot/text.rs: axis_times_drop_trailing_zeros.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043
+
+[REQUIREMENT]
+UID: LLR-279
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/text.rs
+TITLE: Header time precision
+STATEMENT: >>>
+header_decimals shall give a visible span of s seconds 3 − floor(log10 s) decimals, kept within 0 to 6, and 6 decimals for a zero span.
+<<<
+VERIFIED_BY: app/src/ui/views/plot/text.rs: the_header_keeps_its_precision_within_a_power_of_ten.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-053
+
+[REQUIREMENT]
+UID: LLR-280
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/text.rs
+TITLE: Signed time differences
+STATEMENT: >>>
+delta_seconds shall write a time difference in seconds with the given decimals, a negative difference starting with the minus sign U+2212.
+<<<
+VERIFIED_BY: app/src/ui/views/plot/text.rs: a_difference_keeps_its_sign.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-050
+
+[REQUIREMENT]
+UID: LLR-610
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/overlay.rs
+TITLE: The overlay's value-axis gutter fits its widest label
+STATEMENT: >>>
+The overlaid plot shall keep a left gutter at least 48 points wide and wide enough for its widest value-axis label plus 12 points, taking the width from the labels of the previous frame; it shall grow at once when the labels need more (asking for a frame) and shrink only after the narrower width has held for 0.75 seconds, so the width does not alternate as labels change by a digit.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/widgets/steady.rs: a_room_grows_at_once_and_shrinks_only_after_a_while. app/src/tests/snapshots/plots.rs: wide_value_axis_labels_are_whole.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043
+
+[REQUIREMENT]
+UID: LLR-682
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/settings.rs
+TITLE: A plot's menu does not open through a window above it
+STATEMENT: >>>
+A right-click shall open a plot's menu only when the plot's own layer is the topmost at the pointer, so that a notice or window over the plot does not open it.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/settings.rs: a_menu_does_not_open_through_a_window_above_the_plot, a_menu_opens_only_inside_the_visible_part_of_its_lane.
+app/src/tests/selection.rs: the_menu_and_the_panel_make_the_same_range.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043
+
+[REQUIREMENT]
+UID: LLR-683
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/gaps.rs
+TITLE: Gap work is bounded by the pixels
+STATEMENT: >>>
+Where gaps start less than one point of the time axis after the gap before, the plot shall join them while it collects them, for the hatch of a shared gap and for a row's missing spans, so that the work of a frame is bounded by the pixels and not by the number of gaps in view.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/gaps.rs: shared_gaps_are_the_intersection_of_every_channels_gaps.
+app/src/ui/views/plot/rows/pieces.rs: gaps_closer_than_a_pixel_are_one_missing_span.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043
+
+[REQUIREMENT]
+UID: LLR-836
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/events.rs
+TITLE: A plot draws a line at each event
+STATEMENT: >>>
+While a plot shows a channel of a run that has events, the plot shall draw a line across its area at each event inside its visible range.
+<<<
+VERIFIED_BY: app/src/tests/snapshots/compare.rs: an_event_and_a_span_match_baseline.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-110
+
+[REQUIREMENT]
+UID: LLR-837
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/events.rs
+TITLE: A plot draws a band for a span
+STATEMENT: While an event of a plotted run has an end, the plot shall shade the band from its start to its end.
+VERIFIED_BY: app/src/tests/snapshots/compare.rs: an_event_and_a_span_match_baseline.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-110
+
+[REQUIREMENT]
+UID: LLR-838
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/events.rs
+TITLE: Close lines merge into one mark
+STATEMENT: When the lines of events would be less than 3 px apart, the plot shall draw them as one mark.
+VERIFIED_BY: >>>
+app/src/ui/views/plot/events.rs: lines_within_three_points_of_the_first_merge_into_one_mark, a_frame_never_draws_more_lines_than_a_third_of_the_width.
+app/src/tests/snapshots/compare.rs: two_thousand_events_match_baseline.
+app/src/tests/events.rs: two_thousand_events_draw_at_most_one_line_for_each_three_points_of_the_plot.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-110
+
+[REQUIREMENT]
+UID: LLR-839
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/events.rs
+TITLE: A plot menu adds an event at the clicked time
+STATEMENT: >>>
+When the user chooses Add event here in a plot's menu, the app shall add an event at the clicked time to the source that has a channel in the plot.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/events.rs: add_items (the menu entry); the event it asks for is covered by app/src/state/app_state/run_door/tests.rs: an_added_event_is_kept_and_its_run_file_is_queued.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-110
+
+[REQUIREMENT]
+UID: LLR-875
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/scale.rs
+TITLE: A source with an offset is drawn that much later
+STATEMENT: >>>
+A plot shall draw each sample and each state run of a source at its own time plus the offset of the source.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/scale.rs: a_source_shown_250_ms_later_has_its_first_sample_250_ms_to_the_right. app/src/ui/views/plot/prepared.rs: a_source_with_an_offset_draws_its_first_sample_that_much_to_the_right.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-113
+
+[REQUIREMENT]
+UID: LLR-876
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/legend.rs
+TITLE: The hover reads a moved source at its own time
+STATEMENT: >>>
+The hover of a plot shall read a channel at the time under the pointer taken back to the source's own time, shall add that own time beside the value for a source with an offset, and shall say no data inside a gap of the channel as shown.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/legend.rs: the_hover_reads_the_source_at_its_own_time_and_says_no_data_inside_its_shifted_gap.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-113
+
+[REQUIREMENT]
+UID: LLR-895
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/trace.rs
+TITLE: A dashed trace and the legend of the second run
+STATEMENT: >>>
+A plot shall draw the trace of a channel marked dashed as dashes in its color and name its legend entry after its label and its source; the mark shall be kept by a workspace.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/trace.rs: a_dashed_trace_is_painted_as_dashes. app/src/ui/views/plot/role.rs: the_second_run_of_a_comparison_has_its_source_in_its_name. app/src/tests/snapshots/compare.rs: a_comparison_matches_baseline. app/src/tests/compare.rs: a_workspace_computes_the_difference_again_when_it_opens.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-116
+
+[REQUIREMENT]
+UID: LLR-898
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/measure.rs, app/src/ui/views/plot/panel.rs
+TITLE: The table is there with both cursors and takes no room without
+STATEMENT: >>>
+The plot panel shall give the foot of its area to the measurement table while both cursors of the plot are set and the plot shows a channel to measure, and shall keep all of its area for the plot otherwise, with one cursor or none, or after the cursors are cleared.
+<<<
+VERIFIED_BY: app/src/tests/measure.rs: the_table_shows_with_both_cursors_and_never_with_one.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-117
+
+[REQUIREMENT]
+UID: LLR-899
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/measure.rs
+TITLE: A number channel has its samples, extremes, moments and delta
+STATEMENT: >>>
+The table shall give for each number channel the samples, minimum, maximum, mean, RMS and standard deviation that compute::statistics gives over the range from the earlier cursor to the later, the value at each cursor and the delta (the value at cursor B minus the one at cursor A), each with the channel's unit and the plot's number format, and a dash in place of a value a cursor does not have (in a gap, before the first sample or after the last).
+<<<
+VERIFIED_BY: >>>
+app/src/tests/measure.rs: the_table_holds_what_compute_gives_for_the_range. app/src/ui/views/plot/measure/tests.rs: a_number_row_has_a_cell_for_each_column_after_its_name, a_range_with_no_sample_says_so_with_a_zero_and_dashes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-117
+
+[REQUIREMENT]
+UID: LLR-900
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/measure.rs
+TITLE: An on/off channel has its share on and its rising edges
+STATEMENT: >>>
+The table shall give for each on/off channel, in a section of its own, the share of the covered time it was on, the time on and the rising edges inside the range, as compute::boolean_statistics gives them.
+<<<
+VERIFIED_BY: app/src/tests/measure.rs: an_on_off_channel_and_a_state_channel_have_rows_of_their_own.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-117
+
+[REQUIREMENT]
+UID: LLR-901
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/measure.rs
+TITLE: A state channel has a row for each state with time in the range
+STATEMENT: >>>
+The table shall give for each state channel, in a section of its own, one row for each state that has time in the range or is entered in it, with the time in it and the entries, as compute::state_statistics gives them, and no row for another state.
+<<<
+VERIFIED_BY: app/src/tests/measure.rs: an_on_off_channel_and_a_state_channel_have_rows_of_their_own.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-117
+
+[REQUIREMENT]
+UID: LLR-902
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/measure.rs, app/src/state/align.rs
+TITLE: A source with an offset is measured over its own stretch
+STATEMENT: >>>
+The table shall ask each channel for the range between the cursors in the source's own times, through state::align, and read the cursors' values there, so that a source shown with an offset is measured over the stretch that lies between the cursors as the views show it.
+<<<
+VERIFIED_BY: app/src/tests/measure.rs: a_source_with_an_offset_is_measured_over_its_own_stretch.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-117
+
+[REQUIREMENT]
+UID: LLR-905
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/measure.rs
+TITLE: The table scrolls and the plot keeps room for itself
+STATEMENT: >>>
+The table shall take as much of the foot of the plot as its rows need, at most half of the plot and never so much that the plot is left less than 80 points, and shall scroll, both ways, when its rows or columns do not fit, so that the last row of 16 channels can be read in the narrowest plot.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/measure.rs: sixteen_channels_in_a_narrow_plot_scroll_to_the_last_row. app/src/ui/views/plot/measure/tests.rs: a_plot_keeps_room_for_itself_and_gives_the_table_no_more_than_half.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-117
+
+[REQUIREMENT]
+UID: LLR-906
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/measure.rs
+TITLE: Ctrl C over the table copies it as tab-separated text
+STATEMENT: >>>
+The table shall, on its Copy button and on Ctrl C with the pointer over it, copy its text with each section's header line first, the cells of a row separated by tabs and a blank line between sections, and Ctrl C shall copy nothing while the pointer is elsewhere.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/measure.rs: ctrl_c_over_the_table_copies_it_as_tab_separated_text. app/src/ui/views/plot/measure/tests.rs: the_text_has_a_header_for_each_section_and_a_blank_line_between.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-117
+
+[REQUIREMENT]
+UID: LLR-907
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/measure.rs
+TITLE: Channels of one name are told apart by their source
+STATEMENT: >>>
+The table shall name a channel, and each row of it, after its label and its source when another channel the plot shows has the same label, and after its label alone otherwise.
+<<<
+VERIFIED_BY: app/src/tests/measure.rs: channels_of_one_name_in_two_sources_are_told_apart_by_their_source.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-117
+
+[REQUIREMENT]
+UID: LLR-920
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/limits.rs
+TITLE: A plot draws dashed lines at its channels' limits
+STATEMENT: >>>
+A plot shall draw a dashed horizontal line at each limit of each number channel it shows and does not hide, in lanes and in an overlay, in amber at a warning and red at an alarm, once for a limit that channels share, unless the plot's Limit lines setting is off, which is saved with the plot.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/limits.rs: limit_lines_are_drawn_in_lanes_and_in_an_overlay_and_the_setting_turns_them_off; a_limit_line_follows_the_users_limits.
+app/src/tests/snapshots/plots.rs: limit_lines_match_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-119
+
+[REQUIREMENT]
+UID: LLR-923
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/measure.rs
+TITLE: The measurement table fits the plot it is in
+STATEMENT: >>>
+The measurement table shall, when its columns do not fit the plot, cut the channel names with an ellipsis first, down to 96 points, and then narrow the number columns to their text, so a number is never cut, and shall scroll sideways only when that is still too wide.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/measure/tests.rs: columns_are_a_cell_wide_while_they_fit; when_they_do_not_fit_the_name_gives_way_first_and_a_number_is_not_cut.
+app/src/tests/measure.rs: in_a_narrow_plot_the_columns_shrink_to_fit_and_the_name_is_cut.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-119
+
+[REQUIREMENT]
+UID: LLR-924
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/names.rs
+TITLE: Channels of one name in two sources are told apart
+STATEMENT: >>>
+A plot's legend, its menu, the lists of the Selection panel, a table's header and a readouts view shall name the source after the label of a channel whose label another channel they show has, and leave the label alone when it is the only one.
+<<<
+VERIFIED_BY: >>>
+app/src/state/names.rs: channels_of_one_label_have_their_source_in_their_name.
+app/src/tests/selection.rs: two_channels_of_one_label_are_told_apart_in_the_panel.
+app/src/tests/limits.rs: twin_cards_are_named_by_source_and_a_single_one_is_not.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-119
+
+[REQUIREMENT]
+UID: LLR-1139
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/alert_marks.rs
+TITLE: Alerts are marked on plots and the timeline
+STATEMENT: >>>
+The areas of a plot and the lanes of the timeline shall have a line along their lower edge while a channel of theirs that is shown was outside its limits or silent, in the color of the level reached by then, at least 3 points wide, at the right edge too. Where several share a place, one that waits shall show before one that was acknowledged, and an alarm before a warning. The Limit lines setting of a plot shall turn its marks off with the lines.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/alert_marks.rs: a_lane_shows_what_waits_before_what_was_seen_and_alarms_before_warnings. app/src/tests/alerts.rs: a_plot_without_limit_lines_has_no_marks, what_stopped_sending_is_listed_and_marked.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-137
+
+[REQUIREMENT]
+UID: LLR-1161
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/widgets/scale.rs
+TITLE: A plot that follows live data holds its scale
+STATEMENT: >>>
+While a plot with an automatic value range follows live data, its range shall stay as it is as long as the visible values fit in it and fill at least 40 % of it. When they do not fit, it shall take 15 % more than they need on the side they went past, or, when a time of one length moves on and they need no more than it has, move along with them; it shall get there smoothly.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/widgets/scale.rs: a_scale_holds_still_for_noise_and_moves_with_a_slope, values_that_rise_from_one_start_move_the_scale_now_and_then, a_scale_goes_smoothly_over_a_spike_and_another_time_has_its_own_at_once. app/src/tests/live/follow.rs: a_plot_of_all_the_live_data_holds_its_scale_and_its_size_while_it_grows.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043
+
+[REQUIREMENT]
+UID: LLR-1190
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/widgets/axis.rs, app/src/ui/views/xy.rs
+TITLE: The labels of an axis are whole
+STATEMENT: >>>
+The label of a tick under a plot or an XY view that would pass the edge of the panel shall move in and not be cut. The room left of an XY view shall grow to what the labels of its values need, and shall not shrink while the same channels are shown.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/widgets/axis.rs: a_label_at_the_edge_of_the_panel_moves_in_and_is_not_cut.
+app/src/tests/xy.rs: wide_values_get_the_room_their_labels_need_and_the_plot_then_holds_still.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043
+- TYPE: Parent
+  VALUE: HLR-121
+
+[REQUIREMENT]
+UID: LLR-1210
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/area.rs
+TITLE: Filled plots
+STATEMENT: >>>
+While Fill down to zero is on, a plot shall fill the area between each of its number traces and zero in the trace's color, and an automatic value axis shall have zero in it. The setting shall be offered in the Selection panel and the plot's menu, and be saved with the workspace.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/plot_style.rs: the_selection_panel_and_the_menu_fill_a_plot.
+app/src/tests/snapshots/plots.rs: a_filled_plot_matches_baseline.
+app/src/workspace_file/tests/plots.rs: a_filled_plot_round_trips_and_off_writes_no_key.
+app/src/state/app_state/look_door/tests.rs: a_plot_is_filled_on_its_own_and_unknown_views_change_nothing.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043
+
+[REQUIREMENT]
+UID: LLR-1215
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/strip.rs
+TITLE: The memory of the traces is used again
+STATEMENT: >>>
+A plot shall build the strips of its traces in the memory of meshes that are no longer drawn, and give them to egui in pieces of fewer than 25 000 vertices that egui does not join, so that no frame asks the system for new pages for them. A mesh no frame has used for ten frames shall be freed.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/plot/strip.rs: a_mesh_is_used_again_once_nothing_draws_it_and_forgotten_after_a_while.
+app/src/ui/views/plot/trace.rs: the_strips_of_many_traces_are_pieces_that_egui_does_not_join.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-043

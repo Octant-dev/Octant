@@ -1,0 +1,37 @@
+# The device file of the reference board (the firmware beside this file) and of
+# `octant-sim`, which stands in for it. Copy it to Documents/Octant/Devices, or
+# choose it in Octant's Connect form. The format is in docs/DEVICE-FORMAT.md.
+#
+# The board sends 100 lines a second: its header (t_ms,seq,led_a,...,mode), then
+# one line each. The first column is device time in milliseconds; the channels
+# below are the others, in the order of a line.
+octant-device = 1
+name = "Reference board"
+
+[match]
+udp = 5000
+
+[serial]
+baud = 115200
+
+[lines]
+delimiter = ","
+time = { column = 0, unit = "ms" }
+channels = [
+  { name = "seq" },
+  { name = "led_a", kind = "boolean" },
+  { name = "led_b", kind = "boolean" },
+  { name = "btn_a", kind = "boolean" },
+  { name = "btn_b", kind = "boolean" },
+  { name = "irq_lat_min_ns", unit = "ns" },
+  # Holding button A masks interrupts: the latency climbs to about 31 000 ns,
+  # past the warning limit and short of the alarm.
+  { name = "irq_lat_max_ns", unit = "ns", limits = { warning = { high = 5000 }, alarm = { high = 50000 } } },
+  { name = "isr_cycles_max" },
+  { name = "cpu_load_pct", unit = "%", limits = { warning = { high = 80 }, alarm = { high = 95 } }, range = [0, 100] },
+  { name = "test_sine" },
+  { name = "lines_dropped" },
+  { name = "samples_missed" },
+  # 0 IDLE, 1 MASKED (button A held), 2 BUSY (button B held).
+  { name = "mode", kind = "state", states = ["IDLE", "MASKED", "BUSY"] },
+]

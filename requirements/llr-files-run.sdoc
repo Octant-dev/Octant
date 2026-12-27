@@ -1,0 +1,199 @@
+[DOCUMENT]
+TITLE: Low-level requirements: files run
+UID: OCTANT-LLR-FILES-RUN
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-806
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/run_file.rs
+TITLE: A run file that is not a run file is refused
+STATEMENT: >>>
+If a run file is not a JSON object with a format version and a run id, then the app shall not use it and shall keep it unchanged (LLR-963).
+<<<
+VERIFIED_BY: >>>
+app/src/run_file.rs: hostile_text_is_refused_without_a_panic, a_broken_file_leaves_a_problem_that_names_it.
+app/src/tests/runs.rs: a_broken_run_file_is_not_used_and_a_notice_names_it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-109
+
+[REQUIREMENT]
+UID: LLR-807
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/run_file.rs
+TITLE: A run file of a newer version is refused
+STATEMENT: >>>
+If a run file is of a newer format version than the app reads, then the app shall not use it and shall keep it unchanged (LLR-963).
+<<<
+VERIFIED_BY: app/src/run_file.rs: a_newer_version_is_refused_and_unknown_keys_are_skipped.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-109
+
+[REQUIREMENT]
+UID: LLR-808
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/run_file.rs
+TITLE: A run file over 16 MiB is refused unread, and not written
+STATEMENT: >>>
+If a run file is larger than 16 MiB, then the app shall refuse it without reading it, and shall keep it unchanged (LLR-963). The app shall not write one that would be larger: it shall say so and leave the file as it was. A run of as many events as a run holds, each with the longest label, shall fit.
+<<<
+VERIFIED_BY: >>>
+app/src/run_file.rs: a_file_over_the_limit_is_refused_unread, a_run_of_as_many_events_as_it_can_hold_is_read_back_and_a_larger_file_is_not_written.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-109
+
+[REQUIREMENT]
+UID: LLR-809
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/run_file.rs
+TITLE: An entry that cannot be used is left out
+STATEMENT: >>>
+If an entry of a run file breaks the rules of an event, repeats an id or names no usable id or text, then the app shall leave that entry out and use the rest of the file.
+<<<
+VERIFIED_BY: app/src/run_file.rs: entries_that_cannot_be_used_are_left_out_and_counted.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-109
+
+[REQUIREMENT]
+UID: LLR-810
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/run_file.rs
+TITLE: A run file used in part says so
+STATEMENT: >>>
+If entries of a run file were left out, then the app shall show a Warning notice that names the file and the number left out, and says the file will not be changed and edits stay in the session (LLR-963).
+<<<
+VERIFIED_BY: app/src/run_file.rs: a_file_with_unusable_entries_is_used_and_says_so.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-109
+
+[REQUIREMENT]
+UID: LLR-811
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/run_file.rs
+TITLE: A run file of another run is not used
+STATEMENT: >>>
+If a run file names a run id other than that of the recording it sits beside, then the app shall not use it and shall keep it unchanged (LLR-963).
+<<<
+VERIFIED_BY: app/src/run_file.rs: a_file_that_belongs_to_another_run_is_not_used_and_is_named.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-109
+
+[REQUIREMENT]
+UID: LLR-812
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/run_file.rs
+TITLE: A run file is written whole or not at all
+STATEMENT: >>>
+When the app writes a run file, it shall write a temporary file in the same folder and rename it over the run file.
+<<<
+VERIFIED_BY: >>>
+app/src/run_file.rs: writing_to_a_target_that_is_a_folder_fails_with_a_reason, what_is_written_is_read_back_the_same.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-109
+
+[REQUIREMENT]
+UID: LLR-813
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/run_file.rs
+TITLE: A run file never rewrites the data file
+STATEMENT: When the app writes a run file, it shall not write the data file.
+VERIFIED_BY: app/src/tests/runs.rs: run_details_survive_a_restart_and_the_recording_is_not_touched.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-109
+
+[REQUIREMENT]
+UID: LLR-843
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/run_file.rs
+TITLE: An edit of a recorded event never rewrites the recording
+STATEMENT: >>>
+When the user renames or deletes an event that a recording holds, the app shall keep the change in the run file and leave the recording's bytes as they were.
+<<<
+VERIFIED_BY: app/src/tests/events.rs: edits_of_recorded_events_never_touch_the_recording.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-110
+
+[REQUIREMENT]
+UID: LLR-844
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/run_file.rs
+TITLE: Without a run file the events are as recorded
+STATEMENT: While a recording has no run file, the app shall show its events as recorded.
+VERIFIED_BY: app/src/tests/events.rs: edits_of_recorded_events_never_touch_the_recording.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-110
+
+[REQUIREMENT]
+UID: LLR-853
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/files/run_files.rs
+TITLE: The app finishes its run file writes at exit
+STATEMENT: >>>
+When the app closes, it shall write the last queued save of each run file that waits behind a running write, for at most 2 seconds in all.
+<<<
+VERIFIED_BY: app/src/files/run_files.rs: dropping_the_runner_writes_the_save_that_waited_behind_a_running_one.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-109
+
+[REQUIREMENT]
+UID: LLR-870
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/app.rs
+TITLE: The app hands its queued run files to the runner when it exits
+STATEMENT: >>>
+When the window closes, the app shall hand the run saves the state still holds to the file runner before it is dropped, so that a run edit made in the last frame is written (LLR-853).
+<<<
+VERIFIED_BY: app/src/tests/runs.rs: a_run_edit_made_in_the_frame_the_window_closes_is_written.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-109
+
+[REQUIREMENT]
+UID: LLR-963
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/run_file.rs
+TITLE: A run file not used whole is never written
+STATEMENT: >>>
+The app shall write a run file only when it used that file whole or there was none. A run file that it refused (a newer version, not a run file, over 16 MiB, unreadable, or of another run), or used only in part (an entry left out, a key it does not know at any level (in the file or in an event), an operator or notes cut to their limits), shall be read-only for the session: the app shall queue no save for it and shall not rename or replace it, shall show a Warning at open that names the file and says it will not be changed and that edits to the run stay in the session, and shall show the line "Not saved: <file> is kept as it is." where the run's details are edited. A file used whole, and a source with no file, shall save as before.
+<<<
+RATIONALE: >>>
+A save writes the run's changes alone: for a file that was not used whole it would write away every event, note and key the file held, silently.
+<<<
+VERIFIED_BY: >>>
+app/src/run_file.rs: a_file_that_was_refused_or_used_in_part_is_read_only_and_says_so, a_whole_file_and_no_file_stay_writable, an_event_with_an_unknown_key_is_used_and_keeps_the_file.
+app/src/tests/runs.rs: a_run_file_that_was_refused_or_used_in_part_is_never_written, a_whole_run_file_and_none_are_still_written, the_run_details_form_of_a_kept_file_says_it_is_not_saved.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-109

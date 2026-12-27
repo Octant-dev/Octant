@@ -1,0 +1,126 @@
+# An Octant device file. The format is described in docs/DEVICE-FORMAT.md.
+# What really happens, to compare with what the computers think.
+octant-device = 1
+name = "Simulator truth"
+
+[match]
+udp = 9003
+
+[serial]
+baud = 115200
+
+[framing]
+mode = "marker-by-id"
+marker = [0xAA, 0x55]
+id_offset = 2
+
+# 10 Hz.
+[[message]]
+id = 0x40
+endian = "little"
+time = { field = "t_ms", unit = "ms" }
+checksum = { kind = "crc16-ccitt", over = "frame", at = "end" }
+fields = [
+  { skip = 3 },
+  { name = "t_ms", type = "u32" },
+  { name = "altitude", type = "f32", label = "Altitude, true", unit = "m" },
+  { name = "speed_inertial", type = "f32", label = "Speed, true", unit = "m/s" },
+  { name = "q", type = "f32", label = "Dynamic pressure, true", unit = "kPa" },
+  { name = "mach", type = "f32", label = "Mach number" },
+  { name = "attack", type = "f32", label = "Angle to the air", unit = "deg" },
+  { name = "mass", type = "f32", label = "Mass", unit = "t" },
+  { name = "thrust", type = "f32", label = "Thrust", unit = "kN" },
+  { name = "events", type = "u16", bits = { srb_ignite = 0, release = 1, srb_separate = 2, fairing_separate = 3, stage_separate = 4, craft_separate = 5, module_separate = 6, module_burn = 7 } },
+]
+
+# 10 Hz: above 0 while the simulator leaves out a wait in orbit, from a second before the vehicles jump.
+[[message]]
+id = 0x42
+endian = "little"
+time = { field = "t_ms", unit = "ms" }
+checksum = { kind = "crc16-ccitt", over = "frame", at = "end" }
+fields = [
+  { skip = 3 },
+  { name = "t_ms", type = "u32" },
+  { name = "left_out", type = "f32", label = "Coasting left out", unit = "h" },
+]
+
+# 25 Hz: where the parts are that the rocket drops, seen from the rocket.
+[[message]]
+id = 0x41
+endian = "little"
+time = { field = "t_ms", unit = "ms" }
+checksum = { kind = "crc16-ccitt", over = "frame", at = "end" }
+fields = [
+  { skip = 3 },
+  { name = "t_ms", type = "u32" },
+  { name = "srb1_north", type = "f32", label = "Booster 1, north", unit = "m" },
+  { name = "srb1_east", type = "f32", label = "Booster 1, east", unit = "m" },
+  { name = "srb1_down", type = "f32", label = "Booster 1, down", unit = "m" },
+  { name = "srb1_att_w", type = "i16", label = "Booster 1, attitude w", scale = 0.00003051850947599719 },
+  { name = "srb1_att_x", type = "i16", label = "Booster 1, attitude x", scale = 0.00003051850947599719 },
+  { name = "srb1_att_y", type = "i16", label = "Booster 1, attitude y", scale = 0.00003051850947599719 },
+  { name = "srb1_att_z", type = "i16", label = "Booster 1, attitude z", scale = 0.00003051850947599719 },
+  { name = "srb2_north", type = "f32", label = "Booster 2, north", unit = "m" },
+  { name = "srb2_east", type = "f32", label = "Booster 2, east", unit = "m" },
+  { name = "srb2_down", type = "f32", label = "Booster 2, down", unit = "m" },
+  { name = "srb2_att_w", type = "i16", label = "Booster 2, attitude w", scale = 0.00003051850947599719 },
+  { name = "srb2_att_x", type = "i16", label = "Booster 2, attitude x", scale = 0.00003051850947599719 },
+  { name = "srb2_att_y", type = "i16", label = "Booster 2, attitude y", scale = 0.00003051850947599719 },
+  { name = "srb2_att_z", type = "i16", label = "Booster 2, attitude z", scale = 0.00003051850947599719 },
+  { name = "srb3_north", type = "f32", label = "Booster 3, north", unit = "m" },
+  { name = "srb3_east", type = "f32", label = "Booster 3, east", unit = "m" },
+  { name = "srb3_down", type = "f32", label = "Booster 3, down", unit = "m" },
+  { name = "srb3_att_w", type = "i16", label = "Booster 3, attitude w", scale = 0.00003051850947599719 },
+  { name = "srb3_att_x", type = "i16", label = "Booster 3, attitude x", scale = 0.00003051850947599719 },
+  { name = "srb3_att_y", type = "i16", label = "Booster 3, attitude y", scale = 0.00003051850947599719 },
+  { name = "srb3_att_z", type = "i16", label = "Booster 3, attitude z", scale = 0.00003051850947599719 },
+  { name = "srb4_north", type = "f32", label = "Booster 4, north", unit = "m" },
+  { name = "srb4_east", type = "f32", label = "Booster 4, east", unit = "m" },
+  { name = "srb4_down", type = "f32", label = "Booster 4, down", unit = "m" },
+  { name = "srb4_att_w", type = "i16", label = "Booster 4, attitude w", scale = 0.00003051850947599719 },
+  { name = "srb4_att_x", type = "i16", label = "Booster 4, attitude x", scale = 0.00003051850947599719 },
+  { name = "srb4_att_y", type = "i16", label = "Booster 4, attitude y", scale = 0.00003051850947599719 },
+  { name = "srb4_att_z", type = "i16", label = "Booster 4, attitude z", scale = 0.00003051850947599719 },
+  { name = "fairing_a_north", type = "f32", label = "Fairing half A, north", unit = "m" },
+  { name = "fairing_a_east", type = "f32", label = "Fairing half A, east", unit = "m" },
+  { name = "fairing_a_down", type = "f32", label = "Fairing half A, down", unit = "m" },
+  { name = "fairing_a_att_w", type = "i16", label = "Fairing half A, attitude w", scale = 0.00003051850947599719 },
+  { name = "fairing_a_att_x", type = "i16", label = "Fairing half A, attitude x", scale = 0.00003051850947599719 },
+  { name = "fairing_a_att_y", type = "i16", label = "Fairing half A, attitude y", scale = 0.00003051850947599719 },
+  { name = "fairing_a_att_z", type = "i16", label = "Fairing half A, attitude z", scale = 0.00003051850947599719 },
+  { name = "fairing_b_north", type = "f32", label = "Fairing half B, north", unit = "m" },
+  { name = "fairing_b_east", type = "f32", label = "Fairing half B, east", unit = "m" },
+  { name = "fairing_b_down", type = "f32", label = "Fairing half B, down", unit = "m" },
+  { name = "fairing_b_att_w", type = "i16", label = "Fairing half B, attitude w", scale = 0.00003051850947599719 },
+  { name = "fairing_b_att_x", type = "i16", label = "Fairing half B, attitude x", scale = 0.00003051850947599719 },
+  { name = "fairing_b_att_y", type = "i16", label = "Fairing half B, attitude y", scale = 0.00003051850947599719 },
+  { name = "fairing_b_att_z", type = "i16", label = "Fairing half B, attitude z", scale = 0.00003051850947599719 },
+  { name = "core_north", type = "f32", label = "Core stage, north", unit = "m" },
+  { name = "core_east", type = "f32", label = "Core stage, east", unit = "m" },
+  { name = "core_down", type = "f32", label = "Core stage, down", unit = "m" },
+  { name = "core_att_w", type = "i16", label = "Core stage, attitude w", scale = 0.00003051850947599719 },
+  { name = "core_att_x", type = "i16", label = "Core stage, attitude x", scale = 0.00003051850947599719 },
+  { name = "core_att_y", type = "i16", label = "Core stage, attitude y", scale = 0.00003051850947599719 },
+  { name = "core_att_z", type = "i16", label = "Core stage, attitude z", scale = 0.00003051850947599719 },
+  { name = "craft_north", type = "f32", label = "Dream Chaser, north", unit = "m" },
+  { name = "craft_east", type = "f32", label = "Dream Chaser, east", unit = "m" },
+  { name = "craft_down", type = "f32", label = "Dream Chaser, down", unit = "m" },
+  { name = "craft_att_w", type = "i16", label = "Dream Chaser, attitude w", scale = 0.00003051850947599719 },
+  { name = "craft_att_x", type = "i16", label = "Dream Chaser, attitude x", scale = 0.00003051850947599719 },
+  { name = "craft_att_y", type = "i16", label = "Dream Chaser, attitude y", scale = 0.00003051850947599719 },
+  { name = "craft_att_z", type = "i16", label = "Dream Chaser, attitude z", scale = 0.00003051850947599719 },
+  { name = "module_north", type = "f32", label = "Module, north of the spaceplane", unit = "m" },
+  { name = "module_east", type = "f32", label = "Module, east of the spaceplane", unit = "m" },
+  { name = "module_down", type = "f32", label = "Module, down of the spaceplane", unit = "m" },
+  { name = "module_att_w", type = "i16", label = "Module, attitude w", scale = 0.00003051850947599719 },
+  { name = "module_att_x", type = "i16", label = "Module, attitude x", scale = 0.00003051850947599719 },
+  { name = "module_att_y", type = "i16", label = "Module, attitude y", scale = 0.00003051850947599719 },
+  { name = "module_att_z", type = "i16", label = "Module, attitude z", scale = 0.00003051850947599719 },
+  { name = "rocket_latitude", type = "i32", label = "Rocket, latitude", unit = "deg", scale = 0.0000001 },
+  { name = "rocket_longitude", type = "i32", label = "Rocket, longitude", unit = "deg", scale = 0.0000001 },
+  { name = "rocket_altitude", type = "f32", label = "Rocket, altitude", unit = "m" },
+  { name = "craft_latitude", type = "i32", label = "Dream Chaser, latitude", unit = "deg", scale = 0.0000001 },
+  { name = "craft_longitude", type = "i32", label = "Dream Chaser, longitude", unit = "deg", scale = 0.0000001 },
+  { name = "craft_altitude", type = "f32", label = "Dream Chaser, altitude", unit = "m" },
+]

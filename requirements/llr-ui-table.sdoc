@@ -1,0 +1,153 @@
+[DOCUMENT]
+TITLE: Low-level requirements: ui table
+UID: OCTANT-LLR-UI-TABLE
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-931
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/dock/tabs.rs, app/src/ui/views/table.rs
+TITLE: A table is added from the panel menu
+STATEMENT: >>>
+The panel menu shall add a table view as a tab of the panel, titled `Table n`, and an empty table shall say how to fill it; its Selection panel shall have the view's header and its Limits section.
+<<<
+VERIFIED_BY: app/src/tests/table.rs: new_table_in_the_panel_menu_adds_a_table_tab_and_says_how_to_fill_it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-120
+
+[REQUIREMENT]
+UID: LLR-932
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/table/grid.rs
+TITLE: A table shows a row for each distinct time and an empty cell where a channel has none
+STATEMENT: >>>
+A table shall show the time of each row first, in seconds from the start of the extent, then a column for each channel headed by its label and unit with its values as a plot writes them and nothing where the channel has no sample, each source at its aligned time.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/table.rs: a_table_has_a_row_for_each_distinct_time_and_an_empty_cell_where_a_channel_has_none; a_source_with_an_offset_has_its_rows_at_the_aligned_times.
+app/src/ui/views/plot/text.rs: a_time_is_seconds_from_the_start_with_the_decimals_it_needs.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-120
+
+[REQUIREMENT]
+UID: LLR-933
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/table/scroll.rs
+TITLE: A table is scrolled by time and builds only the rows that fit
+STATEMENT: >>>
+A table shall keep the key of its top row and build, each frame, only the rows that fit, moving it by the wheel, PageUp, PageDown, Home and End in rows and by the scrollbar in time over the extent, never past the point where the last row is the bottom one, also when rows are gone since. A key pressed while the user types in a field shall not move it.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/table.rs: the_wheel_the_keys_and_the_scrollbar_scroll_by_time_and_each_frame_builds_only_what_fits; a_key_pressed_while_typing_does_not_scroll_the_table_under_the_pointer; a_table_scrolled_past_the_rows_that_are_left_shows_the_last_of_them.
+app/src/tests/timing/views.rs: a_table_over_four_channels_of_ten_million_rows_scrolls_within_a_frame (ignored; release).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-120
+
+[REQUIREMENT]
+UID: LLR-934
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/table/scroll.rs, app/src/state/app_state.rs
+TITLE: The row at cursor A or the playhead is marked and scrolled to
+STATEMENT: >>>
+A table shall highlight the last row at or before the playhead while a recording replays, else before cursor A of the active plot or the first with one, and shall scroll to it when it moves out of sight.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/table.rs: the_row_at_cursor_a_is_marked_and_the_table_scrolls_to_it; the_row_at_the_playhead_is_marked_while_a_recording_replays.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-120
+
+[REQUIREMENT]
+UID: LLR-935
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/table/scroll.rs, app/src/state/app_state/live_door.rs
+TITLE: A table follows the newest row of live data until it is scrolled away
+STATEMENT: >>>
+While a live source is followed and not paused a table shall keep its newest row at the bottom; scrolling away from the end shall stop that, and scrolling back to the end, or following resumed, shall start it again.
+<<<
+VERIFIED_BY: app/src/tests/table.rs: a_table_follows_the_newest_row_of_a_live_source_until_it_is_scrolled_away.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-120
+
+[REQUIREMENT]
+UID: LLR-936
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/table/rows.rs
+TITLE: A table colours a number by the limit check
+STATEMENT: >>>
+A table shall draw a number in amber past its channel's warning limits and in red past its alarm limits, by the one limit check, and other values in the text colour.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/table.rs: numbers_past_a_limit_are_amber_and_red.
+app/src/tests/snapshots/views.rs: table_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-120
+
+[REQUIREMENT]
+UID: LLR-937
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/table/select.rs
+TITLE: Rows are selected by click and copied as tab-separated text
+STATEMENT: >>>
+A click on a row of a table shall select it and a shift-click the rows from the last click to it; Ctrl C with the pointer over the table shall copy them, up to 100 000 rows, as tab-separated text with the header first, a tab or a line break within a text as a space.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/table.rs: ctrl_c_copies_the_selected_rows_as_tab_separated_text.
+app/src/ui/views/table/tests.rs: the_copied_text_is_the_header_and_each_row_with_empty_cells_between_tabs, a_tab_or_a_line_break_in_a_text_moves_no_cell_of_the_copy.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-120
+
+[REQUIREMENT]
+UID: LLR-938
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/table/header.rs
+TITLE: A column's menu removes its channel
+STATEMENT: >>>
+A right-click on a column's header shall offer Remove from view, which removes the channel from the table.
+<<<
+VERIFIED_BY: app/src/tests/table.rs: a_column_menu_removes_the_channel.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-120
+
+[REQUIREMENT]
+UID: LLR-1166
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/table/columns.rs, app/src/ui/views/table/geometry.rs, app/src/ui/views/table/header.rs
+TITLE: Every name and value of a table is inside its column
+STATEMENT: >>>
+Each column of a table shall be wide enough for its name, its unit under the name, and the widest value it has shown, between 72 and 260 pt; what is left of the room shall go to the narrowest columns first. Where the names do not fit beside each other on one line, those of several words shall take two. Where they do not fit even so, names shall be cut with an ellipsis, by at most a fifth of their columns, and when that is not enough no name shall be cut and the columns shall scroll sideways. The header of a column whose name is not wholly in sight shall say it under the pointer. A number shall not be cut.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/table/tests.rs: columns_share_the_room_and_a_long_name_has_what_it_needs; a_name_gives_up_a_fifth_at_most_and_a_value_nothing_before_the_table_scrolls; no_column_asks_for_more_than_the_widest_or_less_than_the_narrowest.
+app/src/ui/views/table/header.rs: a_name_of_several_words_is_folded_where_its_halves_are_most_alike.
+app/src/tests/table.rs: every_name_and_value_is_inside_its_own_column; a_longer_value_widens_its_column_and_a_shorter_one_leaves_it.
+app/src/tests/snapshots/views.rs: table_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-120

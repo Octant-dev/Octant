@@ -1,0 +1,182 @@
+[DOCUMENT]
+TITLE: Low-level requirements: scene file
+UID: OCTANT-LLR-SCENE-FILE
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-1077
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/description.rs
+TITLE: Values a scene wants
+STATEMENT: `Scene::wanted` shall return each device and channel the scene file names exactly once.
+VERIFIED_BY: scene/src/description.rs: a_scene_lists_each_value_once.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-129
+
+[REQUIREMENT]
+UID: LLR-1078
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/description.rs
+TITLE: Refusing a scene file
+STATEMENT: >>>
+If a scene file names a part the model does not have, a device `[devices]` does not list or a key the format does not have, then `Scene::read` shall return an error that names it.
+<<<
+VERIFIED_BY: scene/src/description.rs: a_scene_that_cannot_work_says_why.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-129
+
+[REQUIREMENT]
+UID: LLR-1079
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/description.rs
+TITLE: Model beside its scene file
+STATEMENT: If a scene file names a model outside its own folder, then `Scene::open` shall return an error.
+VERIFIED_BY: scene/src/description.rs: a_model_outside_the_scenes_folder_is_refused.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-129
+
+[REQUIREMENT]
+UID: LLR-1080
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/model.rs
+TITLE: Refusing a damaged model
+STATEMENT: >>>
+If a model file is cut short or has an index or length outside its data, then the model reader shall return an error.
+<<<
+VERIFIED_BY: scene/src/model.rs: a_file_cut_short_or_changed_is_refused_and_never_stops_the_program.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-129
+
+[REQUIREMENT]
+UID: LLR-1081
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/files/loads.rs
+TITLE: Opening a scene file
+STATEMENT: >>>
+When a file whose name ends in `.scene.toml` is opened, the app shall add a 3D view of it in a panel to the right of the active one.
+<<<
+VERIFIED_BY: app/src/tests/scene.rs: a_scene_file_opens_as_a_3d_view_and_the_plot_stays_the_target_of_channels.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-129
+
+[REQUIREMENT]
+UID: LLR-1102
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/description.rs
+TITLE: Where the vehicle is on the Earth
+STATEMENT: >>>
+`place` of `[vehicle]` shall be a latitude and a longitude, as two values or as two numbers. If a number is not within 90 or 360 degrees, then the scene shall be refused with a message that names the key.
+<<<
+VERIFIED_BY: scene/src/description.rs: a_vehicles_place_is_two_values_or_two_numbers.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-129
+
+[REQUIREMENT]
+UID: LLR-1103
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/description.rs
+TITLE: Several vehicles in one scene
+STATEMENT: >>>
+A scene file shall hold one `[vehicle]` or several `[[vehicle]]`. The first shall be the whole model. If another one has no `part` or no `at`, or if `of` of a `[[free]]` names a part that is no vehicle, then the scene shall be refused with a message that says so.
+<<<
+VERIFIED_BY: scene/src/description.rs: a_scene_may_hold_several_vehicles.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-129
+
+[REQUIREMENT]
+UID: LLR-1114
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/model.rs
+TITLE: Models of other programs
+STATEMENT: >>>
+The model reader shall read nodes placed by a matrix or by shift, turn and scale; triangles listed in 8, 16 or 32 bits or not listed; and corner lists whose items lie apart. A piece without normals shall get flat faces. If a file requires an extension the reader does not read, then the reader shall refuse it and name the extension.
+<<<
+VERIFIED_BY: >>>
+scene/src/model.rs: a_node_placed_by_a_matrix_stands_where_the_other_way_puts_it, the_ways_other_programs_write_corners_are_read_alike, a_compressed_model_is_refused_with_what_to_do.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-129
+
+[REQUIREMENT]
+UID: LLR-1153
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/description.rs
+TITLE: What a scene file says for a path
+STATEMENT: >>>
+A scene file shall say, for every vehicle whose place is two values, which values say how hard its engines burn: those of the fires on its parts. It may name a state whose changes are marked on the path.
+<<<
+VERIFIED_BY: scene/src/description.rs: a_vehicle_that_travels_says_what_its_path_shows.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-139
+
+[REQUIREMENT]
+UID: LLR-1177
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/description.rs
+TITLE: What two flights are compared by
+STATEMENT: >>>
+A scene file shall be able to name, in order, up to 32 channels that two flights are compared by. A channel that is not of a device of the scene, or one too many, shall be refused by its name.
+<<<
+VERIFIED_BY: scene/src/description.rs: a_scene_says_what_two_flights_are_compared_by.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-141
+
+[REQUIREMENT]
+UID: LLR-1217
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/description.rs
+TITLE: Attitude in the form the vehicle has it
+STATEMENT: >>>
+`attitude` of `[vehicle]` and of `[[free]]` shall be one value, the yaw; three, the roll, pitch and yaw, turned about in the order yaw, pitch, roll; four, a unit quaternion; or left out, level. `axes` shall say whether all of a vehicle's numbers count north, east and down with a body of nose, right, down, or east, north and up with a body of nose, left, up. If there is another number of values, then the scene shall be refused with a message that names the key.
+<<<
+VERIFIED_BY: >>>
+scene/src/description.rs: a_vehicle_is_turned_by_one_three_or_four_values_and_placed_by_two_or_three.
+
+scene/src/values.rs: angles_turn_a_vehicle_as_its_axes_say.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-129
+
+[REQUIREMENT]
+UID: LLR-1218
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: scene/src/pose.rs
+TITLE: Place in metres
+STATEMENT: >>>
+`at` of the first `[vehicle]` shall place it by two or three values in metres from a point: that of `place` as two numbers, else of a scene without one. Every other vehicle's `at` shall then count from the same point, and a `[[site]]` without a `place` shall stand there. If the first vehicle has both `at` and a `place` of two values, then the scene shall be refused.
+<<<
+VERIFIED_BY: >>>
+scene/src/description.rs: a_vehicle_is_turned_by_one_three_or_four_values_and_placed_by_two_or_three.
+
+scene/src/pose.rs: a_vehicle_placed_in_metres_is_that_far_from_where_they_begin, two_vehicles_placed_in_metres_have_one_beginning.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-129

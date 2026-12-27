@@ -1,0 +1,147 @@
+[DOCUMENT]
+TITLE: Low-level requirements: ui welcome
+UID: OCTANT-LLR-UI-WELCOME
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-149
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/workspace/welcome.rs
+TITLE: Ways to open on the welcome page
+STATEMENT: >>>
+The welcome page shall show an Open a recording… button, a Connect… button and an Open the sample recording link.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/opening.rs: an_empty_workbench_offers_every_way_to_open, the_welcome_card_opens_the_chosen_recording.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-038
+
+[REQUIREMENT]
+UID: LLR-150
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/workspace/welcome.rs
+TITLE: Cards by keyboard
+STATEMENT: The welcome page's buttons shall take keyboard focus and open on Enter.
+VERIFIED_BY: app/src/tests/opening.rs: the_welcome_card_works_from_the_keyboard.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-038
+
+[REQUIREMENT]
+UID: LLR-151
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/drop_overlay.rs
+TITLE: Drop overlay
+STATEMENT: >>>
+While files are dragged over the window, the workbench shall show a Drop to open overlay that counts the files.
+<<<
+VERIFIED_BY: app/src/ui/regions/drop_overlay.rs: the_caption_counts_the_files.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-024
+
+[REQUIREMENT]
+UID: LLR-152
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/app/keys.rs
+TITLE: Dropped files open
+STATEMENT: When files are dropped on the window, the workbench shall open each of them.
+VERIFIED_BY: >>>
+app/src/tests/opening.rs: dropped_files_open, a_dropped_file_of_another_type_says_why_and_can_be_dismissed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-024
+
+[REQUIREMENT]
+UID: LLR-153
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/app.rs
+TITLE: Drawing while loading
+STATEMENT: While a recording loads, the workbench shall keep drawing frames.
+VERIFIED_BY: app/src/tests/opening.rs: the_window_keeps_drawing_while_a_large_file_opens.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-025
+
+[REQUIREMENT]
+UID: LLR-301
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/workspace/welcome.rs
+TITLE: Welcome column
+STATEMENT: >>>
+welcome::column shall place at the left of the workspace a column at most 440 pt wide, 104 pt from the left edge in an area at least 900 pt wide and 24 pt otherwise, its 220 pt block in the middle of the height and at least 24 pt from the top.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/workspace/welcome.rs: the_column_is_at_the_left_and_in_the_middle_of_the_height, a_narrow_area_keeps_a_margin_on_each_side, a_short_area_keeps_the_block_off_the_top_edge, a_degenerate_area_gives_an_empty_column_not_a_panic.
+app/src/tests/interactions.rs: the_welcome_page_stays_inside_the_window_at_every_window_size.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-038
+
+[REQUIREMENT]
+UID: LLR-302
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/workspace/picture.rs
+TITLE: Welcome picture
+STATEMENT: >>>
+The welcome page shall draw the picture chosen from one texture, made again only when its size in pixels, the picture or the theme changes, no larger than the graphics card takes, stretch the one there is until the size has stayed the same for 0.12 s, and leave the left third of the page empty.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/regions/workspace/picture.rs: every_picture_leaves_the_left_third_empty_and_fills_the_right, no_strength_draws_no_dot_and_any_grid_size_works, a_window_being_resized_stretches_the_picture_and_draws_it_once_it_settles.
+app/src/tests/interactions.rs: the_welcome_page_stays_inside_the_window_at_every_window_size.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-038
+
+[REQUIREMENT]
+UID: LLR-1040
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/regions/workspace/welcome.rs
+TITLE: Recent files on the welcome page
+STATEMENT: >>>
+With files opened before, the welcome page shall list each by name and folder under Recent, open the one clicked, and take one off the list through its right-click menu without touching the file.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/settings.rs: the_files_opened_last_are_on_the_welcome_page_of_the_next_launch, a_recent_file_that_is_gone_says_so_and_stays_until_it_is_taken_off.
+app/src/tests/snapshots/shell.rs: the_welcome_page_with_recent_files_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-038
+
+[REQUIREMENT]
+UID: LLR-1048
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/state/welcome_picture.rs
+TITLE: The welcome pictures and their themes
+STATEMENT: >>>
+The Settings dialog shall offer the welcome pictures Strands, Turn, Burn (blue), Liftoff (green) and Ascent (red) in the dark theme, and Strands and Turn in the light theme, both in gray; while a picture the light theme does not have is chosen, the light theme shall show Strands and the choice shall stay.
+<<<
+VERIFIED_BY: >>>
+app/src/state/welcome_picture.rs: the_light_scheme_shows_strands_for_a_fire_and_the_dark_one_shows_every_picture.
+app/src/ui/regions/workspace/picture.rs: a_fire_burns_in_its_fuels_color_and_the_others_are_gray.
+app/src/ui/regions/workspace/scenes.rs: an_exhaust_has_a_bright_disc_in_each_cell_and_nothing_before_its_nozzle, smoke_glows_at_the_landing_and_sinks_into_the_dark_away_from_it.
+app/src/tests/settings.rs: the_welcome_picture_is_chosen_in_settings_remembered_and_fire_is_for_the_dark.
+app/src/tests/snapshots/shell.rs: the_welcome_pictures_match_their_baselines.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-038

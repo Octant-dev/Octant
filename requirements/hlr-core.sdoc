@@ -1,0 +1,452 @@
+[DOCUMENT]
+TITLE: High-level requirements: core
+UID: OCTANT-HLR-CORE
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: HLR-001
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: CSV import
+STATEMENT: The core shall import a CSV recording, given as bytes, into one channel per value column.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-001
+
+[REQUIREMENT]
+UID: HLR-002
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: Layout inferred from content
+STATEMENT: >>>
+The core shall infer a CSV recording's delimiter, header line, time column, time unit and column value types from its content alone.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-001
+
+[REQUIREMENT]
+UID: HLR-003
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+SPEC: D5
+TITLE: Typed channels
+STATEMENT: The core shall give each channel exactly one value type: float, integer, boolean, state or text.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-003
+- TYPE: Parent
+  VALUE: SYS-007
+
+[REQUIREMENT]
+UID: HLR-004
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+SPEC: D4
+TITLE: Absolute time
+STATEMENT: The core shall store each sample's time as a count of nanoseconds since the Unix epoch.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-002
+
+[REQUIREMENT]
+UID: HLR-005
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: Problem counts
+STATEMENT: >>>
+The core shall count, for each imported recording, the rows it skipped and the cells it could not read.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-009
+
+[REQUIREMENT]
+UID: HLR-006
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: Import refusals
+STATEMENT: If a CSV recording yields no channel, then the core shall return an error that names the reason.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-010
+
+[REQUIREMENT]
+UID: HLR-007
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+SPEC: D6
+TITLE: Numbers reduced per pixel column
+STATEMENT: >>>
+The core shall return a numeric channel's samples over a time range reduced to at most one point per pixel column of a given width when the range holds more than twice as many samples as columns, and the samples themselves otherwise.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-003
+- TYPE: Parent
+  VALUE: SYS-018
+
+[REQUIREMENT]
+UID: HLR-008
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+SPEC: D6
+TITLE: State runs bounded by pixels
+STATEMENT: >>>
+The core shall return an on/off or state channel's runs over a time range as at most 2 × the pixel width + 2 pieces.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-007
+- TYPE: Parent
+  VALUE: SYS-018
+
+[REQUIREMENT]
+UID: HLR-009
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: Busy stretches named
+STATEMENT: >>>
+The core shall return each stretch of pixel columns that hold two or more transitions as one dense piece listing every state present in it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-007
+
+[REQUIREMENT]
+UID: HLR-010
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: Gaps found
+STATEMENT: >>>
+The core shall find every stretch between consecutive samples of a channel that is longer than 5 times the channel's median sample interval.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-008
+
+[REQUIREMENT]
+UID: HLR-011
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: Time window
+STATEMENT: >>>
+The core shall keep a visible time range inside the recordings' extent while it is zoomed, panned or shown whole.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-003
+
+[REQUIREMENT]
+UID: HLR-012
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: Any bytes
+STATEMENT: >>>
+The core's CSV import shall return either an import or an error, without panicking, for any input bytes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-016
+
+[REQUIREMENT]
+UID: HLR-013
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: Parallel parsing
+STATEMENT: The core shall parse a CSV body of 1 MiB or more on several threads with the same result as on one.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-018
+
+[REQUIREMENT]
+UID: HLR-072
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: Channel set
+STATEMENT: >>>
+The core shall hold a set of channels, each with an id no other channel of the set has, together with the time extent they cover.
+<<<
+COMMENT: Core library interface: the app keeps its channels in its sources and does not use this set today.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-002
+
+[REQUIREMENT]
+UID: HLR-073
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: Channel metadata
+STATEMENT: >>>
+The core shall hold for each channel an optional unit, an optional description and optional value limits.
+<<<
+COMMENT: >>>
+The app reads only the unit today; the description and the limits are core library interface that no import sets.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-003
+
+[REQUIREMENT]
+UID: HLR-077
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: Frames cut from a byte stream
+STATEMENT: The core shall cut a byte stream into the same frames however its bytes are split into chunks.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-078
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: Text lines read as samples
+STATEMENT: >>>
+The core shall read each text line of delimited numbers as timestamped samples of numeric channels whose layout it learns from the first usable line.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-079
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: Arrival time that does not go back
+STATEMENT: The core shall stamp the arrival of data with a time that never decreases as time passes.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-080
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: Robust to stream content
+STATEMENT: >>>
+The core shall survive any bytes of a stream, holding no more of an unfinished frame than the longest frame allowed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-082
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: Live source off the consumer's thread
+STATEMENT: >>>
+The core shall read a live source on a thread of its own and hand its samples to the consumer through a bounded queue that never makes the reader wait.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-083
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: Built-in live sources
+STATEMENT: >>>
+The core shall provide a simulated device, a UDP listener, a TCP client and a serial port reader as live sources.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-084
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: Extent follows a growing recording
+STATEMENT: >>>
+The core's time window shall grow its extent to a later end without moving the visible range or the cursor.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-094
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: A live session can be recorded and read back exactly
+STATEMENT: >>>
+The core shall provide a recording file format and a writer and a reader for it, so that what a live source delivered (its channels, labels, units, samples, reconnects, counters and losses) is written while the session runs and read back exactly, and a recording that was cut or damaged is read as far as it goes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-098
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: A device is described by a validated spec
+STATEMENT: >>>
+The core shall describe a device (how it is recognised, its serial settings, how its bytes are cut and read, and the names, labels and units of its channels) as data that is checked before use, so that a source built from it is known to be valid and its channels are named from its first sample.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-101
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: A binary device is decoded from its description
+STATEMENT: >>>
+The core shall decode the fixed-length binary frames of a device from its device description (typed fields, bits, scale, a time field, a checksum) into the same timestamped samples as a text device, counting the frames it refuses, so that a packed struct, or several kinds of message told apart by an id byte, sent by firmware is read without code.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-102
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: Host-time lines have steady times despite arrival jitter
+STATEMENT: >>>
+The core shall smooth the times of the lines of a host-timed live source to the lower envelope of their arrivals, so that lines a device sends at a steady rate are drawn at a steady interval whatever jitter the transport and the scheduler add, never later than they arrived and never out of order, and shall leave device time as the device gives it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-103
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: A source tells how far its device clock drifts and how much its arrivals jitter
+STATEMENT: >>>
+The core shall measure, from the arrivals of a live source and the times it carries, how far a device clock drifts from the computer's and how much the arrivals jitter, in memory that does not grow and without changing any time, and the app shall tell the user, flagging a clock that is far off.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-105
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: A device channel can be a number, on or off, or one of named states, with limits and a range
+STATEMENT: >>>
+The core shall let a device describe each of its channels as a number, as on or off, or as one of named states, and a number with warning limits, alarm limits and a display range, and shall refuse a description that contradicts itself.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-022
+
+[REQUIREMENT]
+UID: HLR-107
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: A recording keeps its channels' kinds, state labels, limits and ranges
+STATEMENT: >>>
+The core shall write a recording so that, opened again, each channel is the number, on/off or state channel the live session showed, with its labels, limits and range, and an older recording shall open as numbers.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-105
+- TYPE: Parent
+  VALUE: HLR-106
+
+[REQUIREMENT]
+UID: HLR-108
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: A recording holds its run and the events marked on it
+STATEMENT: >>>
+The core shall write a recording with a run frame (id, operator, device file copy, samples held before recording) and an event frame for each mark, so that a reader that does not know these frames reads the recording as before.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-023
+
+[REQUIREMENT]
+UID: HLR-112
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: The core gives the statistics of a channel over any time range
+STATEMENT: >>>
+The core shall give, for any time range of a channel, its count, extremes, mean, RMS and standard deviation by sample and by time, the share of time true of an on/off channel and the time in each state of a state channel, from its indexes and not by reading every sample.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-024
+
+[REQUIREMENT]
+UID: HLR-114
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: The core gives the difference of two number channels
+STATEMENT: >>>
+The core shall give the difference of two number channels at the sample times of the first, reading the second between its samples after an offset, and no value where it cannot be read.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-026
+
+[REQUIREMENT]
+UID: HLR-135
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: The core finds when a channel was outside its limits
+STATEMENT: >>>
+The core shall find each stretch of time in which a number channel was outside its limits, or an on/off or state channel in a state that is to be told of, from the samples alone, so that the same samples give the same result however they arrive.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-032
+
+[REQUIREMENT]
+UID: HLR-138
+STATUS: Active
+VERIFICATION: Test
+AREA: core
+TITLE: The core finds when a source stopped sending
+STATEMENT: >>>
+The core shall find each stretch of time in which a source, or some of its channels while others went on, sent no sample although one was due, from the times of the samples and how long the source was listened to, and a recording shall keep both, so that it gives what the live source gave.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-032

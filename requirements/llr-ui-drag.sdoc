@@ -1,0 +1,75 @@
+[DOCUMENT]
+TITLE: Low-level requirements: ui drag
+UID: OCTANT-LLR-UI-DRAG
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-181
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/dock/drag.rs
+TITLE: Drop zones
+STATEMENT: >>>
+drag::zone shall place a drop over a panel's tab bar or middle into its tabs, and within the outer quarter of its content on a side into a new panel on that side, the nearest side in a corner.
+<<<
+VERIFIED_BY: app/src/ui/dock/drag.rs: the_outer_quarters_are_edges_and_the_middle_and_tab_bar_are_tabs.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-041
+
+[REQUIREMENT]
+UID: LLR-182
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/dock/drag.rs
+TITLE: Drop preview
+STATEMENT: >>>
+While a tab is dragged over a panel, the dock shall fill the part the drop would take with a translucent accent: the content for the tabs, the half at the side for an edge.
+<<<
+VERIFIED_BY: app/src/ui/dock/drag.rs: a_preview_fills_the_content_or_the_half_at_its_edge.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-041
+
+[REQUIREMENT]
+UID: LLR-183
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/dock/drag.rs
+TITLE: Drop moves the view
+STATEMENT: >>>
+When a dragged tab is released over a panel, the dock shall push MoveView for the view and the zone it was released in.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/dock.rs: dragging_a_tab_into_another_panel_makes_it_a_tab_there, dragging_a_tab_to_an_edge_makes_a_new_panel_there.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-041
+
+[REQUIREMENT]
+UID: LLR-184
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/dock/drag.rs
+TITLE: Drop outside cancels
+STATEMENT: If a dragged tab is released outside every panel, then the dock shall move nothing.
+VERIFIED_BY: app/src/tests/dock.rs: dragging_a_tab_to_an_edge_makes_a_new_panel_there.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-041
+
+[REQUIREMENT]
+UID: LLR-185
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: app/src/ui/dock/tabs.rs
+TITLE: No drag while maximized
+STATEMENT: While a panel is maximized, its tabs shall not start a drag.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-041

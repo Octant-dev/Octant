@@ -1,0 +1,166 @@
+[DOCUMENT]
+TITLE: Low-level requirements: ui tabs
+UID: OCTANT-LLR-UI-TABS
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-171
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/plot/mod.rs
+TITLE: Tab title
+STATEMENT: >>>
+plot::tab_title shall return the name the view was given, a title other than the word for its kind with a number. For a plot without one it shall return the first two labels of the plot's channels, each said once, joined by a comma, followed by +n for n further labels, and the view's own title when it shows no loaded channel.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/selection.rs: two_channels_of_one_label_are_told_apart_in_the_panel.
+app/src/tests/plot_style.rs: a_plot_is_titled_by_its_channels_with_a_count_after_two.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-040
+
+[REQUIREMENT]
+UID: LLR-172
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/dock/tabs.rs
+TITLE: Tab bar
+STATEMENT: >>>
+Each panel's 34 pt tab bar shall show a tab per view of its group, a + button, and at the right a link toggle, a maximize button and a ⋯ menu.
+<<<
+VERIFIED_BY: app/src/tests/snapshots/plots.rs: a_row_split_matches_baseline.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-040
+
+[REQUIREMENT]
+UID: LLR-173
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/dock/tabs.rs
+TITLE: + adds a plot
+STATEMENT: >>>
+When a tab bar's + button is clicked, the tab bar shall add an empty overlay plot as a tab of its group and make it active.
+<<<
+VERIFIED_BY: app/src/tests/dock.rs: a_tab_adds_a_view_and_clicking_the_first_tab_activates_it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-040
+
+[REQUIREMENT]
+UID: LLR-174
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/dock/tabs.rs
+TITLE: Panel menu
+STATEMENT: >>>
+A panel's ⋯ menu shall offer Split right, Split down and Remove, Remove being disabled while only one view exists.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/dock.rs: split_right_gives_two_panels_each_with_its_own_axis; app/src/tests/plotting.rs: removing_a_plot_returns_to_the_previous_and_the_last_has_no_remove.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-040
+
+[REQUIREMENT]
+UID: LLR-175
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/dock/tabs.rs
+TITLE: Tabs fit the bar
+STATEMENT: >>>
+tabs::strip shall keep each tab at its own width when all fit, else shrink each to an equal share of no less than 96 pt, else show the tabs around the active one that fit at 96 pt.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/dock/tabs.rs: tabs_that_fit_keep_their_width_and_the_rest_shrink_to_a_share, too_many_tabs_show_those_around_the_active_one.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-042
+
+[REQUIREMENT]
+UID: LLR-176
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/dock/tabs.rs
+TITLE: All tabs list
+STATEMENT: >>>
+While some tabs of a panel are not shown, its tab bar shall show a chevron button whose menu lists every tab and shows the one chosen.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/dock.rs: many_tabs_stay_inside_the_bar_and_the_list_reaches_every_one; app/src/tests/live/follow.rs: the_list_of_a_panels_tabs_stays_open_while_live_data_arrives.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-042
+
+[REQUIREMENT]
+UID: LLR-177
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/dock/tabs.rs
+TITLE: Tabs clear of the controls
+STATEMENT: The tab bar shall end its tabs before the link toggle, the maximize button and the ⋯ menu.
+VERIFIED_BY: app/src/tests/dock.rs: many_tabs_stay_inside_the_bar_and_the_list_reaches_every_one.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-042
+
+[REQUIREMENT]
+UID: LLR-178
+STATUS: Active
+VERIFICATION: Inspection
+COMPONENT: app/src/ui/dock/tabs.rs
+TITLE: Cut titles
+STATEMENT: >>>
+The tab bar shall cut a title that does not fit its tab with …, and show the whole title while the pointer is over that tab.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-042
+
+[REQUIREMENT]
+UID: LLR-179
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/dock/tabs.rs
+TITLE: Active view marked
+STATEMENT: The tab of the active view shall have a 2 pt bar in the accent color along its left edge.
+VERIFIED_BY: app/src/tests/snapshots/plots.rs: a_row_split_matches_baseline.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-040
+
+[REQUIREMENT]
+UID: LLR-180
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/dock/tabs.rs
+TITLE: Link toggle
+STATEMENT: >>>
+When a panel's link toggle is clicked, the tab bar shall unlink its shown plot if linked and link it if unlinked, the icon struck through while unlinked.
+<<<
+VERIFIED_BY: app/src/tests/independence.rs: an_unlinked_plot_zooms_alone_and_linking_takes_the_shared_range_back.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-059
+
+[REQUIREMENT]
+UID: LLR-343
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/dock/tabs.rs
+TITLE: Making a readouts view
+STATEMENT: >>>
+When the user chooses New readouts in a panel's menu, the app shall add an empty readouts view as a tab of that panel and make it active.
+<<<
+VERIFIED_BY: app/src/tests/readouts.rs: new_readouts_in_the_panel_menu_adds_a_readouts_tab.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-076

@@ -1,0 +1,149 @@
+[DOCUMENT]
+TITLE: Low-level requirements: ui xy
+UID: OCTANT-LLR-UI-XY
+OPTIONS:
+  MARKUP: Text
+
+[GRAMMAR]
+IMPORT_FROM_FILE: octant.sgra
+
+[REQUIREMENT]
+UID: LLR-942
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/dock/tabs.rs, app/src/ui/views/xy.rs
+TITLE: An XY view is added from the panel menu
+STATEMENT: >>>
+The panel menu shall add an XY view as a tab of the panel, titled `XY n`, an empty one shall say how to fill it, and its Selection panel shall have the X channel, Points or Lines, Equal aspect, Limit lines and the Limits section.
+<<<
+VERIFIED_BY: app/src/tests/xy.rs: new_xy_in_the_panel_menu_adds_an_xy_tab_and_says_how_to_fill_it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-121
+
+[REQUIREMENT]
+UID: LLR-943
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/xy/draw.rs
+TITLE: Pairs are drawn as points or as a line, in each Y channel's colour, on labelled axes
+STATEMENT: >>>
+An XY view with no more than 100 000 pairs in range shall draw a dot for each pair, or a line through them in time order, each Y in its channel's colour, over axes whose ticks and labels come from the plot's tick code and whose edges are the extent of the data over the time shown.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/xy.rs: an_xy_view_draws_each_pair_as_a_point_or_along_a_line.
+app/src/tests/snapshots/views.rs: xy_points_match_baseline; xy_lines_match_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-121
+
+[REQUIREMENT]
+UID: LLR-944
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/xy/frame.rs
+TITLE: Equal aspect gives both axes as many values to the point
+STATEMENT: >>>
+With Equal aspect on, an XY view shall widen the axis with fewer values to the point around the middle of its data until both have as many, so that a circle is drawn round.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/xy/tests.rs: equal_aspect_widens_the_axis_with_fewer_values_to_the_point_around_its_middle; equal_aspect_widens_x_when_y_has_more_values_to_the_point.
+app/src/tests/xy.rs: equal_aspect_gives_both_axes_as_many_values_to_the_point.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-121
+
+[REQUIREMENT]
+UID: LLR-945
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/xy/pairs.rs, app/src/ui/views/xy/density.rs
+TITLE: Past 100 000 pairs the view draws a density that counts every pair
+STATEMENT: >>>
+An XY view with more than 100 000 pairs in range shall draw a density, a count of pairs for each pixel of its area, in which every pair is counted (a pair with a value that is not finite is counted apart), however many pairs there are, in the colour the Y channel has now.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/xy/tests.rs: a_ten_million_pair_density_counts_every_pair.
+app/src/tests/xy.rs: past_100_000_pairs_the_view_draws_a_density_that_counts_every_pair, a_density_is_drawn_in_the_color_its_channel_has_now.
+app/src/tests/snapshots/views.rs: xy_density_matches_baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-121
+
+[REQUIREMENT]
+UID: LLR-946
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/xy/pairs.rs
+TITLE: The pairs are worked out a few milliseconds a frame while the last picture stays
+STATEMENT: >>>
+An XY view shall walk its pairs for at most 4 ms of a frame, carrying on the next frames, and show the last answer until the one for the range, channels and scales now shown is done; an answer already done for them costs nothing.
+<<<
+VERIFIED_BY: >>>
+app/src/ui/views/xy/tests.rs: a_ten_million_pair_density_counts_every_pair (the walk takes several slices).
+app/src/tests/timing/views.rs: an_xy_view_of_ten_million_pairs_draws_a_density_without_a_long_frame (ignored; release).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-121
+
+[REQUIREMENT]
+UID: LLR-947
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/xy/hover.rs
+TITLE: The pair under the pointer is named with its x, y and time
+STATEMENT: >>>
+Over points an XY view shall mark the nearest pair within 10 points of the pointer and say its x, y and time; over a density it shall say the pointer's x and y and how many pairs the cell under it holds.
+<<<
+VERIFIED_BY: app/src/tests/xy.rs: the_pointer_over_a_point_says_its_x_y_and_time.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-121
+
+[REQUIREMENT]
+UID: LLR-948
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/xy.rs
+TITLE: A source moved by an offset pairs at the aligned times
+STATEMENT: >>>
+An XY view shall read Y at the time of each X sample less the difference of their sources' offsets, so that sources moved against each other pair as the plots show them.
+<<<
+VERIFIED_BY: app/src/tests/xy.rs: a_source_with_an_offset_pairs_with_the_samples_at_the_aligned_times.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-121
+
+[REQUIREMENT]
+UID: LLR-949
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/xy/draw.rs
+TITLE: Limit lines cross both axes
+STATEMENT: >>>
+An XY view shall draw a dashed line across the plot at each set limit bound of its X channel and of each Y channel that falls in view, in the warning or alarm colour, unless its Limit lines setting is off.
+<<<
+VERIFIED_BY: app/src/tests/xy.rs: limit_lines_cross_both_axes_and_the_setting_turns_them_off.
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-121
+
+[REQUIREMENT]
+UID: LLR-1164
+STATUS: Active
+VERIFICATION: Test
+COMPONENT: app/src/ui/views/xy/pairs.rs
+TITLE: An XY view of live data stands still
+STATEMENT: >>>
+While an XY view follows live data, the extents its axes show shall change only when a value is outside them or fills less than two fifths of them, and then smoothly. A count of its pairs that takes more than one frame shall be ended when only newer samples have come since it began.
+<<<
+VERIFIED_BY: >>>
+app/src/tests/live/follow.rs: an_xy_view_of_all_the_live_data_holds_its_axes_while_it_grows. app/src/ui/views/xy/tests.rs: a_walk_comes_to_its_end_while_newer_samples_keep_coming.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HLR-121
